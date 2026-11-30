@@ -181,7 +181,9 @@
             #results-card { border: none !important; background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
             #results-card * { color: #000000 !important; }
             .program-card { background: #ffffff !important; border: 1px solid #000000 !important; page-break-after: always; margin-bottom: 0 !important; padding: 10px !important; box-shadow: none !important; }
-            svg { background: #f0f0f5 !important; border: 2px solid #000000 !important; }
+            svg { background: #ffffff !important; border: 1px solid #000000 !important; }
+            .sheet-bg { fill: #ffffff !important; stroke: #000000 !important; }
+            .draggable-part rect { stroke: #000000 !important; stroke-width: 1px !important; }
             table { border: 1px solid #000000 !important; }
             th, td { border: 1px solid #000000 !important; color: #000000 !important; }
         }
@@ -276,7 +278,7 @@
             <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 16px; background: #16161d; padding: 12px; border-radius: 4px; border: 1px solid #282833;">
                 <div>
                     <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">DESCRIPCIÓN DE LA CHAPA</label>
-                    <input type="text" id="active-sheet-desc" class="form-control" placeholder="Ej: Chapa 1 - 1220x2440">
+                    <input type="text" id="active-sheet-desc" class="form-control" placeholder="Ej: Chapa 1 - 1220 x 2440 mm">
                 </div>
                 <div>
                     <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">ANCHO CHAPA (mm)</label>
@@ -397,7 +399,9 @@ let contextTarget = null;
 // ---------------- PARÁMETROS DE ARRASTRE ----------------
 const EPS = 0.01;
 const SNAP_PX = 8;         // imán: a menos de 8 px de pantalla de un borde, se pega
-const PASS_PX = 40;        // cuánto hay que "forzar" contra una pieza para pasar por encima
+const PASS_PX = 120;       // cuánto hay que "forzar" (px de pantalla) contra una pieza para pasar por encima
+const AUTOSCROLL_EDGE = 80; // px desde el borde de la ventana donde empieza el desplazamiento automático
+const AUTOSCROLL_MAX = 26;  // px por cuadro a máxima velocidad
 const DRAG_START_PX = 4;   // umbral para distinguir clic de arrastre
 const FLOAT_SCALE = 0.82;  // escala del fantasma fuera de las chapas
 
@@ -523,7 +527,7 @@ function renderTabs() {
         const div = document.createElement('div');
         div.className = `sheet-tab ${sheet.id === activeSheetId ? 'active' : ''}`;
         div.innerHTML = `
-            <span>${esc(sheet.desc.toUpperCase())} (${sheet.width}x${sheet.height})</span>
+            <span>${esc(sheet.desc.toUpperCase())} (${sheet.width} x ${sheet.height} mm)</span>
             ${sheetsList.length > 1 ? `<span class="close-tab" data-id="${sheet.id}">&times;</span>` : ''}
         `;
         div.addEventListener('click', (e) => {
@@ -1472,10 +1476,6 @@ function renderFinalResults() {
         <div style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
             <div style="font-size: 11px;">
                 <span>PROYECTO: <strong>${esc(projectName.toUpperCase())}</strong></span>
-                <div class="no-print" style="margin-top: 6px; font-size: 10px; color: #e06b00; line-height: 1.6;">
-                    ARRASTRÁ: SE FRENA AL TOCAR OTRA PIEZA · SEGUÍ EMPUJANDO Y PASA POR ENCIMA · AL SOLTAR CAE EN EL HUECO LIBRE MÁS CERCANO (CONTORNO VERDE)<br>
-                    ARRASTRAR EN VACÍO = SELECCIÓN · SHIFT = SUMAR · CLIC DERECHO = GIRAR / QUITAR · ESC = CANCELAR · CANDADO ABIERTO = PASAR A OTRA CHAPA
-                </div>
             </div>
             <button id="btn-print-report" class="btn-app" style="background-color: #b35500; color: #ffffff;">IMPRIMIR PLANOS NESTING (A4)</button>
         </div>
@@ -1516,7 +1516,7 @@ function renderFinalResults() {
                         </div>
 
                         <svg class="sheet-svg-canvas" data-prog-idx="${progIdx}" viewBox="0 0 ${sheetW} ${sheetH}" style="width: 100%; height: auto; max-height: 380px; display: block;">
-                            <rect x="0" y="0" width="${sheetW}" height="${sheetH}" fill="#14141c" stroke="${isLocked ? '#b35500' : '#3a3a4c'}" stroke-width="2" vector-effect="non-scaling-stroke"/>
+                            <rect class="sheet-bg" x="0" y="0" width="${sheetW}" height="${sheetH}" fill="#14141c" stroke="${isLocked ? '#b35500' : '#3a3a4c'}" stroke-width="2" vector-effect="non-scaling-stroke"/>
                             ${sheet.placedItems.map((it, itemIdx) => {
                                 const sel = !!selectedItemsMap[`${progIdx}-${itemIdx}`];
                                 return `
@@ -1545,8 +1545,8 @@ function renderFinalResults() {
                                         <tr>
                                             <td style="padding: 8px; border: 1px solid #2e2e3e; font-weight: bold; color: #ffffff;">${esc(p.name.toUpperCase())}</td>
                                             <td style="padding: 8px; border: 1px solid #2e2e3e; text-align: center; color: #c2c2d0;">${p.qty}</td>
-                                            <td style="padding: 8px; border: 1px solid #2e2e3e; text-align: right; color: #c2c2d0;">${p.w}</td>
-                                            <td style="padding: 8px; border: 1px solid #2e2e3e; text-align: right; color: #c2c2d0;">${p.h}</td>
+                                            <td style="padding: 8px; border: 1px solid #2e2e3e; text-align: right; color: #c2c2d0;">${p.w} mm</td>
+                                            <td style="padding: 8px; border: 1px solid #2e2e3e; text-align: right; color: #c2c2d0;">${p.h} mm</td>
                                         </tr>`).join('')}
                             </tbody>
                         </table>
@@ -1558,12 +1558,12 @@ function renderFinalResults() {
                             <strong style="color: #e06b00; font-size: 13px;">${efficiency}%</strong>
                         </div>
                         <div style="font-weight: bold; color: #ffffff; margin-bottom: 8px;">${esc(pName)}</div>
-                        <div>CHAPA: ${sheetW} X ${sheetH}</div>
+                        <div>CHAPA: ${sheetW} X ${sheetH} mm</div>
                         <div><strong style="color: #ffffff;">CANT: ${group.count}</strong></div>
                         <div style="margin-top: 10px; color: #9e9ea6;">
                             SOBRANTES:
-                            ${remA.h > 0 ? `<div>A - ${remA.w} X ${remA.h}</div>` : ''}
-                            ${remB.w > 0 && remB.h > 0 ? `<div>B - ${remB.w} X ${remB.h}</div>` : ''}
+                            ${remA.h > 0 ? `<div>A - ${remA.w} X ${remA.h} mm</div>` : ''}
+                            ${remB.w > 0 && remB.h > 0 ? `<div>B - ${remB.w} X ${remB.h} mm</div>` : ''}
                         </div>
                     </div>
                 </div>
@@ -1661,7 +1661,11 @@ function renderDragLayer(svg, ds, mmPerPx) {
         passing: { stroke: '#ff3333', opacity: 0.45, dashed: true },
         blocked: { stroke: '#ff3333', opacity: 0.35, dashed: true }
     };
-    const st = styles[ds.mode] || styles.free;
+    const st = { ...(styles[ds.mode] || styles.free) };
+    if (ds.mode === 'contact') {
+        const r = Math.min(1, ds.push || 0);
+        st.stroke = `hsl(${Math.round(40 - 40 * r)}, 100%, ${Math.round(55 - 5 * r)}%)`;
+    }
 
     ds.items.forEach(g => {
         const x = ds.pos.x + g.rx, y = ds.pos.y + g.ry;
@@ -1860,15 +1864,19 @@ function processDragMove(p) {
         ds.pos = snapPos(ds.items, raw, W, H, obstacles, SNAP_PX * mmPerPx);
         ds.lastValid = ds.pos;
         ds.passing = false;
+        ds.push = 0;
         ds.mode = 'free';
         ds.landing = null;
     } else {
         if (!ds.passing && ds.lastValid) {
             // Choca: se frena contra la pieza (deslizando por ella)
             const c = slideToContact(ds.items, ds.lastValid, raw, W, H, obstacles);
-            if (Math.hypot(raw.x - c.x, raw.y - c.y) > PASS_PX * mmPerPx) {
+            const push = Math.hypot(raw.x - c.x, raw.y - c.y) / (PASS_PX * mmPerPx);
+            if (push > 1) {
                 ds.passing = true; // se forzó lo suficiente: pasa por encima
+                ds.push = 0;
             } else {
+                ds.push = push;
                 ds.pos = c;
                 ds.lastValid = c;
                 ds.mode = 'contact';
@@ -2009,6 +2017,34 @@ function attachInteractiveSheetEvents() {
 
 let pendingMove = null;
 let rafId = null;
+let lastPointer = null;
+let autoScrollRaf = null;
+
+/** Mientras se arrastra, acercar el cursor al borde superior/inferior desplaza la página. */
+function autoScrollTick() {
+    autoScrollRaf = null;
+    if (!dragState || !dragState.started || !lastPointer) return;
+    const y = lastPointer.clientY;
+    const vh = window.innerHeight;
+    let v = 0;
+    if (y < AUTOSCROLL_EDGE) v = -Math.ceil(((AUTOSCROLL_EDGE - y) / AUTOSCROLL_EDGE) * AUTOSCROLL_MAX);
+    else if (y > vh - AUTOSCROLL_EDGE) v = Math.ceil(((y - (vh - AUTOSCROLL_EDGE)) / AUTOSCROLL_EDGE) * AUTOSCROLL_MAX);
+    if (v === 0) return;
+    const before = window.scrollY;
+    window.scrollBy(0, v);
+    if (window.scrollY === before) return; // llegó al tope de la página
+    processDragMove(lastPointer);
+    autoScrollRaf = requestAnimationFrame(autoScrollTick);
+}
+
+function ensureAutoScroll() {
+    if (!autoScrollRaf) autoScrollRaf = requestAnimationFrame(autoScrollTick);
+}
+
+// Si se desplaza con la rueda durante el arrastre, la pieza sigue al cursor
+window.addEventListener('scroll', () => {
+    if (dragState && dragState.started && lastPointer && !autoScrollRaf) processDragMove(lastPointer);
+}, { passive: true });
 
 window.addEventListener('mousemove', (e) => {
     if (boxSelectState) {
@@ -2036,6 +2072,8 @@ window.addEventListener('mousemove', (e) => {
 
     if (!dragState) return;
     pendingMove = { clientX: e.clientX, clientY: e.clientY };
+    lastPointer = pendingMove;
+    if (dragState.started) ensureAutoScroll();
     if (!rafId) {
         rafId = requestAnimationFrame(() => {
             rafId = null;
@@ -2054,7 +2092,9 @@ window.addEventListener('mouseup', (e) => {
     }
     if (!dragState) return;
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    if (autoScrollRaf) { cancelAnimationFrame(autoScrollRaf); autoScrollRaf = null; }
     pendingMove = null;
+    lastPointer = null;
     finishDrag({ clientX: e.clientX, clientY: e.clientY });
 });
 
