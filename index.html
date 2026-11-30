@@ -214,7 +214,8 @@
             .part-mesh-line { stroke: #555555 !important; stroke-opacity: 0.55 !important; }
             .mesh-frame { stroke: #555555 !important; stroke-opacity: 0.55 !important; }
             .sheet-mesh-line { stroke: #9e9e9e !important; }
-            .dir-icon svg path { fill: none !important; stroke: #000000 !important; }
+            .dir-icon svg path { fill: #000000 !important; stroke: #000000 !important; }
+            .guillotine-alert { color: #000000 !important; border: 1px solid #000; padding: 2mm; }
             .sheet-svg-canvas { max-height: 124mm !important; }
             .program-info { line-height: 1.5 !important; }
             .program-info .eff-row { text-align: left !important; margin-bottom: 4px !important; }
@@ -325,15 +326,15 @@
                     </select>
                 </div>
                 <div>
-                    <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">DESCRIPCIÓN DE LA CHAPA</label>
+                    <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;" id="lbl-sheet-desc">DESCRIPCIÓN DE LA CHAPA</label>
                     <input type="text" id="active-sheet-desc" class="form-control" placeholder="Ej: Chapa 1 - 1220 x 2440 mm">
                 </div>
                 <div>
-                    <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">ANCHO CHAPA (mm)<span class="dir-icon" title="Sentido del rombo"></span></label>
+                    <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;" id="lbl-sheet-width"><span class="lbl-text">ANCHO CHAPA (mm)</span><span class="dir-icon" title="Sentido del rombo"></span></label>
                     <input type="number" id="active-sheet-width" class="form-control" min="100">
                 </div>
                 <div>
-                    <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">ALTO CHAPA (mm)</label>
+                    <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;" id="lbl-sheet-height">ALTO CHAPA (mm)</label>
                     <input type="number" id="active-sheet-height" class="form-control" min="100">
                 </div>
                 <div class="material-hint">
@@ -439,10 +440,14 @@ let programsBasisMap = {};          // moduleId -> firma de las piezas con las q
 let manualEditsSet = new Set();     // moduleIds con acomodamiento manual sin guardar
 const LAYOUT_VERSION = 2;
 
+// Metal desplegado: medida mínima de la hoja (ANCHO x ALTO, mm)
+const METAL_MIN_W = 1500;
+const METAL_MIN_H = 3000;
+
 // Sentido del rombo del metal desplegado: el eje largo del rombo corre a lo largo del ANCHO
 // cargado (de la chapa y de cada pieza). Para invertirlo, cambiar a 'alto'.
 const DIAMOND_LONG_ALONG = 'ancho';
-const DIAMOND_ICON = `<svg viewBox="0 0 12 20"><path d="M6 1.2 L10.8 10 L6 18.8 L1.2 10 Z" fill="none" stroke="#e06b00" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const DIAMOND_ICON = `<svg viewBox="0 0 12 20"><path d="M6 1.2 L10.8 10 L6 18.8 L1.2 10 Z" fill="#e06b00" stroke="#e06b00" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
 
 let dragState = null;
 let boxSelectState = null;
@@ -501,6 +506,26 @@ function updateMaterialUI() {
     document.body.classList.toggle('metal-mode', metal);
     document.querySelectorAll('.dir-icon').forEach(el => { el.innerHTML = DIAMOND_ICON; });
     document.getElementById('active-sheet-material').value = metal ? 'metal' : 'chapa';
+    document.getElementById('lbl-sheet-desc').textContent = metal ? 'DESCRIPCIÓN DEL METAL DESPLEGADO' : 'DESCRIPCIÓN DE LA CHAPA';
+    document.querySelector('#lbl-sheet-width .lbl-text').textContent = metal ? `ANCHO (mm) · MÍN. ${METAL_MIN_W}` : 'ANCHO CHAPA (mm)';
+    document.getElementById('lbl-sheet-height').textContent = metal ? `ALTO (mm) · MÍN. ${METAL_MIN_H}` : 'ALTO CHAPA (mm)';
+    document.getElementById('active-sheet-desc').placeholder = metal ? `Ej: Metal desplegado 1 - ${METAL_MIN_W} x ${METAL_MIN_H} mm` : 'Ej: Chapa 1 - 1220 x 2440 mm';
+}
+
+/** Nombre por defecto según material ("Chapa 2" ↔ "Metal desplegado 2"); los nombres personalizados no se tocan. */
+function defaultDescFor(desc, metal) {
+    const m = /^(chapa|metal desplegado)\s+(\d+)$/i.exec((desc || '').trim());
+    if (!m) return desc;
+    return `${metal ? 'Metal desplegado' : 'Chapa'} ${m[2]}`;
+}
+
+/** En metal desplegado la hoja no puede ser menor a METAL_MIN_W x METAL_MIN_H. Devuelve true si corrigió algo. */
+function enforceMetalMin(mod) {
+    if (!isMetal(mod)) return false;
+    let changed = false;
+    if (mod.width < METAL_MIN_W) { mod.width = METAL_MIN_W; changed = true; }
+    if (mod.height < METAL_MIN_H) { mod.height = METAL_MIN_H; changed = true; }
+    return changed;
 }
 
 // =========================================================
@@ -666,6 +691,11 @@ function removeSheet(id) {
 document.getElementById('active-sheet-material').addEventListener('change', (e) => {
     const mod = getActiveSheet();
     mod.material = e.target.value === 'metal' ? 'metal' : 'chapa';
+    mod.desc = defaultDescFor(mod.desc, isMetal(mod));
+    if (enforceMetalMin(mod)) toast(`METAL DESPLEGADO: MEDIDA MÍNIMA ${METAL_MIN_W} x ${METAL_MIN_H} mm. SE AJUSTÓ LA HOJA.`, 3500);
+    document.getElementById('active-sheet-desc').value = mod.desc;
+    document.getElementById('active-sheet-width').value = mod.width;
+    document.getElementById('active-sheet-height').value = mod.height;
     if (isMetal(mod)) {
         const onlyRotated = mod.partsList.filter(p => !(p.width <= mod.width && p.height <= mod.height));
         if (onlyRotated.length) {
@@ -678,17 +708,20 @@ document.getElementById('active-sheet-material').addEventListener('change', (e) 
 });
 
 document.getElementById('active-sheet-desc').addEventListener('input', (e) => {
-    getActiveSheet().desc = e.target.value.trim() || 'Chapa Sin Nombre';
+    getActiveSheet().desc = e.target.value.trim() || (isMetal(getActiveSheet()) ? 'Metal desplegado sin nombre' : 'Chapa Sin Nombre');
     renderTabs();
 });
-document.getElementById('active-sheet-width').addEventListener('change', (e) => {
-    getActiveSheet().width = parseFloat(e.target.value) || 100;
+function onSheetDimChange(key, input) {
+    const mod = getActiveSheet();
+    mod[key] = parseFloat(input.value) || 100;
+    if (enforceMetalMin(mod)) {
+        input.value = mod[key];
+        toast(`METAL DESPLEGADO: MEDIDA MÍNIMA ${METAL_MIN_W} x ${METAL_MIN_H} mm.`, 3000);
+    }
     renderTabs();
-});
-document.getElementById('active-sheet-height').addEventListener('change', (e) => {
-    getActiveSheet().height = parseFloat(e.target.value) || 100;
-    renderTabs();
-});
+}
+document.getElementById('active-sheet-width').addEventListener('change', (e) => onSheetDimChange('width', e.target));
+document.getElementById('active-sheet-height').addEventListener('change', (e) => onSheetDimChange('height', e.target));
 
 // =========================================================
 // SUPABASE (TABLA: guillotine_projects)
@@ -1335,19 +1368,13 @@ function runOptimizer(moduleId, opts = {}) {
         if (!fits) { addToTray(p, p.qty, mod.id, true); p.qty = 0; }
     });
 
-    const generated = [];
-    let guard = 0;
-    while (hasRemainingParts(queue) && guard++ < 1000) {
-        const sheet = {
-            width: W, height: H, desc: mod.desc, moduleId: mod.id, material: mod.material, swapped,
-            lockExit: true, freeRects: [{ x: 0, y: 0, w: W, h: H }], placedItems: []
-        };
-        packSheetByBlocks(sheet, queue, allowRotation);
-        if (sheet.placedItems.length === 0) break;
-        delete sheet.freeRects;
-        generated.push(sheet);
-    }
-    queue.forEach(p => { if (p.qty > 0) addToTray(p, p.qty, mod.id, true); });
+    // Corte guillotina real: cada corte atraviesa de punta a punta la zona que divide
+    const result = guillotineOptimize(W, H, queue.filter(p => p.qty > 0), allowRotation);
+    const generated = result.sheets.map(items => ({
+        width: W, height: H, desc: mod.desc, moduleId: mod.id, material: mod.material, swapped,
+        lockExit: true, placedItems: items.map(it => ({ name: it.name, w: it.w, h: it.h, x: it.x, y: it.y, rot: !!it.rot }))
+    }));
+    result.unplaced.forEach(p => addToTray(p, 1, mod.id, true));
 
     const grouped = [];
     generated.forEach(sheet => {
@@ -1372,6 +1399,179 @@ function runOptimizer(moduleId, opts = {}) {
         const noFit = unplacedTray.filter(t => t.noFit && t.moduleId === moduleId).reduce((a, t) => a + t.qty, 0);
         if (noFit > 0) toast(`ATENCIÓN: ${noFit} PIEZA(S) NO ENTRAN EN ESTA CHAPA${metal ? ' SIN GIRAR' : ''}. VER BANDEJA.`, 4500);
     }
+}
+
+// =========================================================
+// MOTOR DE CORTE GUILLOTINA REAL
+// Cada pieza se ubica en un rectángulo libre y ese rectángulo se divide con UN corte
+// de punta a punta (horizontal o vertical). Así cualquier plano resultante se puede
+// cortar en guillotina: cada corte atraviesa completa la zona que separa.
+// Se prueban varias estrategias (orden de piezas, elección de hueco y sentido del corte)
+// y se elige la que usa menos chapas y deja las primeras chapas más llenas.
+// =========================================================
+
+const G_RECT_CHOICE = ['BAF', 'BSSF', 'BLSF', 'TL', 'LT'];
+const G_SPLIT_RULES = ['H', 'V', 'SLA', 'LLA', 'MINA', 'MAXA', 'SAS', 'LAS'];
+const G_ORDERS = {
+    area:    (a, b) => (b.w * b.h) - (a.w * a.h) || Math.max(b.w, b.h) - Math.max(a.w, a.h),
+    longest: (a, b) => Math.max(b.w, b.h) - Math.max(a.w, a.h) || (b.w * b.h) - (a.w * a.h),
+    width:   (a, b) => b.w - a.w || b.h - a.h,
+    height:  (a, b) => b.h - a.h || b.w - a.w,
+    perim:   (a, b) => (b.w + b.h) - (a.w + a.h) || (b.w * b.h) - (a.w * a.h)
+};
+
+/** Puntaje de colocar (w,h) en el hueco F: menor es mejor. */
+function gScore(rule, F, w, h) {
+    const dw = F.w - w, dh = F.h - h;
+    switch (rule) {
+        case 'BAF':  return [F.w * F.h - w * h, Math.min(dw, dh)];
+        case 'BSSF': return [Math.min(dw, dh), Math.max(dw, dh)];
+        case 'BLSF': return [Math.max(dw, dh), Math.min(dw, dh)];
+        case 'TL':   return [F.y, F.x];   // llena por filas (tiras a lo largo)
+        case 'LT':   return [F.x, F.y];   // llena por columnas (tiras a lo ancho)
+    }
+    return [0, 0];
+}
+
+/** ¿El primer corte del hueco es horizontal (de lado a lado del hueco)? */
+function gSplitHorizontal(rule, F, w, h) {
+    const wRem = F.w - w, hRem = F.h - h;
+    switch (rule) {
+        case 'H':    return true;              // tiras a lo largo de la chapa
+        case 'V':    return false;             // tiras a lo ancho
+        case 'SLA':  return wRem <= hRem;
+        case 'LLA':  return wRem > hRem;
+        case 'MINA': return w * hRem > wRem * h;
+        case 'MAXA': return w * hRem <= wRem * h;
+        case 'SAS':  return F.w <= F.h;
+        case 'LAS':  return F.w > F.h;
+    }
+    return true;
+}
+
+/**
+ * Llena UNA chapa con las piezas (en el orden dado) que entren.
+ * pieces: [{ name, w, h }] en orientación de dibujo (w sobre el largo de la chapa).
+ * Devuelve { placed, rest, free }.
+ */
+function gPackOneSheet(W, H, pieces, allowRotation, rectChoice, splitRule) {
+    let free = [{ x: 0, y: 0, w: W, h: H }];
+    const placed = [];
+    const rest = [];
+
+    for (const p of pieces) {
+        let best = null;
+        for (let i = 0; i < free.length; i++) {
+            const F = free[i];
+            const oris = [{ w: p.w, h: p.h, rot: false }];
+            if (allowRotation && p.w !== p.h) oris.push({ w: p.h, h: p.w, rot: true });
+            for (const o of oris) {
+                if (o.w > F.w + 1e-9 || o.h > F.h + 1e-9) continue;
+                const sc = gScore(rectChoice, F, o.w, o.h);
+                if (!best || sc[0] < best.sc[0] || (sc[0] === best.sc[0] && sc[1] < best.sc[1])) {
+                    best = { i, o, sc };
+                }
+            }
+        }
+        if (!best) { rest.push(p); continue; }
+
+        const F = free[best.i];
+        const { w, h } = best.o;
+        placed.push({ name: p.name, w, h, x: F.x, y: F.y, rot: best.o.rot });
+
+        const horiz = gSplitHorizontal(splitRule, F, w, h);
+        const bottom = horiz ? { x: F.x, y: F.y + h, w: F.w, h: F.h - h } : { x: F.x, y: F.y + h, w: w, h: F.h - h };
+        const right  = horiz ? { x: F.x + w, y: F.y, w: F.w - w, h: h }   : { x: F.x + w, y: F.y, w: F.w - w, h: F.h };
+        free.splice(best.i, 1);
+        if (bottom.w > 0 && bottom.h > 0) free.push(bottom);
+        if (right.w > 0 && right.h > 0) free.push(right);
+    }
+    return { placed, rest, free };
+}
+
+/** Empaqueta todas las piezas en tantas chapas como haga falta con una estrategia dada. */
+function gPackAll(W, H, pieces, allowRotation, rectChoice, splitRule) {
+    const sheets = [];
+    let remaining = pieces;
+    let guard = 0;
+    while (remaining.length && guard++ < 2000) {
+        const r = gPackOneSheet(W, H, remaining, allowRotation, rectChoice, splitRule);
+        if (r.placed.length === 0) break;
+        sheets.push(r);
+        remaining = r.rest;
+    }
+    return { sheets, unplaced: remaining };
+}
+
+/**
+ * Comparación de soluciones (menor = mejor):
+ * 1) menos piezas sin ubicar, 2) menos chapas,
+ * 3) chapas llenas primero (la última con la menor área usada posible),
+ * 4) el sobrante más grande posible (un recorte entero en vez de varios chicos),
+ * 5) menos recortes sueltos (plano más simple de cortar).
+ */
+function gCompare(a, b) {
+    if (a.unplaced.length !== b.unplaced.length) return a.unplaced.length - b.unplaced.length;
+    if (a.sheets.length !== b.sheets.length) return a.sheets.length - b.sheets.length;
+    const used = s => s.placed.reduce((t, p) => t + p.w * p.h, 0);
+    for (let i = 0; i < a.sheets.length; i++) {
+        const d = used(b.sheets[i]) - used(a.sheets[i]);   // más usada antes = mejor
+        if (Math.abs(d) > 1e-6) return d;
+    }
+    // A igual aprovechamiento: sobrante más grande y entero (menos cortes, recorte reutilizable)
+    const bigRem = s => s.sheets.reduce((t, sh) => t + sh.free.reduce((m, f) => Math.max(m, f.w * f.h), 0), 0);
+    const dr = bigRem(b) - bigRem(a);
+    if (Math.abs(dr) > 1e-6) return dr;
+    const frag = s => s.sheets.reduce((t, sh) => t + sh.free.length, 0);
+    return frag(a) - frag(b);
+}
+
+/** Armado por bloques (motor anterior) expresado como solución comparable. */
+function gBlocksCandidate(W, H, queue, allowRotation) {
+    const q = queue.map(p => ({ ...p }));
+    const sheets = [];
+    let guard = 0;
+    while (q.some(p => p.qty > 0) && guard++ < 2000) {
+        const sheet = { freeRects: [{ x: 0, y: 0, w: W, h: H }], placedItems: [] };
+        packSheetByBlocks(sheet, q, allowRotation);
+        if (sheet.placedItems.length === 0) break;
+        sheets.push({ placed: sheet.placedItems, rest: [], free: sheet.freeRects });
+    }
+    const unplaced = [];
+    q.forEach(p => { for (let i = 0; i < p.qty; i++) unplaced.push({ name: p.name, w: p.w, h: p.h, rot: false }); });
+    return { sheets, unplaced };
+}
+
+/**
+ * Optimización completa para una pestaña.
+ * queue: [{ name, w, h, qty }] (orientación de dibujo). Devuelve { sheets: [[placedItems]], unplaced: [...] }.
+ */
+function guillotineOptimize(W, H, queue, allowRotation) {
+    const base = [];
+    queue.forEach(p => { for (let i = 0; i < p.qty; i++) base.push({ name: p.name, w: p.w, h: p.h, rot: false }); });
+    if (base.length === 0) return { sheets: [], unplaced: [] };
+
+    // Con muchas piezas se reduce la cantidad de combinaciones para que siga siendo instantáneo
+    const heavy = base.length > 400;
+    const orders = heavy ? ['area', 'longest'] : Object.keys(G_ORDERS);
+    const rects = heavy ? ['BAF', 'TL', 'LT'] : G_RECT_CHOICE;
+    const splits = heavy ? ['H', 'SLA', 'MINA'] : G_SPLIT_RULES;
+
+    // Candidato extra: el armado por bloques de piezas iguales (también es guillotina válida)
+    let best = gBlocksCandidate(W, H, queue, allowRotation);
+    for (const ord of orders) {
+        const sorted = [...base].sort(G_ORDERS[ord]);
+        for (const rc of rects) {
+            for (const sr of splits) {
+                const sol = gPackAll(W, H, sorted, allowRotation, rc, sr);
+                if (!best || gCompare(sol, best) < 0) best = sol;
+            }
+        }
+    }
+    return {
+        sheets: best.sheets.map(s => s.placed),
+        unplaced: best.unplaced
+    };
 }
 
 function hasRemainingParts(queue) {
@@ -1766,6 +1966,75 @@ window.addEventListener('resize', () => {
     resizeTimer = setTimeout(applyPixelGeometry, 80);
 });
 
+const REMNANT_MIN_MM = 100;   // sobrantes más chicos que esto (en su lado menor) no se listan
+
+/**
+ * Descompone la chapa con cortes de punta a punta (guillotina) y devuelve los recortes vacíos que quedan.
+ * Prueba las secuencias de corte posibles y elige la que deja los sobrantes más grandes y enteros
+ * (maximiza la suma de áreas² de los recortes). Con muchas piezas usa una regla rápida.
+ * Devuelve { ok, remnants }: ok=false si el acomodamiento no se puede cortar en guillotina.
+ */
+function guillotineRemnants(items, W, H, forceFast = false) {
+    const E = EPS;
+    const exhaustive = !forceFast && items.length <= 40;
+    let aborted = false;
+    const memo = new Map();
+    let budget = 60000;   // tope de regiones evaluadas (protección)
+
+    const validCuts = (its, x, y, w, h) => {
+        const cuts = [];
+        [...new Set(its.flatMap(it => [it.y, it.y + it.h]))].filter(c => c > y + E && c < y + h - E).sort((p, q) => p - q)
+            .forEach(c => { if (its.every(it => it.y + it.h <= c + E || it.y >= c - E)) cuts.push({ dir: 'h', c }); });
+        [...new Set(its.flatMap(it => [it.x, it.x + it.w]))].filter(c => c > x + E && c < x + w - E).sort((p, q) => p - q)
+            .forEach(c => { if (its.every(it => it.x + it.w <= c + E || it.x >= c - E)) cuts.push({ dir: 'v', c }); });
+        return cuts;
+    };
+    const sides = (its, x, y, w, h, cut) => cut.dir === 'h'
+        ? [{ its: its.filter(it => it.y + it.h <= cut.c + E), x, y, w, h: cut.c - y },
+           { its: its.filter(it => it.y >= cut.c - E), x, y: cut.c, w, h: y + h - cut.c }]
+        : [{ its: its.filter(it => it.x + it.w <= cut.c + E), x, y, w: cut.c - x, h },
+           { its: its.filter(it => it.x >= cut.c - E), x: cut.c, y, w: x + w - cut.c, h }];
+
+    // Devuelve { ok, remnants, score } para una región
+    const solve = (its, x, y, w, h) => {
+        if (w <= E || h <= E) return { ok: true, remnants: [], score: 0 };
+        if (its.length === 0) return { ok: true, remnants: [{ x, y, w, h }], score: (w * h) ** 2 };
+        if (its.length === 1) {
+            const it = its[0];
+            if (Math.abs(it.x - x) < E && Math.abs(it.y - y) < E && Math.abs(it.w - w) < E && Math.abs(it.h - h) < E) {
+                return { ok: true, remnants: [], score: 0 };
+            }
+        }
+        const key = `${x},${y},${w},${h}`;
+        if (memo.has(key)) return memo.get(key);
+        if (--budget < 0) { aborted = true; return { ok: false, remnants: [], score: -1 }; }
+
+        const cuts = validCuts(its, x, y, w, h);
+        let best = { ok: false, remnants: [], score: -1 };
+        const tryCut = cut => {
+            const [A, B] = sides(its, x, y, w, h, cut);
+            const ra = solve(A.its, A.x, A.y, A.w, A.h);
+            if (!ra.ok) return;
+            const rb = solve(B.its, B.x, B.y, B.w, B.h);
+            if (!rb.ok) return;
+            const score = ra.score + rb.score;
+            if (!best.ok || score > best.score) best = { ok: true, remnants: ra.remnants.concat(rb.remnants), score };
+        };
+        if (exhaustive) cuts.forEach(tryCut);
+        else {
+            // Regla rápida: primer corte a lo largo; si no hay, a lo ancho
+            const c = cuts.find(k => k.dir === 'h') || cuts[0];
+            if (c) tryCut(c);
+        }
+        memo.set(key, best);
+        return best;
+    };
+
+    const r = solve(items, 0, 0, W, H);
+    if (aborted && exhaustive) return guillotineRemnants(items, W, H, true);   // demasiadas combinaciones: regla rápida
+    return { ok: r.ok, remnants: r.remnants };
+}
+
 /** Medidas en la orientación cargada por el usuario (la chapa se dibuja apaisada). */
 function userDims(sheet, w, h) {
     return sheet.swapped ? { w: h, h: w } : { w, h };
@@ -1791,10 +2060,10 @@ function renderProgramCard(group, progIdx, localNum, projectName) {
     });
 
     const efficiency = ((usedArea / (sheetW * sheetH)) * 100).toFixed(1);
-    const maxUsedY = sheet.placedItems.reduce((acc, it) => Math.max(acc, it.y + it.h), 0);
-    const maxUsedX = sheet.placedItems.reduce((acc, it) => Math.max(acc, it.x + it.w), 0);
-    const remA = { w: sheetW, h: sheetH - maxUsedY };
-    const remB = { w: sheetW - maxUsedX, h: maxUsedY };
+    const cutPlan = guillotineRemnants(sheet.placedItems, sheetW, sheetH);
+    const remnants = cutPlan.ok
+        ? cutPlan.remnants.filter(r => Math.min(r.w, r.h) >= REMNANT_MIN_MM).sort((a, b) => b.w * b.h - a.w * a.h).slice(0, 4)
+        : [];
     const chapaU = userDims(sheet, sheetW, sheetH);
     const grays = printGrayMap(sheet);
 
@@ -1860,9 +2129,12 @@ function renderProgramCard(group, progIdx, localNum, projectName) {
                     <div>${metal ? 'METAL DESPL.' : 'CHAPA'}: ${chapaU.w} X ${chapaU.h} mm</div>
                     <div><strong style="color: #ffffff;">CANT: ${group.count}</strong></div>
                     <div style="margin-top: 10px; color: #9e9ea6;">
-                        SOBRANTES:
-                        ${remA.h > 0 ? `<div>A - ${userDims(sheet, remA.w, remA.h).w} X ${userDims(sheet, remA.w, remA.h).h} mm</div>` : ''}
-                        ${remB.w > 0 && remB.h > 0 ? `<div>B - ${userDims(sheet, remB.w, remB.h).w} X ${userDims(sheet, remB.w, remB.h).h} mm</div>` : ''}
+                        ${cutPlan.ok
+                            ? `SOBRANTES APROVECHABLES:
+                               ${remnants.length
+                                   ? remnants.map((r, i) => { const u = userDims(sheet, r.w, r.h); return `<div>${String.fromCharCode(65 + i)} - ${u.w} X ${u.h} mm</div>`; }).join('')
+                                   : `<div>— (ninguno ≥ ${REMNANT_MIN_MM} mm)</div>`}`
+                            : `<div class="guillotine-alert" style="color:#ff6b6b; font-weight:700; line-height:1.5;">✕ ESTE ACOMODAMIENTO NO SE PUEDE CORTAR EN GUILLOTINA.<br>RECALCULE O REACOMODE LAS PIEZAS EN FILAS/COLUMNAS DE PUNTA A PUNTA.</div>`}
                     </div>
                 </div>
             </div>
