@@ -4,17 +4,57 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OPTIMIZADOR DE CORTE GUILLOTINA 2D - DATAWAVES</title>
-    <link rel="stylesheet" href="style.css">
     <!-- SDK de Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
+        /* =========================================================
+           TEMA UNIFICADO - DATAWAVES OPTIMIZER 2D MULTI-CHAPA
+           ========================================================= */
+        :root {
+            --dw-accent: #b35500;
+            --dw-accent-light: #e06b00;
+            --dw-accent-hover: rgba(179, 85, 0, 0.15);
+            --dw-bg-main: #121217;
+            --dw-header: #141419;
+            --dw-bg-card: #1d1d24;
+            --dw-bg-input: #23232c;
+            --dw-border: #2a2a36;
+            --dw-text-main: #c2c2d0;
+        }
+
+        html, body {
+            background-color: var(--dw-bg-main) !important;
+            color: var(--dw-text-main) !important;
+            font-family: system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .form-control, select, input {
+            background-color: var(--dw-bg-input) !important;
+            color: var(--dw-text-main) !important;
+            border: 1px solid #333342 !important;
+            padding: 8px 10px;
+            border-radius: 4px;
+            outline: none;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        input::placeholder { color: #616170 !important; }
+
+        .card {
+            background-color: var(--dw-bg-card) !important;
+            border: 1px solid var(--dw-border) !important;
+        }
+
         .field-locked {
             background-color: #1a1a22 !important;
             color: #5c5c6e !important;
             border-color: #2e2e3a !important;
             cursor: not-allowed !important;
         }
-        
+
         .btn-app {
             font-size: 11px !important;
             font-weight: 600 !important;
@@ -32,231 +72,140 @@
         }
 
         /* QUITADOR DE FLECHAS EN CAMPOS NUMÉRICOS */
-        input[type=number]::-webkit-inner-spin-button, 
-        input[type=number]::-webkit-outer-spin-button { 
-            -webkit-appearance: none; 
-            margin: 0; 
-        }
-        input[type=number] { 
-            -moz-appearance: textfield; 
-        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
 
-        /* ESTILO UNIFICADO DE CHECKBOX CLÁSICO */
+        /* CHECKBOX */
         .checkbox-label {
-            font-size: 11px;
-            color: #c2c2d0;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            user-select: none;
+            font-size: 11px; color: #c2c2d0; display: flex; align-items: center;
+            gap: 8px; cursor: pointer; font-weight: 600; user-select: none;
         }
         .checkbox-label input[type="checkbox"] {
-            width: 16px;
-            height: 16px;
-            accent-color: #b35500;
-            cursor: pointer;
-            margin: 0;
+            width: 16px; height: 16px; accent-color: #b35500; cursor: pointer; margin: 0;
         }
 
-        /* BOTONES ICONOS */
+        /* BOTONES ICONO */
         .icon-btn {
-            background: transparent !important;
-            border: none !important;
-            cursor: pointer;
-            padding: 4px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
+            background: transparent !important; border: none !important; cursor: pointer;
+            padding: 4px; display: inline-flex; align-items: center; justify-content: center;
             transition: filter 0.2s, opacity 0.2s;
         }
         .icon-btn svg {
-            width: 18px;
-            height: 18px;
-            stroke: #b35500;
-            stroke-width: 2;
-            fill: none;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            transition: stroke 0.2s;
+            width: 18px; height: 18px; stroke: #b35500; stroke-width: 2; fill: none;
+            stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.2s;
         }
-        .icon-btn:disabled {
-            opacity: 0.3 !important;
-            cursor: not-allowed !important;
-        }
+        .icon-btn:disabled { opacity: 0.3 !important; cursor: not-allowed !important; }
         .icon-btn:not(:disabled):hover svg {
-            stroke: #e06b00 !important;
-            filter: drop-shadow(0 0 2px rgba(224, 107, 0, 0.6));
+            stroke: #e06b00 !important; filter: drop-shadow(0 0 2px rgba(224, 107, 0, 0.6));
         }
-
         .icon-btn.active-mode svg {
-            stroke: #e06b00 !important;
-            filter: drop-shadow(0 0 3px rgba(224, 107, 0, 0.8));
+            stroke: #e06b00 !important; filter: drop-shadow(0 0 3px rgba(224, 107, 0, 0.8));
         }
 
         .btn-add-box {
-            background-color: #23232c !important;
-            border: 1px solid #b35500 !important;
-            border-radius: 4px !important;
-            width: 34px !important;
-            height: 34px !important;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: background-color 0.2s, border-color 0.2s;
-            padding: 0 !important;
+            background-color: #23232c !important; border: 1px solid #b35500 !important;
+            border-radius: 4px !important; width: 34px !important; height: 34px !important;
+            display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s; padding: 0 !important;
         }
         .btn-add-box svg {
-            width: 18px;
-            height: 18px;
-            stroke: #b35500;
-            stroke-width: 2;
-            fill: none;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            transition: stroke 0.2s;
+            width: 18px; height: 18px; stroke: #b35500; stroke-width: 2; fill: none;
+            stroke-linecap: round; stroke-linejoin: round;
         }
-        .btn-add-box:hover {
-            background-color: #2a2a36 !important;
-            border-color: #e06b00 !important;
-        }
+        .btn-add-box:hover { background-color: #2a2a36 !important; border-color: #e06b00 !important; }
 
-        /* PESTAÑAS MÚLTIPLES CHAPAS */
+        /* PESTAÑAS MULTI-CHAPA */
         .sheet-tab {
-            background: #181820;
-            border: 1px solid #2a2a36;
-            color: #828292;
-            padding: 8px 16px;
-            border-radius: 4px 4px 0 0;
-            cursor: pointer;
-            font-size: 11px;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            transition: all 0.2s;
+            background: #181820; border: 1px solid #2a2a36; color: #828292; padding: 8px 16px;
+            border-radius: 4px 4px 0 0; cursor: pointer; font-size: 11px; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s;
         }
         .sheet-tab.active {
-            background: #1d1d24;
-            color: #ffffff;
-            border-bottom-color: #1d1d24;
-            border-top: 2px solid #b35500;
+            background: #1d1d24; color: #ffffff; border-bottom-color: #1d1d24; border-top: 2px solid #b35500;
         }
         .sheet-tab .close-tab {
-            color: #616170;
-            font-weight: bold;
-            border-radius: 50%;
-            width: 14px;
-            height: 14px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
+            color: #616170; font-weight: bold; border-radius: 50%; width: 14px; height: 14px;
+            display: inline-flex; align-items: center; justify-content: center;
         }
-        .sheet-tab .close-tab:hover {
-            color: #ff4d4d;
-            background: rgba(255, 77, 77, 0.15);
-        }
+        .sheet-tab .close-tab:hover { color: #ff4d4d; background: rgba(255, 77, 77, 0.15); }
 
-        /* BOTÓN CANDADO POR CHAPA */
+        /* CANDADO POR CHAPA */
         .sheet-lock-btn {
-            background: #23232c;
-            border: 1px solid #333342;
-            color: #c2c2d0;
-            border-radius: 4px;
-            width: 30px;
-            height: 30px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: border-color 0.2s, background-color 0.2s, color 0.2s;
-            padding: 0;
+            background: #23232c; border: 1px solid #333342; color: #c2c2d0; border-radius: 4px;
+            width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: border-color 0.2s, background-color 0.2s, color 0.2s; padding: 0;
         }
-        .sheet-lock-btn:hover {
-            border-color: #b35500;
-            background: #2a2a36;
-        }
-        .sheet-lock-btn.locked {
-            border-color: #b35500;
-            color: #e06b00;
-            background: rgba(179, 85, 0, 0.14);
-        }
+        .sheet-lock-btn:hover { border-color: #b35500; background: #2a2a36; }
+        .sheet-lock-btn.locked { border-color: #b35500; color: #e06b00; background: rgba(179, 85, 0, 0.14); }
         .sheet-lock-btn svg {
-            width: 14px;
-            height: 14px;
-            stroke: currentColor;
-            stroke-width: 2;
-            fill: none;
-            stroke-linecap: round;
-            stroke-linejoin: round;
+            width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; fill: none;
+            stroke-linecap: round; stroke-linejoin: round;
         }
 
-        /* INTERACCIÓN PIEZAS SVG Y SELECCIÓN MÚLTIPLE */
-        .draggable-part {
-            cursor: grab;
-        }
-        .draggable-part:hover rect {
-            stroke: #ffffff !important;
-            stroke-width: 2.5px !important;
-        }
-        .sheet-svg-canvas {
-            user-select: none;
-            touch-action: none;
-            overflow: visible;
-        }
+        /* PIEZAS SVG */
+        .draggable-part { cursor: grab; }
+        .draggable-part:hover rect { stroke: #ffffff !important; stroke-width: 2.5px !important; }
+        .sheet-svg-canvas { user-select: none; touch-action: none; overflow: visible; }
+        body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
+
+        /* MENÚ CONTEXTUAL */
         #part-context-menu {
-            position: fixed;
-            display: none;
-            background-color: #1d1d26;
-            border: 1px solid #b35500;
-            border-radius: 5px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.75);
-            z-index: 9999;
-            min-width: 175px;
-            padding: 4px 0;
-            font-size: 11px;
-            font-weight: 600;
+            position: fixed; display: none; background-color: #1d1d26; border: 1px solid #b35500;
+            border-radius: 5px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.75); z-index: 9999;
+            min-width: 175px; padding: 4px 0; font-size: 11px; font-weight: 600;
         }
         .ctx-item {
-            padding: 8px 14px;
-            color: #e0e0ea;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: background 0.15s, color 0.15s;
+            padding: 8px 14px; color: #e0e0ea; cursor: pointer; display: flex; align-items: center;
+            gap: 8px; transition: background 0.15s, color 0.15s;
         }
-        .ctx-item:hover {
-            background-color: #b35500;
-            color: #ffffff;
+        .ctx-item:hover { background-color: #b35500; color: #ffffff; }
+        .ctx-divider { height: 1px; background-color: #2e2e3d; margin: 4px 0; }
+
+        /* AVISO FLOTANTE */
+        #toast {
+            position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+            background: #1d1d26; border: 1px solid #b35500; color: #e0e0ea; font-size: 11px;
+            font-weight: 600; padding: 10px 16px; border-radius: 5px; z-index: 10001;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.6); display: none; letter-spacing: 0.3px;
         }
-        .ctx-divider {
-            height: 1px;
-            background-color: #2e2e3d;
-            margin: 4px 0;
+
+        /* =========================================================
+           IMPRESIÓN A4
+           ========================================================= */
+        @media print {
+            @page { size: A4 landscape; margin: 10mm; }
+            body { background: #ffffff !important; color: #000000 !important; }
+            header, .card:not(#results-card), #btn-optimize, #btn-add-sheet, #sheets-tabs-container,
+            button, #drag-ghost-overlay, .no-print, #toast, #part-context-menu { display: none !important; }
+            #results-card { border: none !important; background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
+            #results-card * { color: #000000 !important; }
+            .program-card { background: #ffffff !important; border: 1px solid #000000 !important; page-break-after: always; margin-bottom: 0 !important; padding: 10px !important; box-shadow: none !important; }
+            svg { background: #f0f0f5 !important; border: 2px solid #000000 !important; }
+            table { border: 1px solid #000000 !important; }
+            th, td { border: 1px solid #000000 !important; color: #000000 !important; }
         }
     </style>
 </head>
-<body style="background-color: #121217; color: #c2c2d0; font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0;">
+<body>
 
     <!-- MENÚ CONTEXTUAL FLOTANTE PARA PIEZAS -->
     <div id="part-context-menu">
-        <div class="ctx-item" id="ctx-rotate-cw">↻ GIRAR +90° (HORARIO)</div>
-        <div class="ctx-item" id="ctx-rotate-ccw">↺ GIRAR -90° (ANTIHORARIO)</div>
+        <div class="ctx-item" id="ctx-rotate">↻ GIRAR 90°</div>
         <div class="ctx-divider"></div>
-        <div class="ctx-item" id="ctx-delete-part" style="color: #ff6b6b;">✕ QUITAR PIEZA DEL PLANO</div>
+        <div class="ctx-item" id="ctx-delete-part" style="color: #ff6b6b;">✕ QUITAR DEL PLANO (A BANDEJA)</div>
     </div>
 
-    <!-- BARRA SUPERIOR HEADER -->
+    <div id="toast"></div>
+
+    <!-- HEADER -->
     <header style="background-color: #141419; border-bottom: 1px solid #282833; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center;">
         <div style="display: flex; align-items: center; gap: 12px;">
             <span style="font-size: 16px; font-weight: bold; letter-spacing: 1px; color: #ffffff; margin-right: 8px;">DATAWAVES <span style="color: #b35500;">GUILLOTINE OPTIMIZER 2D</span></span>
         </div>
 
         <div style="display: flex; align-items: center; gap: 14px;">
-            <select id="saved-projects-select" class="form-control" style="width: 220px; height: 31px; font-size: 11px; padding: 4px 8px; background-color: #23232c; border: 1px solid #333342; color: #c2c2d0; border-radius: 4px;">
+            <select id="saved-projects-select" class="form-control" style="width: 220px; height: 31px; font-size: 11px; padding: 4px 8px;">
                 <option value="">-- SELECCIONAR --</option>
             </select>
 
@@ -285,19 +234,15 @@
     </header>
 
     <div style="padding: 18px 20px;">
-        
+
         <!-- CABECERA DEL PROYECTO -->
-        <div class="card" style="background-color: #1d1d24; border: 1px solid #2a2a36; padding: 16px; border-radius: 6px; margin-bottom: 16px;">
-            <div style="display: grid; grid-template-columns: 2fr auto 0.6fr 1fr 2.5fr 1.5fr 1.5fr; gap: 10px; align-items: end;">
+        <div class="card" style="padding: 16px; border-radius: 6px; margin-bottom: 16px;">
+            <div style="display: grid; grid-template-columns: 2fr auto 0.6fr 1fr 2.5fr 1.5fr; gap: 10px; align-items: end;">
                 <div>
                     <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">NOMBRE DEL PROYECTO</label>
                     <input type="text" id="project-name" class="form-control" placeholder="NOMBRE DEL PROYECTO">
                 </div>
                 <div style="width: 1px; background-color: #2a2a36; height: 100%; min-height: 45px;"></div>
-                <div style="display:none;">
-                    <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">ESPESOR HOJA (KERF)</label>
-                    <input type="number" id="blade-width" class="form-control" value="0" min="0">
-                </div>
                 <div>
                     <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">ID</label>
                     <input type="text" id="doc-id" class="form-control" autocomplete="off">
@@ -317,20 +262,17 @@
             </div>
         </div>
 
-        <!-- MÓDULO MULTI-CHAPA CON PESTAÑAS -->
+        <!-- PESTAÑAS DE CHAPAS -->
         <div style="display: flex; justify-content: space-between; align-items: flex-end;">
-            <div id="sheets-tabs-container" style="display: flex; gap: 4px; overflow-x: auto;">
-                <!-- Pestañas dinámicas se renderizan aquí -->
-            </div>
+            <div id="sheets-tabs-container" style="display: flex; gap: 4px; overflow-x: auto;"></div>
             <button id="btn-add-sheet" class="btn-app" style="background-color: #23232c; border: 1px solid #b35500 !important; color: #e06b00; margin-bottom: 1px; height: 32px;">
                 + AGREGAR OTRA CHAPA
             </button>
         </div>
 
-        <!-- TARJETA MÓDULO DE CHAPA ACTIVA -->
-        <div class="card" style="background-color: #1d1d24; border: 1px solid #2a2a36; padding: 18px; border-radius: 0 6px 6px 6px; margin-bottom: 16px;">
-            
-            <!-- CONFIGURACIÓN DE LA CHAPA SELECCIONADA -->
+        <!-- CHAPA ACTIVA -->
+        <div class="card" style="padding: 18px; border-radius: 0 6px 6px 6px; margin-bottom: 16px;">
+
             <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 16px; background: #16161d; padding: 12px; border-radius: 4px; border: 1px solid #282833;">
                 <div>
                     <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">DESCRIPCIÓN DE LA CHAPA</label>
@@ -346,7 +288,6 @@
                 </div>
             </div>
 
-            <!-- CARGA DE PIEZAS PARA ESTA CHAPA -->
             <div style="display: grid; grid-template-columns: 1fr auto 1.3fr; gap: 20px; align-items: start;">
                 <div style="display: flex; flex-direction: column; gap: 14px;">
                     <div style="display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr auto; gap: 8px; align-items: end;">
@@ -372,18 +313,11 @@
                             </button>
                         </div>
                     </div>
-                    
+
                     <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px;">
-                        <div>
-                            <button id="btn-optimize" class="btn-app" style="background-color: #b35500; color: #ffffff; height: 36px; padding: 0 22px !important; width: 100%;">CALCULAR GUILLOTINA (TODAS LAS CHAPAS)</button>
-                        </div>
-                        
-                        <!-- BLOQUE DE CHECKBOXES REVISADO -->
+                        <button id="btn-optimize" class="btn-app" style="background-color: #b35500; color: #ffffff; height: 36px; padding: 0 22px !important; width: 100%;">CALCULAR GUILLOTINA (TODAS LAS CHAPAS)</button>
+
                         <div style="display: flex; flex-direction: column; gap: 10px; background: #16161d; padding: 14px; border-radius: 4px; border: 1px solid #282833;">
-                            <label class="checkbox-label">
-                                <input type="checkbox" id="chk-no-problems">
-                                SIMPLIFICAR CORTES (Alinear piezas con bordes de chapa)
-                            </label>
                             <label class="checkbox-label">
                                 <input type="checkbox" id="chk-no-rotation">
                                 LAS PIEZAS NO PUEDEN GIRAR (Orientación fija)
@@ -394,7 +328,6 @@
 
                 <div style="width: 1px; background-color: #2a2a36; height: 100%; min-height: 110px;"></div>
 
-                <!-- TABLA DE PIEZAS DE LA CHAPA ACTIVA -->
                 <div>
                     <table style="width: 100%; border-collapse: collapse;">
                         <thead>
@@ -411,68 +344,1814 @@
             </div>
         </div>
 
-        <!-- TERCERA TARJETA: PROGRAMAS RESULTANTES -->
-        <div class="card" style="background-color: #1d1d24; border: 1px solid #2a2a36; padding: 18px; border-radius: 6px;" id="results-card">
+        <!-- PROGRAMAS RESULTANTES -->
+        <div class="card" style="padding: 18px; border-radius: 6px;" id="results-card">
             <h4 style="margin: 0 0 12px 0; font-size: 12px; font-weight: 700; color: #c2c2d0; letter-spacing: 0.5px; text-transform: uppercase;">PROGRAMAS DE CORTE OPTIMIZADOS</h4>
+            <div id="layout-status" class="no-print" style="display: none; margin-bottom: 12px; padding: 9px 12px; border: 1px solid #b35500; border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.4px; background: #1a1712;"></div>
             <div id="results-container" style="color: #616170; font-size: 11px; letter-spacing: 0.3px;">
                 AGREGUE PIEZAS Y PRESIONE "CALCULAR GUILLOTINA" PARA GENERAR LOS DIBUJOS Y LISTADOS.
             </div>
         </div>
-
     </div>
 
-    <script src="optimizer.js"></script>
-    <script>
-        // Lectura de datos ID, OF, Cliente, Obra
-        const inputId = document.getElementById('doc-id');
-        const inputOf = document.getElementById('doc-of');
-        const inputCliente = document.getElementById('doc-cliente');
-        const inputObra = document.getElementById('doc-obra');
+<script>
+// =========================================================
+// DATAWAVES GUILLOTINE OPTIMIZER 2D
+// =========================================================
 
-        function limpiarCamposDependientes() {
-            if (inputOf) inputOf.value = '';
-            if (inputCliente) inputCliente.value = '';
-            if (inputObra) inputObra.value = '';
+const SUPABASE_URL = 'https://sksanvauywgjxmxujicl.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_2fuRdNLrO24nN5HA6e8lmw_v6IYVleX';
+
+const supabaseClient = (window.supabase && window.supabase.createClient)
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+
+function requireDb() {
+    if (!supabaseClient) {
+        alert('SIN CONEXIÓN CON LA BASE DE DATOS (NO SE PUDO CARGAR SUPABASE).');
+        return false;
+    }
+    return true;
+}
+
+// ---------------- ESTADO ----------------
+let sheetsList = [{ id: 1, desc: 'Chapa 1', width: 1220, height: 2440, partsList: [] }];
+let activeSheetId = 1;
+let editingPartIndex = null;
+let partColorsMap = {};
+let currentLoadedId = null;
+let isColorBlindMode = false;
+
+let currentProgramsState = [];      // [{ signature, sheet, count }]
+let currentProjectNameState = '';
+let unplacedTray = [];              // [{ name, w, h, qty, moduleId, noFit }]
+let programsBasis = null;           // firma de las piezas con las que se calcularon los programas
+let hasManualEdits = false;         // hay acomodamiento manual sin guardar
+const LAYOUT_VERSION = 1;
+
+let dragState = null;
+let boxSelectState = null;
+let selectedItemsMap = {};          // "progIdx-itemIdx" -> true
+let contextTarget = null;
+
+// ---------------- PARÁMETROS DE ARRASTRE ----------------
+const EPS = 0.01;
+const SNAP_PX = 8;         // imán: a menos de 8 px de pantalla de un borde, se pega
+const PASS_PX = 40;        // cuánto hay que "forzar" contra una pieza para pasar por encima
+const DRAG_START_PX = 4;   // umbral para distinguir clic de arrastre
+const FLOAT_SCALE = 0.82;  // escala del fantasma fuera de las chapas
+
+function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let toastTimer = null;
+function toast(msg, ms = 2600) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.style.display = 'none'; }, ms);
+}
+
+function getActiveSheet() {
+    return sheetsList.find(s => s.id === activeSheetId) || sheetsList[0];
+}
+
+function isRotationAllowed() {
+    return !(document.getElementById('chk-no-rotation')?.checked ?? false);
+}
+
+// =========================================================
+// DATOS DE ORDEN (ID / OF / CLIENTE / OBRA)
+// =========================================================
+
+function getOrderData() {
+    return {
+        id: (document.getElementById('doc-id')?.value || '').trim(),
+        of: (document.getElementById('doc-of')?.value || '').trim(),
+        cliente: (document.getElementById('doc-cliente')?.value || '').trim(),
+        obra: (document.getElementById('doc-obra')?.value || '').trim()
+    };
+}
+
+function clearOrderDataFields() {
+    ['doc-id', 'doc-of', 'doc-cliente', 'doc-obra'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+}
+
+function setOrderDataFields(orderData) {
+    if (!orderData) { clearOrderDataFields(); return; }
+    document.getElementById('doc-id').value = orderData.id || '';
+    document.getElementById('doc-of').value = orderData.of || '';
+    document.getElementById('doc-cliente').value = orderData.cliente || '';
+    document.getElementById('doc-obra').value = orderData.obra || '';
+}
+
+function formatDocNameWithOF(baseName, ofVal) {
+    let cleanName = baseName.trim().replace(/^OF\s+\d+\s*-\s*/i, '');
+    if (ofVal && ofVal.trim() !== '') return `OF ${ofVal.trim()} - ${cleanName}`;
+    return cleanName;
+}
+
+(function initOrderPaste() {
+    const inputId = document.getElementById('doc-id');
+    const inputOf = document.getElementById('doc-of');
+    const inputCliente = document.getElementById('doc-cliente');
+    const inputObra = document.getElementById('doc-obra');
+
+    function limpiarDependientes() {
+        inputOf.value = ''; inputCliente.value = ''; inputObra.value = '';
+    }
+
+    inputId.addEventListener('input', function () {
+        if (this.value.trim() === '') limpiarDependientes();
+        else if (!this.value.startsWith('ID:') && !/^\d*$/.test(this.value)) this.value = this.value.replace(/[^\d]/g, '');
+    });
+
+    inputId.addEventListener('paste', function (e) {
+        e.preventDefault();
+        const txt = (e.clipboardData || window.clipboardData).getData('text').trim();
+        const mId = txt.match(/ID\s*:\s*([^|]+)/i);
+        const mOf = txt.match(/OF\s*:\s*([^|]+)/i);
+        const mCli = txt.match(/CLIENTE\s*:\s*([^|]+)/i);
+        const mObra = txt.match(/OBRA\s*:\s*([^|]+)/i);
+
+        if (mId || mOf) {
+            if (mId) inputId.value = mId[1].split('|')[0].trim().replace(/[^\d]/g, '');
+            if (mOf) inputOf.value = mOf[1].split('|')[0].trim();
+            if (mCli) inputCliente.value = mCli[1].split('|')[0].trim();
+            inputObra.value = mObra ? mObra[1].split('|')[0].trim().replace(/^[\d\s-]+/, '').trim() : '';
+        } else if (/^\d+$/.test(txt)) {
+            inputId.value = txt;
+            limpiarDependientes();
+        } else {
+            inputId.value = txt;
+        }
+    });
+})();
+
+function hasAnyParts() {
+    return sheetsList.some(s => s.partsList.length > 0);
+}
+
+function updateButtonStates() {
+    const projectName = document.getElementById('project-name').value.trim();
+    const select = document.getElementById('saved-projects-select');
+    const valid = projectName.length > 0 && hasAnyParts();
+
+    document.getElementById('btn-save-project').disabled = !valid;
+    document.getElementById('btn-update-project').disabled = !(currentLoadedId && valid);
+
+    const hasSel = !!(select && select.value !== '');
+    document.getElementById('btn-delete-project').disabled = !hasSel;
+    document.getElementById('btn-export-project').disabled = !hasSel;
+}
+
+// =========================================================
+// PESTAÑAS / CHAPAS
+// =========================================================
+
+function renderTabs() {
+    updateStaleBanner();
+    const container = document.getElementById('sheets-tabs-container');
+    container.innerHTML = '';
+
+    sheetsList.forEach(sheet => {
+        const div = document.createElement('div');
+        div.className = `sheet-tab ${sheet.id === activeSheetId ? 'active' : ''}`;
+        div.innerHTML = `
+            <span>${esc(sheet.desc.toUpperCase())} (${sheet.width}x${sheet.height})</span>
+            ${sheetsList.length > 1 ? `<span class="close-tab" data-id="${sheet.id}">&times;</span>` : ''}
+        `;
+        div.addEventListener('click', (e) => {
+            if (e.target.classList.contains('close-tab')) {
+                e.stopPropagation();
+                removeSheet(sheet.id);
+            } else {
+                activeSheetId = sheet.id;
+                editingPartIndex = null;
+                renderTabs();
+                loadActiveSheetForm();
+            }
+        });
+        container.appendChild(div);
+    });
+}
+
+function loadActiveSheetForm() {
+    const sheet = getActiveSheet();
+    document.getElementById('active-sheet-desc').value = sheet.desc;
+    document.getElementById('active-sheet-width').value = sheet.width;
+    document.getElementById('active-sheet-height').value = sheet.height;
+    renderPartsTable();
+}
+
+document.getElementById('btn-add-sheet').addEventListener('click', () => {
+    const newId = Date.now();
+    sheetsList.push({ id: newId, desc: `Chapa ${sheetsList.length + 1}`, width: 1220, height: 2440, partsList: [] });
+    activeSheetId = newId;
+    editingPartIndex = null;
+    renderTabs();
+    loadActiveSheetForm();
+    updateButtonStates();
+});
+
+function removeSheet(id) {
+    if (sheetsList.length <= 1) return;
+    if (!window.confirm('¿ESTÁ SEGURO DE ELIMINAR ESTA CHAPA Y TODAS SUS PIEZAS?')) return;
+    sheetsList = sheetsList.filter(s => s.id !== id);
+    if (activeSheetId === id) activeSheetId = sheetsList[0].id;
+    editingPartIndex = null;
+    renderTabs();
+    loadActiveSheetForm();
+    updateButtonStates();
+}
+
+document.getElementById('active-sheet-desc').addEventListener('input', (e) => {
+    getActiveSheet().desc = e.target.value.trim() || 'Chapa Sin Nombre';
+    renderTabs();
+});
+document.getElementById('active-sheet-width').addEventListener('change', (e) => {
+    getActiveSheet().width = parseFloat(e.target.value) || 100;
+    renderTabs();
+});
+document.getElementById('active-sheet-height').addEventListener('change', (e) => {
+    getActiveSheet().height = parseFloat(e.target.value) || 100;
+    renderTabs();
+});
+
+// =========================================================
+// SUPABASE (TABLA: guillotine_projects)
+// =========================================================
+
+async function populateSavedProjectsDropdown(keepSelected = true) {
+    const select = document.getElementById('saved-projects-select');
+    if (!select || !supabaseClient) { updateButtonStates(); return; }
+
+    const previousValue = select.value;
+    const { data, error } = await supabaseClient
+        .from('guillotine_projects')
+        .select('doc_name')
+        .order('updated_at', { ascending: false });
+
+    if (error) { console.error('Error al cargar proyectos de Supabase:', error); return; }
+
+    select.innerHTML = '<option value="">-- SELECCIONAR --</option>';
+    data.forEach(row => {
+        const option = document.createElement('option');
+        option.value = row.doc_name;
+        option.textContent = row.doc_name.toUpperCase();
+        select.appendChild(option);
+    });
+
+    if (keepSelected && previousValue) select.value = previousValue;
+    else if (currentLoadedId) select.value = currentLoadedId;
+
+    updateButtonStates();
+}
+
+function initRealtimeSync() {
+    if (!supabaseClient) return;
+    supabaseClient
+        .channel('public:guillotine_projects')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'guillotine_projects' }, () => {
+            populateSavedProjectsDropdown(true);
+        })
+        .subscribe();
+}
+
+document.getElementById('project-name').addEventListener('input', updateButtonStates);
+
+document.getElementById('btn-colorblind-mode').addEventListener('click', () => {
+    isColorBlindMode = !isColorBlindMode;
+    const btn = document.getElementById('btn-colorblind-mode');
+    btn.classList.toggle('active-mode', isColorBlindMode);
+    btn.style.backgroundColor = isColorBlindMode ? 'rgba(179, 85, 0, 0.2)' : 'transparent';
+    btn.style.borderRadius = '4px';
+
+    if (currentProgramsState.length > 0) renderFinalResults();
+    else if (hasAnyParts()) runOptimizer();
+});
+
+let lastSelectedValue = '';
+
+document.getElementById('saved-projects-select').addEventListener('change', async function () {
+    const selectedDoc = this.value;
+    const hasProgress = document.getElementById('project-name').value.trim().length > 0 || hasAnyParts();
+
+    if (selectedDoc === '') {
+        if (hasProgress && !window.confirm('¿CREAR UN NUEVO PROYECTO? SE PERDERÁ EL PROGRESO NO GUARDADO.')) {
+            this.value = lastSelectedValue;
+            return;
+        }
+        executeNewProjectReset();
+        lastSelectedValue = '';
+        return;
+    }
+
+    const warn = hasManualEdits
+        ? '¿CARGAR REGISTRO EXISTENTE? HAY ACOMODAMIENTO MANUAL SIN GUARDAR QUE SE PERDERÁ.'
+        : '¿CARGAR REGISTRO EXISTENTE? PERDERÁ EL PROGRESO ACTUAL.';
+    if (hasProgress && !window.confirm(warn)) {
+        this.value = lastSelectedValue;
+        return;
+    }
+
+    lastSelectedValue = selectedDoc;
+    await loadProjectData(selectedDoc);
+});
+
+// =========================================================
+// ACOMODAMIENTO GUARDADO (columna "layout" de guillotine_projects)
+// =========================================================
+
+/** Firma de las piezas/chapas: si cambia, el acomodamiento guardado ya no corresponde. */
+function sheetsSignature(list) {
+    return (list || []).map(s =>
+        `${s.id}:${s.width}x${s.height}[` +
+        (s.partsList || []).map(p => `${p.name}|${p.width}|${p.height}|${p.qty}`).join(';') + ']'
+    ).join('/');
+}
+
+function isLayoutStale() {
+    return currentProgramsState.length > 0 && programsBasis !== sheetsSignature(sheetsList);
+}
+
+/** Acomodamiento a guardar, o null si no hay programas o si las piezas cambiaron desde el último cálculo. */
+function buildLayoutPayload() {
+    if (currentProgramsState.length === 0 || isLayoutStale()) return null;
+    return {
+        version: LAYOUT_VERSION,
+        basis: programsBasis,
+        allowRotation: isRotationAllowed(),
+        programs: currentProgramsState,
+        tray: unplacedTray
+    };
+}
+
+/** Restaura el acomodamiento guardado si corresponde a las piezas actuales. Devuelve true si lo restauró. */
+function restoreLayout(layout) {
+    if (!layout || layout.version !== LAYOUT_VERSION || !Array.isArray(layout.programs)) return false;
+    if (layout.basis !== sheetsSignature(sheetsList)) return false;
+
+    currentProgramsState = JSON.parse(JSON.stringify(layout.programs));
+    unplacedTray = JSON.parse(JSON.stringify(layout.tray || []));
+    programsBasis = layout.basis;
+    document.getElementById('chk-no-rotation').checked = layout.allowRotation === false;
+    // La descripción de cada chapa puede haberse editado: se toma la actual
+    currentProgramsState.forEach(p => {
+        const mod = sheetsList.find(s => s.id === p.sheet.moduleId);
+        if (mod) p.sheet.desc = mod.desc;
+    });
+    currentProjectNameState = document.getElementById('project-name').value.trim() || 'PROYECTO SIN NOMBRE';
+    selectedItemsMap = {};
+    hasManualEdits = false;
+    renderFinalResults();
+    return true;
+}
+
+function markManualEdit() {
+    hasManualEdits = true;
+    updateStaleBanner();
+}
+
+function updateStaleBanner() {
+    const el = document.getElementById('layout-status');
+    if (!el) return;
+    if (currentProgramsState.length === 0) { el.style.display = 'none'; return; }
+    if (isLayoutStale()) {
+        el.style.display = 'block';
+        el.style.borderColor = '#a33';
+        el.style.color = '#ff8080';
+        el.textContent = 'LAS PIEZAS O CHAPAS CAMBIARON DESDE EL ÚLTIMO CÁLCULO: PRESIONE "CALCULAR GUILLOTINA". EL ACOMODAMIENTO ACTUAL NO SE GUARDARÁ.';
+    } else if (hasManualEdits) {
+        el.style.display = 'block';
+        el.style.borderColor = '#b35500';
+        el.style.color = '#e06b00';
+        el.textContent = 'HAY ACOMODAMIENTO MANUAL SIN GUARDAR. USE REGISTRAR / ACTUALIZAR PARA CONSERVARLO.';
+    } else {
+        el.style.display = 'none';
+    }
+}
+
+/**
+ * Inserta/actualiza el registro. Si la columna "layout" todavía no existe en Supabase,
+ * guarda igual el resto y avisa (el acomodamiento queda sin guardar).
+ */
+async function writeProjectRow(method, row) {
+    let { error } = await supabaseClient.from('guillotine_projects')[method]([row]);
+    let layoutColumnMissing = false;
+    if (error && /layout/i.test(error.message || '') && 'layout' in row) {
+        layoutColumnMissing = true;
+        const { layout, ...rest } = row;
+        ({ error } = await supabaseClient.from('guillotine_projects')[method]([rest]));
+    }
+    return { error, layoutColumnMissing };
+}
+
+function layoutSaveNote(layout, layoutColumnMissing) {
+    if (layoutColumnMissing) return '\n\nATENCIÓN: EL ACOMODAMIENTO NO SE GUARDÓ PORQUE FALTA LA COLUMNA "layout" EN SUPABASE.';
+    if (!layout && currentProgramsState.length > 0) return '\n\nEL ACOMODAMIENTO NO SE GUARDÓ: LAS PIEZAS CAMBIARON DESDE EL ÚLTIMO CÁLCULO. SE RECALCULARÁ AL ABRIRLO.';
+    if (!layout) return '\n\n(SIN PROGRAMAS CALCULADOS: SE CALCULARÁN AL ABRIRLO.)';
+    return '\n\nACOMODAMIENTO DE PIEZAS GUARDADO.';
+}
+
+function applyLoadedProject(docName, sheets, orderData, layout) {
+    currentLoadedId = docName;
+    document.getElementById('project-name').value = docName;
+    sheetsList = JSON.parse(JSON.stringify(sheets || []));
+    if (sheetsList.length === 0) sheetsList = [{ id: 1, desc: 'Chapa 1', width: 1220, height: 2440, partsList: [] }];
+    activeSheetId = sheetsList[0].id;
+    editingPartIndex = null;
+    setOrderDataFields(orderData);
+    renderTabs();
+    loadActiveSheetForm();
+    updateButtonStates();
+
+    if (restoreLayout(layout)) return;
+
+    currentProgramsState = [];
+    unplacedTray = [];
+    hasManualEdits = false;
+    if (hasAnyParts()) runOptimizer();
+    if (layout) toast('EL ACOMODAMIENTO GUARDADO NO COINCIDE CON LAS PIEZAS: SE RECALCULÓ.', 4000);
+}
+
+async function loadProjectData(selectedDoc) {
+    if (!requireDb()) return;
+    const { data, error } = await supabaseClient
+        .from('guillotine_projects').select('*').eq('doc_name', selectedDoc).single();
+
+    if (error || !data) { alert('NO SE PUDO OBTENER EL DOCUMENTO DESDE LA NUBE.'); return; }
+    applyLoadedProject(data.doc_name, data.sheets_list, data.order_data, data.layout);
+}
+
+function executeNewProjectReset() {
+    currentLoadedId = null;
+    currentProgramsState = [];
+    unplacedTray = [];
+    programsBasis = null;
+    hasManualEdits = false;
+    selectedItemsMap = {};
+    document.getElementById('project-name').value = '';
+    document.getElementById('saved-projects-select').value = '';
+    ['part-name', 'part-width', 'part-height', 'part-qty'].forEach(id => document.getElementById(id).value = '');
+    clearOrderDataFields();
+
+    sheetsList = [{ id: 1, desc: 'Chapa 1', width: 1220, height: 2440, partsList: [] }];
+    activeSheetId = sheetsList[0].id;
+    editingPartIndex = null;
+
+    renderTabs();
+    loadActiveSheetForm();
+    updateButtonStates();
+    updateStaleBanner();
+    document.getElementById('results-container').innerHTML = 'AGREGUE PIEZAS Y PRESIONE "CALCULAR GUILLOTINA" PARA GENERAR LOS DIBUJOS Y LISTADOS.';
+}
+
+document.getElementById('btn-save-project').addEventListener('click', async () => {
+    if (!requireDb()) return;
+    const ofVal = document.getElementById('doc-of').value.trim();
+    const docName = formatDocNameWithOF(document.getElementById('project-name').value.trim(), ofVal).toUpperCase();
+    document.getElementById('project-name').value = docName;
+
+    if (!docName || !hasAnyParts()) { alert('DEBE INGRESAR UN NOMBRE Y AL MENOS UNA PIEZA EN ALGUNA CHAPA.'); return; }
+
+    const { data: existing } = await supabaseClient
+        .from('guillotine_projects').select('doc_name').eq('doc_name', docName).maybeSingle();
+    if (existing) { alert('YA EXISTE UN REGISTRO CON ESTE NOMBRE EN LA NUBE.'); return; }
+
+    const layout = buildLayoutPayload();
+    const { error, layoutColumnMissing } = await writeProjectRow('insert', {
+        doc_name: docName, sheets_list: sheetsList, order_data: getOrderData(),
+        layout, updated_at: new Date().toISOString()
+    });
+    if (error) { alert('ERROR AL GUARDAR EN LA NUBE: ' + error.message); return; }
+
+    currentLoadedId = docName;
+    if (layout && !layoutColumnMissing) hasManualEdits = false;
+    currentProjectNameState = docName;
+    if (currentProgramsState.length) renderFinalResults();
+    await populateSavedProjectsDropdown(false);
+    document.getElementById('saved-projects-select').value = docName;
+    lastSelectedValue = docName;
+    updateButtonStates();
+    alert(`EL REGISTRO "${docName}" HA SIDO GUARDADO EN LA NUBE EXITOSAMENTE.` + layoutSaveNote(layout, layoutColumnMissing));
+});
+
+document.getElementById('btn-update-project').addEventListener('click', async () => {
+    if (!requireDb()) return;
+    const ofVal = document.getElementById('doc-of').value.trim();
+    const docName = formatDocNameWithOF(document.getElementById('project-name').value.trim(), ofVal).toUpperCase();
+    document.getElementById('project-name').value = docName;
+
+    if (!docName || !hasAnyParts() || !currentLoadedId) { alert('NO HAY UN REGISTRO CARGADO PARA ACTUALIZAR.'); return; }
+    if (!window.confirm('¿ACTUALIZAR ESTE REGISTRO EN LA NUBE?')) return;
+
+    // Primero se escribe el nuevo; recién si sale bien se borra el nombre viejo (evita perder datos)
+    const layout = buildLayoutPayload();
+    const { error, layoutColumnMissing } = await writeProjectRow('upsert', {
+        doc_name: docName, sheets_list: sheetsList, order_data: getOrderData(),
+        layout, updated_at: new Date().toISOString()
+    });
+    if (error) { alert('ERROR AL ACTUALIZAR: ' + error.message); return; }
+
+    if (currentLoadedId !== docName) {
+        await supabaseClient.from('guillotine_projects').delete().eq('doc_name', currentLoadedId);
+    }
+
+    currentLoadedId = docName;
+    if (layout && !layoutColumnMissing) hasManualEdits = false;
+    currentProjectNameState = docName;
+    if (currentProgramsState.length) renderFinalResults();
+    await populateSavedProjectsDropdown(false);
+    document.getElementById('saved-projects-select').value = docName;
+    lastSelectedValue = docName;
+    updateButtonStates();
+    alert(`EL REGISTRO "${docName}" FUE ACTUALIZADO CON ÉXITO.` + layoutSaveNote(layout, layoutColumnMissing));
+});
+
+document.getElementById('btn-delete-project').addEventListener('click', async () => {
+    if (!requireDb()) return;
+    const selectedDoc = document.getElementById('saved-projects-select').value;
+    if (!selectedDoc) return;
+    if (!window.confirm(`¿ELIMINAR "${selectedDoc}" DE LA NUBE PARA TODOS?`)) return;
+
+    const { error } = await supabaseClient.from('guillotine_projects').delete().eq('doc_name', selectedDoc);
+    if (error) { alert('ERROR AL ELIMINAR: ' + error.message); return; }
+
+    if (currentLoadedId === selectedDoc) { currentLoadedId = null; clearOrderDataFields(); }
+
+    await populateSavedProjectsDropdown(false);
+    document.getElementById('saved-projects-select').value = '';
+    lastSelectedValue = '';
+    updateButtonStates();
+    alert(`EL REGISTRO "${selectedDoc}" FUE ELIMINADO CON ÉXITO.`);
+});
+
+document.getElementById('btn-export-project').addEventListener('click', async () => {
+    if (!requireDb()) return;
+    const selectedDoc = document.getElementById('saved-projects-select').value;
+    if (!selectedDoc) return;
+
+    const { data, error } = await supabaseClient.from('guillotine_projects').select('*').eq('doc_name', selectedDoc).single();
+    if (error || !data) return;
+
+    const exportObject = {
+        docName: data.doc_name, sheetsList: data.sheets_list,
+        orderData: data.order_data, layout: data.layout || null, updatedAt: data.updated_at
+    };
+    const blob = new Blob([JSON.stringify(exportObject, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${selectedDoc.replace(/[^a-zA-Z0-9_-]/g, '_')}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+});
+
+document.getElementById('btn-import-project').addEventListener('click', () => {
+    document.getElementById('import-file-input').click();
+});
+
+document.getElementById('import-file-input').addEventListener('change', function (e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async function (evt) {
+        try {
+            const project = JSON.parse(evt.target.result);
+            if (!project.docName || !Array.isArray(project.sheetsList)) { alert('ARCHIVO INVÁLIDO.'); return; }
+            if (!requireDb()) return;
+
+            const docName = project.docName.toUpperCase();
+            const layout = project.layout || null;
+            const { error, layoutColumnMissing } = await writeProjectRow('upsert', {
+                doc_name: docName, sheets_list: project.sheetsList, order_data: project.orderData || {},
+                layout, updated_at: new Date().toISOString()
+            });
+            if (error) { alert('ERROR AL SUBIR: ' + error.message); return; }
+            if (layout && layoutColumnMissing) alert('ATENCIÓN: EL ACOMODAMIENTO DEL ARCHIVO NO SE SUBIÓ PORQUE FALTA LA COLUMNA "layout" EN SUPABASE.');
+
+            await populateSavedProjectsDropdown(false);
+            document.getElementById('saved-projects-select').value = docName;
+            lastSelectedValue = docName;
+            updateButtonStates();
+
+            if (window.confirm(`REGISTRO "${docName}" IMPORTADO. ¿CARGAR AHORA?`)) {
+                applyLoadedProject(docName, project.sheetsList, project.orderData, layout);
+            }
+        } catch (err) {
+            alert('ERROR: ' + err.message);
+        } finally {
+            e.target.value = '';
+        }
+    };
+    reader.readAsText(file);
+});
+
+// =========================================================
+// GESTIÓN DE PIEZAS
+// =========================================================
+
+function clearPartForm() {
+    ['part-name', 'part-width', 'part-height', 'part-qty'].forEach(id => document.getElementById(id).value = '');
+}
+
+document.getElementById('btn-add-part').addEventListener('click', () => {
+    const name = document.getElementById('part-name').value.trim();
+    const width = parseFloat(document.getElementById('part-width').value);
+    const height = parseFloat(document.getElementById('part-height').value);
+    const qty = parseInt(document.getElementById('part-qty').value);
+    const sheet = getActiveSheet();
+
+    if (!name || isNaN(width) || width <= 0 || isNaN(height) || height <= 0 || isNaN(qty) || qty <= 0) {
+        alert('POR FAVOR COMPLETE CORRECTAMENTE LOS CAMPOS DE LA PIEZA.');
+        return;
+    }
+
+    const fitsStraight = width <= sheet.width && height <= sheet.height;
+    const fitsRotated = height <= sheet.width && width <= sheet.height;
+    if (!fitsStraight && !fitsRotated) {
+        alert(`LA PIEZA EXCEDE LAS DIMENSIONES DE ESTA CHAPA (${sheet.width} x ${sheet.height} mm).`);
+        return;
+    }
+    if (!fitsStraight && !isRotationAllowed()) {
+        alert('CON "LAS PIEZAS NO PUEDEN GIRAR" ACTIVO, ESTA PIEZA SOLO ENTRA GIRADA. INVIERTA ANCHO/ALTO O DESTILDE LA OPCIÓN.');
+        return;
+    }
+
+    const addBtn = document.getElementById('btn-add-part');
+    if (editingPartIndex !== null) {
+        sheet.partsList[editingPartIndex] = { name, width, height, qty };
+        editingPartIndex = null;
+        addBtn.title = 'Agregar pieza a esta chapa';
+    } else {
+        sheet.partsList.push({ name, width, height, qty });
+    }
+
+    renderPartsTable();
+    updateButtonStates();
+    clearPartForm();
+    document.getElementById('part-name').focus();
+});
+
+function renderPartsTable() {
+    updateStaleBanner();
+    const tbody = document.getElementById('parts-table-body');
+    tbody.innerHTML = '';
+    const sheet = getActiveSheet();
+
+    if (!sheet || sheet.partsList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #555566; padding: 12px; font-size: 11px;">NO HAY PIEZAS EN ESTA CHAPA.</td></tr>`;
+        return;
+    }
+
+    sheet.partsList.forEach((part, index) => {
+        const tr = document.createElement('tr');
+        tr.style.borderBottom = '1px solid #2a2a36';
+        const isEditing = index === editingPartIndex;
+        const rowStyle = isEditing ? 'color: #e06b00 !important; font-weight: bold;' : 'color: #c2c2d0;';
+
+        tr.innerHTML = `
+            <td style="padding: 6px 10px; font-size: 11px;"><span style="${rowStyle}">${esc(part.name.toUpperCase())}</span></td>
+            <td style="padding: 6px 10px; font-size: 11px;"><span style="${rowStyle}">${part.width} x ${part.height} mm</span></td>
+            <td style="padding: 6px 10px; font-size: 11px; text-align: center;"><span style="${rowStyle}">${part.qty}</span></td>
+            <td style="padding: 6px 10px; text-align: center;">
+                <div style="display: inline-flex; gap: 10px; justify-content: center; align-items: center;">
+                    <button class="icon-btn btn-action-edit" data-index="${index}" title="${isEditing ? 'Cancelar' : 'Editar'}">
+                        <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                    </button>
+                    <button class="icon-btn btn-action-delete" data-index="${index}" title="Eliminar">
+                        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    tbody.querySelectorAll('.btn-action-edit').forEach(btn => {
+        btn.addEventListener('click', () => editPart(parseInt(btn.dataset.index)));
+    });
+    tbody.querySelectorAll('.btn-action-delete').forEach(btn => {
+        btn.addEventListener('click', () => confirmRemovePart(parseInt(btn.dataset.index)));
+    });
+}
+
+function editPart(index) {
+    const sheet = getActiveSheet();
+    const addBtn = document.getElementById('btn-add-part');
+
+    if (editingPartIndex === index) {
+        editingPartIndex = null;
+        addBtn.title = 'Agregar pieza a esta chapa';
+        clearPartForm();
+        renderPartsTable();
+        return;
+    }
+
+    const part = sheet.partsList[index];
+    document.getElementById('part-name').value = part.name;
+    document.getElementById('part-width').value = part.width;
+    document.getElementById('part-height').value = part.height;
+    document.getElementById('part-qty').value = part.qty;
+    editingPartIndex = index;
+    addBtn.title = 'Actualizar pieza';
+    renderPartsTable();
+    document.getElementById('part-name').focus();
+}
+
+function confirmRemovePart(index) {
+    const sheet = getActiveSheet();
+    const part = sheet.partsList[index];
+    if (!window.confirm(`¿ELIMINAR LA PIEZA "${part.name.toUpperCase()}" DE ESTA CHAPA?`)) return;
+    sheet.partsList.splice(index, 1);
+    if (editingPartIndex === index) editingPartIndex = null;
+    else if (editingPartIndex !== null && editingPartIndex > index) editingPartIndex--;
+    renderPartsTable();
+    updateButtonStates();
+}
+
+function getPartColor(name) {
+    if (!partColorsMap[name]) {
+        let hash = 0;
+        for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+        const hue = Math.abs(hash * 137) % 360;
+        partColorsMap[name] = {
+            normal: `hsl(${hue}, 70%, 55%)`,
+            colorblind: `hsl(${(hue * 3) % 360}, 90%, 45%)`
+        };
+    }
+    return isColorBlindMode ? partColorsMap[name].colorblind : partColorsMap[name].normal;
+}
+
+// =========================================================
+// BANDEJA DE PIEZAS SIN UBICAR
+// =========================================================
+
+function addToTray(part, qty, moduleId, noFit = false) {
+    if (qty <= 0) return;
+    const found = unplacedTray.find(t =>
+        t.name === part.name && t.moduleId === moduleId && t.noFit === noFit &&
+        ((t.w === part.w && t.h === part.h) || (t.w === part.h && t.h === part.w))
+    );
+    if (found) found.qty += qty;
+    else unplacedTray.push({ name: part.name, w: part.w, h: part.h, qty, moduleId, noFit });
+}
+
+function placeFromTray(trayIdx) {
+    const entry = unplacedTray[trayIdx];
+    if (!entry) return;
+
+    const oris = [{ w: entry.w, h: entry.h }];
+    if (isRotationAllowed() && entry.w !== entry.h) oris.push({ w: entry.h, h: entry.w });
+
+    for (let p = 0; p < currentProgramsState.length; p++) {
+        const prog = currentProgramsState[p];
+        if (prog.count !== 1 || prog.sheet.moduleId !== entry.moduleId) continue;
+        const sheet = prog.sheet;
+        for (const ori of oris) {
+            if (ori.w > sheet.width || ori.h > sheet.height) continue;
+            const pos = nearestValidPos([{ rx: 0, ry: 0, w: ori.w, h: ori.h }], { x: 0, y: 0 }, sheet.width, sheet.height, sheet.placedItems);
+            if (pos) {
+                sheet.placedItems.push({ name: entry.name, w: ori.w, h: ori.h, x: pos.x, y: pos.y });
+                entry.qty--;
+                if (entry.qty <= 0) unplacedTray.splice(trayIdx, 1);
+                selectedItemsMap = { [`${p}-${sheet.placedItems.length - 1}`]: true };
+                hasManualEdits = true;
+                renderFinalResults();
+                toast(`PIEZA ${entry.name.toUpperCase()} UBICADA EN P${p + 1}. ARRASTRALA PARA ACOMODARLA.`);
+                return;
+            }
+        }
+    }
+    toast('NO HAY HUECO LIBRE PARA ESTA PIEZA EN LAS CHAPAS INDIVIDUALES DE ESE MATERIAL (LAS AGRUPADAS ×N NO RECIBEN PIEZAS SUELTAS).', 4200);
+}
+
+// =========================================================
+// OPTIMIZADOR POR BLOQUES / TIRAS
+// =========================================================
+
+document.getElementById('btn-optimize').addEventListener('click', () => {
+    if (hasManualEdits && currentProgramsState.length > 0 &&
+        !window.confirm('HAY ACOMODAMIENTO MANUAL. AL RECALCULAR SE PERDERÁ Y EL ALGORITMO VOLVERÁ A UBICAR TODAS LAS PIEZAS. ¿CONTINUAR?')) return;
+    runOptimizer();
+});
+
+function runOptimizer() {
+    const projectName = document.getElementById('project-name').value.trim() || 'PROYECTO SIN NOMBRE';
+    const allowRotation = isRotationAllowed();
+
+    if (!hasAnyParts()) { alert('DEBE AGREGAR AL MENOS UNA PIEZA EN ALGUNA CHAPA PARA CALCULAR.'); return; }
+
+    unplacedTray = [];
+    const allGeneratedPrograms = [];
+
+    sheetsList.forEach(mod => {
+        if (mod.partsList.length === 0) return;
+
+        // La chapa se dibuja siempre apaisada. Si se giró, se giran también las piezas
+        // para que "orientación fija" siga siendo relativa a la chapa.
+        const swapped = mod.height > mod.width;
+        const W = Math.max(mod.width, mod.height);
+        const H = Math.min(mod.width, mod.height);
+
+        const queue = mod.partsList.map(p => ({
+            name: p.name,
+            w: swapped ? p.height : p.width,
+            h: swapped ? p.width : p.height,
+            qty: p.qty
+        }));
+
+        // Piezas que no entran nunca (evita el bucle infinito del original)
+        queue.forEach(p => {
+            const fits = (p.w <= W && p.h <= H) || (allowRotation && p.h <= W && p.w <= H);
+            if (!fits) { addToTray(p, p.qty, mod.id, true); p.qty = 0; }
+        });
+
+        let guard = 0;
+        while (hasRemainingParts(queue) && guard++ < 1000) {
+            const sheet = {
+                width: W, height: H, desc: mod.desc, moduleId: mod.id, lockExit: true,
+                freeRects: [{ x: 0, y: 0, w: W, h: H }], placedItems: []
+            };
+            packSheetByBlocks(sheet, queue, allowRotation);
+            if (sheet.placedItems.length === 0) break;
+            delete sheet.freeRects;
+            allGeneratedPrograms.push(sheet);
+        }
+        queue.forEach(p => { if (p.qty > 0) addToTray(p, p.qty, mod.id, true); });
+    });
+
+    const grouped = [];
+    allGeneratedPrograms.forEach(sheet => {
+        const signature = `${sheet.moduleId}_${sheet.width}x${sheet.height}_` +
+            sheet.placedItems.map(it => `${it.name}-${it.w}x${it.h}-${it.x},${it.y}`).sort().join('|');
+        const found = grouped.find(g => g.signature === signature);
+        if (found) found.count++;
+        else grouped.push({ signature, sheet, count: 1 });
+    });
+
+    currentProjectNameState = projectName;
+    currentProgramsState = grouped;
+    programsBasis = sheetsSignature(sheetsList);
+    hasManualEdits = false;
+    selectedItemsMap = {};
+    renderFinalResults();
+
+    const noFit = unplacedTray.filter(t => t.noFit).reduce((a, t) => a + t.qty, 0);
+    if (noFit > 0) toast(`ATENCIÓN: ${noFit} PIEZA(S) NO ENTRAN EN SU CHAPA. VER BANDEJA.`, 4500);
+}
+
+function hasRemainingParts(queue) {
+    return queue.some(p => p.qty > 0);
+}
+
+function packSheetByBlocks(sheet, partsQueue, allowRotation) {
+    partsQueue.sort((a, b) => (b.w * b.h) - (a.w * a.h));
+
+    for (const partType of partsQueue) {
+        if (partType.qty <= 0) continue;
+
+        const orientations = [{ w: partType.w, h: partType.h }];
+        if (allowRotation && partType.w !== partType.h) orientations.push({ w: partType.h, h: partType.w });
+
+        while (partType.qty > 0) {
+            let placed = false;
+
+            for (let rectIdx = 0; rectIdx < sheet.freeRects.length && !placed; rectIdx++) {
+                const rect = sheet.freeRects[rectIdx];
+
+                for (const ori of orientations) {
+                    if (ori.w > rect.w || ori.h > rect.h) continue;
+
+                    const countX = Math.min(partType.qty, Math.floor(rect.w / ori.w));
+                    let countY = 1;
+                    if (partType.qty >= countX * 2 && Math.floor(rect.h / ori.h) >= 2) {
+                        countY = Math.min(Math.floor(partType.qty / countX), Math.floor(rect.h / ori.h));
+                    }
+                    if (countX <= 0 || countY <= 0) continue;
+
+                    const blockW = countX * ori.w;
+                    const blockH = countY * ori.h;
+
+                    for (let cy = 0; cy < countY; cy++) {
+                        for (let cx = 0; cx < countX; cx++) {
+                            sheet.placedItems.push({
+                                name: partType.name, w: ori.w, h: ori.h,
+                                x: rect.x + cx * ori.w, y: rect.y + cy * ori.h
+                            });
+                        }
+                    }
+
+                    partType.qty -= countX * countY;
+                    sheet.freeRects.splice(rectIdx, 1);
+
+                    if (rect.w - blockW > 0) sheet.freeRects.push({ x: rect.x + blockW, y: rect.y, w: rect.w - blockW, h: rect.h });
+                    if (rect.h - blockH > 0) sheet.freeRects.push({ x: rect.x, y: rect.y + blockH, w: blockW, h: rect.h - blockH });
+
+                    sheet.freeRects = cleanupRects(sheet.freeRects);
+                    placed = true;
+                    break;
+                }
+            }
+            if (!placed) break;
+        }
+    }
+}
+
+function cleanupRects(rects) {
+    rects = rects.filter(r => r.w > 0 && r.h > 0);
+    const result = rects.filter((r1, i) => !rects.some((r2, j) =>
+        i !== j && r1.x >= r2.x && r1.y >= r2.y && r1.x + r1.w <= r2.x + r2.w && r1.y + r1.h <= r2.y + r2.h
+    ));
+    return result.sort((a, b) => (a.y - b.y) || (a.x - b.x));
+}
+
+// =========================================================
+// GEOMETRÍA DE ACOMODAMIENTO MANUAL
+// "items" = piezas del grupo arrastrado con offset relativo (rx, ry) al origen del grupo.
+// "pos"   = origen (esquina sup. izq.) del grupo en mm de chapa.
+// =========================================================
+// @@GEOMETRY_START
+
+function rectsOverlap(a, b) {
+    return a.x < b.x + b.w - EPS && a.x + a.w > b.x + EPS &&
+           a.y < b.y + b.h - EPS && a.y + a.h > b.y + EPS;
+}
+
+function groupBox(items) {
+    let bw = 0, bh = 0;
+    items.forEach(g => { bw = Math.max(bw, g.rx + g.w); bh = Math.max(bh, g.ry + g.h); });
+    return { bw, bh };
+}
+
+function clampPos(pos, bw, bh, W, H) {
+    return {
+        x: Math.max(0, Math.min(W - bw, pos.x)),
+        y: Math.max(0, Math.min(H - bh, pos.y))
+    };
+}
+
+/** ¿El grupo en "pos" está dentro de la chapa y sin pisar ninguna pieza? */
+function isValidPos(items, pos, W, H, obstacles) {
+    for (const g of items) {
+        const r = { x: pos.x + g.rx, y: pos.y + g.ry, w: g.w, h: g.h };
+        if (r.x < -EPS || r.y < -EPS || r.x + r.w > W + EPS || r.y + r.h > H + EPS) return false;
+        for (const o of obstacles) if (rectsOverlap(r, o)) return false;
+    }
+    return true;
+}
+
+/** Desplaza el grupo sobre un eje desde una posición válida hasta "target", frenando en el primer contacto. */
+function moveAxis(items, from, axis, target, W, H, obstacles) {
+    const k = axis, o = axis === 'x' ? 'y' : 'x';
+    const sz = axis === 'x' ? 'w' : 'h', osz = axis === 'x' ? 'h' : 'w';
+    const lim = axis === 'x' ? W : H;
+    const d = target - from[k];
+    if (Math.abs(d) < EPS) return { ...from };
+
+    let best = target;
+    for (const g of items) {
+        const rk = g['r' + k], ro = g['r' + o];
+        const gStart = from[k] + rk, gEnd = gStart + g[sz];
+        const oStart = from[o] + ro, oEnd = oStart + g[osz];
+
+        if (d > 0) {
+            best = Math.min(best, lim - g[sz] - rk);
+            for (const ob of obstacles) {
+                const overlapOther = oStart < ob[o] + ob[osz] - EPS && oEnd > ob[o] + EPS;
+                if (overlapOther && ob[k] >= gEnd - EPS) best = Math.min(best, ob[k] - g[sz] - rk);
+            }
+        } else {
+            best = Math.max(best, -rk);
+            for (const ob of obstacles) {
+                const overlapOther = oStart < ob[o] + ob[osz] - EPS && oEnd > ob[o] + EPS;
+                if (overlapOther && ob[k] + ob[sz] <= gStart + EPS) best = Math.max(best, ob[k] + ob[sz] - rk);
+            }
+        }
+    }
+    best = d > 0 ? Math.max(best, from[k]) : Math.min(best, from[k]);
+    return { ...from, [k]: best };
+}
+
+/** Lleva el grupo desde la última posición válida hacia el cursor, deslizándose por las paredes. */
+function slideToContact(items, from, to, W, H, obstacles) {
+    const a = moveAxis(items, moveAxis(items, from, 'x', to.x, W, H, obstacles), 'y', to.y, W, H, obstacles);
+    const b = moveAxis(items, moveAxis(items, from, 'y', to.y, W, H, obstacles), 'x', to.x, W, H, obstacles);
+    const da = (a.x - to.x) ** 2 + (a.y - to.y) ** 2;
+    const db = (b.x - to.x) ** 2 + (b.y - to.y) ** 2;
+    const best = da <= db ? a : b;
+    return isValidPos(items, best, W, H, obstacles) ? best : { ...from };
+}
+
+/** Imán: si un borde del grupo queda cerca de un borde de chapa o de una pieza vecina, se alinea. */
+function snapPos(items, pos, W, H, obstacles, snap) {
+    const { bw, bh } = groupBox(items);
+    const xEdges = [0, W], yEdges = [0, H];
+    for (const ob of obstacles) {
+        if (ob.y < pos.y + bh + snap && ob.y + ob.h > pos.y - snap) xEdges.push(ob.x, ob.x + ob.w);
+        if (ob.x < pos.x + bw + snap && ob.x + ob.w > pos.x - snap) yEdges.push(ob.y, ob.y + ob.h);
+    }
+    const pick = (edges, a, b) => {
+        let best = null;
+        for (const e of edges) {
+            for (const cur of [a, b]) {
+                const d = e - cur;
+                if (Math.abs(d) <= snap && (best === null || Math.abs(d) < Math.abs(best))) best = d;
+            }
+        }
+        return best;
+    };
+    const dx = pick(xEdges, pos.x, pos.x + bw);
+    const dy = pick(yEdges, pos.y, pos.y + bh);
+
+    const cands = [];
+    if (dx !== null && dy !== null) cands.push({ x: pos.x + dx, y: pos.y + dy });
+    if (dx !== null) cands.push({ x: pos.x + dx, y: pos.y });
+    if (dy !== null) cands.push({ x: pos.x, y: pos.y + dy });
+    for (const c of cands) if (isValidPos(items, c, W, H, obstacles)) return c;
+    return pos;
+}
+
+/**
+ * Hueco libre más cercano a "raw" donde el grupo entra sin pisar nada.
+ * Candidatos: bordes de chapa y caras de cada pieza (posiciones "apoyadas"),
+ * ordenados por distancia al cursor. Devuelve null si no hay lugar.
+ */
+function nearestValidPos(items, raw, W, H, obstacles) {
+    const { bw, bh } = groupBox(items);
+    if (bw > W + EPS || bh > H + EPS) return null;
+
+    const xs = new Set([Math.round(raw.x), 0, W - bw]);
+    const ys = new Set([Math.round(raw.y), 0, H - bh]);
+    for (const ob of obstacles) {
+        xs.add(ob.x - bw); xs.add(ob.x + ob.w); xs.add(ob.x); xs.add(ob.x + ob.w - bw);
+        ys.add(ob.y - bh); ys.add(ob.y + ob.h); ys.add(ob.y); ys.add(ob.y + ob.h - bh);
+    }
+    const X = [...xs].filter(x => x >= -EPS && x <= W - bw + EPS);
+    const Y = [...ys].filter(y => y >= -EPS && y <= H - bh + EPS);
+
+    const combos = [];
+    for (const x of X) for (const y of Y) combos.push({ x, y, d: (x - raw.x) ** 2 + (y - raw.y) ** 2 });
+    combos.sort((a, b) => a.d - b.d);
+
+    for (const c of combos) {
+        if (isValidPos(items, c, W, H, obstacles)) return { x: c.x, y: c.y };
+    }
+    return null;
+}
+
+// @@GEOMETRY_END
+
+function getSvgMouseCoords(svgElem, clientX, clientY) {
+    const pt = svgElem.createSVGPoint();
+    pt.x = clientX;
+    pt.y = clientY;
+    const ctm = svgElem.getScreenCTM();
+    if (!ctm) return { x: 0, y: 0 };
+    const t = pt.matrixTransform(ctm.inverse());
+    return { x: t.x, y: t.y };
+}
+
+function getSheetSvgUnderCursor(clientX, clientY) {
+    for (const svg of document.querySelectorAll('.sheet-svg-canvas')) {
+        const r = svg.getBoundingClientRect();
+        if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) return svg;
+    }
+    return null;
+}
+
+function svgFor(progIdx) {
+    return document.querySelector(`.sheet-svg-canvas[data-prog-idx="${progIdx}"]`);
+}
+
+// =========================================================
+// RENDERIZADO DE PROGRAMAS
+// =========================================================
+
+function renderLockIconSvg(isLocked) {
+    if (isLocked) return `<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+    return `<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`;
+}
+
+function renderTrayHtml() {
+    if (unplacedTray.length === 0) return '';
+    return `
+        <div class="no-print" style="margin-bottom: 18px; background: #1f1a16; border: 1px solid #7a3b00; border-radius: 6px; padding: 12px 14px;">
+            <div style="font-size: 10px; font-weight: 700; color: #e06b00; margin-bottom: 8px; letter-spacing: 0.5px;">BANDEJA · PIEZAS SIN UBICAR (NO SE CORTAN HASTA QUE VUELVAN A UNA CHAPA)</div>
+            <table style="border-collapse: collapse; font-size: 11px; width: auto;">
+                ${unplacedTray.map((t, i) => `
+                    <tr>
+                        <td style="padding: 4px 14px 4px 0; font-weight: bold; color: #ffffff;">${esc(t.name.toUpperCase())}</td>
+                        <td style="padding: 4px 14px 4px 0; color: #c2c2d0;">${t.w} x ${t.h} mm</td>
+                        <td style="padding: 4px 14px 4px 0; color: #c2c2d0;">× ${t.qty}</td>
+                        <td style="padding: 4px 0;">
+                            ${t.noFit
+                                ? `<span style="color: #ff6b6b; font-weight: 700;">NO ENTRA EN LA CHAPA</span>`
+                                : `<button class="btn-app tray-place" data-idx="${i}" style="background: #23232c; border: 1px solid #b35500 !important; color: #e06b00;">UBICAR EN HUECO LIBRE</button>`}
+                        </td>
+                    </tr>`).join('')}
+            </table>
+        </div>`;
+}
+
+function renderFinalResults() {
+    const projectName = currentProjectNameState;
+    const groupedPrograms = currentProgramsState;
+    const container = document.getElementById('results-container');
+
+    let html = `
+        <div style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div style="font-size: 11px;">
+                <span>PROYECTO: <strong>${esc(projectName.toUpperCase())}</strong></span>
+                <div class="no-print" style="margin-top: 6px; font-size: 10px; color: #e06b00; line-height: 1.6;">
+                    ARRASTRÁ: SE FRENA AL TOCAR OTRA PIEZA · SEGUÍ EMPUJANDO Y PASA POR ENCIMA · AL SOLTAR CAE EN EL HUECO LIBRE MÁS CERCANO (CONTORNO VERDE)<br>
+                    ARRASTRAR EN VACÍO = SELECCIÓN · SHIFT = SUMAR · CLIC DERECHO = GIRAR / QUITAR · ESC = CANCELAR · CANDADO ABIERTO = PASAR A OTRA CHAPA
+                </div>
+            </div>
+            <button id="btn-print-report" class="btn-app" style="background-color: #b35500; color: #ffffff;">IMPRIMIR PLANOS NESTING (A4)</button>
+        </div>
+        ${renderTrayHtml()}
+    `;
+
+    groupedPrograms.forEach((group, progIdx) => {
+        const sheet = group.sheet;
+        if (typeof sheet.lockExit !== 'boolean') sheet.lockExit = true;
+        const pName = `P${progIdx + 1} - ${projectName.toUpperCase()} (${sheet.desc.toUpperCase()})`;
+        const sheetW = sheet.width, sheetH = sheet.height;
+        const isLocked = sheet.lockExit;
+
+        const summary = {};
+        let usedArea = 0;
+        sheet.placedItems.forEach(it => {
+            usedArea += it.w * it.h;
+            const key = `${it.name}_${Math.max(it.w, it.h)}_${Math.min(it.w, it.h)}`;
+            if (!summary[key]) summary[key] = { name: it.name, w: it.w, h: it.h, qty: 0 };
+            summary[key].qty++;
+        });
+
+        const efficiency = ((usedArea / (sheetW * sheetH)) * 100).toFixed(1);
+        const maxUsedY = sheet.placedItems.reduce((acc, it) => Math.max(acc, it.y + it.h), 0);
+        const maxUsedX = sheet.placedItems.reduce((acc, it) => Math.max(acc, it.x + it.w), 0);
+        const remA = { w: sheetW, h: sheetH - maxUsedY };
+        const remB = { w: sheetW - maxUsedX, h: maxUsedY };
+
+        html += `
+            <div class="program-card" style="background: #181822; border: 1px solid #2a2a38; border-radius: 6px; padding: 18px; margin-bottom: 22px;">
+                <div style="display: grid; grid-template-columns: 2.2fr 1fr 1fr; gap: 20px; align-items: center;">
+                    <div style="position: relative;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px;">
+                            <div style="font-size: 11px; font-weight: bold; color: #a5a5b5;">${esc(pName)}${group.count > 1 ? ` <span style="color:#e06b00;">× ${group.count} CHAPAS IGUALES</span>` : ''}</div>
+                            <button type="button" class="sheet-lock-btn ${isLocked ? 'locked' : ''}" data-prog-idx="${progIdx}" title="${isLocked ? 'Borde bloqueado: las piezas no salen de esta chapa. Clic para permitir pasarlas a otra chapa.' : 'Salida permitida: podés arrastrar piezas a otra chapa. Clic para bloquear.'}">
+                                ${renderLockIconSvg(isLocked)}
+                            </button>
+                        </div>
+
+                        <svg class="sheet-svg-canvas" data-prog-idx="${progIdx}" viewBox="0 0 ${sheetW} ${sheetH}" style="width: 100%; height: auto; max-height: 380px; display: block;">
+                            <rect x="0" y="0" width="${sheetW}" height="${sheetH}" fill="#14141c" stroke="${isLocked ? '#b35500' : '#3a3a4c'}" stroke-width="2" vector-effect="non-scaling-stroke"/>
+                            ${sheet.placedItems.map((it, itemIdx) => {
+                                const sel = !!selectedItemsMap[`${progIdx}-${itemIdx}`];
+                                return `
+                                    <g class="draggable-part" data-prog-idx="${progIdx}" data-item-idx="${itemIdx}">
+                                        <rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="${getPartColor(it.name)}" stroke="${sel ? '#ff8c00' : '#121217'}" stroke-width="${sel ? 3 : 1}" vector-effect="non-scaling-stroke"/>
+                                        <text x="${it.x + it.w / 2}" y="${it.y + it.h / 2}" fill="#ffffff" font-size="${Math.min(it.w, it.h) * 0.25}" font-weight="bold" text-anchor="middle" dominant-baseline="middle" style="pointer-events: none;">${esc(it.name.toUpperCase())}</text>
+                                    </g>`;
+                            }).join('')}
+                        </svg>
+                    </div>
+
+                    <div>
+                        <table style="width: 100%; border-collapse: collapse; background: #1f1f2b; border: 1px solid #2e2e3e; font-size: 11px;">
+                            <thead>
+                                <tr style="background: #282836; color: #8e8e9f; text-transform: uppercase;">
+                                    <th style="padding: 8px; border: 1px solid #2e2e3e; text-align: left;">PIEZA</th>
+                                    <th style="padding: 8px; border: 1px solid #2e2e3e; text-align: center;">CNT</th>
+                                    <th style="padding: 8px; border: 1px solid #2e2e3e; text-align: right;">ANCHO</th>
+                                    <th style="padding: 8px; border: 1px solid #2e2e3e; text-align: right;">LARGO</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${Object.values(summary).length === 0
+                                    ? `<tr><td colspan="4" style="padding: 10px; text-align: center; color: #616170;">CHAPA VACÍA</td></tr>`
+                                    : Object.values(summary).map(p => `
+                                        <tr>
+                                            <td style="padding: 8px; border: 1px solid #2e2e3e; font-weight: bold; color: #ffffff;">${esc(p.name.toUpperCase())}</td>
+                                            <td style="padding: 8px; border: 1px solid #2e2e3e; text-align: center; color: #c2c2d0;">${p.qty}</td>
+                                            <td style="padding: 8px; border: 1px solid #2e2e3e; text-align: right; color: #c2c2d0;">${p.w}</td>
+                                            <td style="padding: 8px; border: 1px solid #2e2e3e; text-align: right; color: #c2c2d0;">${p.h}</td>
+                                        </tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="font-size: 11px; line-height: 1.8; color: #c2c2d0; font-family: monospace;">
+                        <div style="text-align: right; margin-bottom: 14px;">
+                            <span style="color: #828292;">EFICIENCIA: </span>
+                            <strong style="color: #e06b00; font-size: 13px;">${efficiency}%</strong>
+                        </div>
+                        <div style="font-weight: bold; color: #ffffff; margin-bottom: 8px;">${esc(pName)}</div>
+                        <div>CHAPA: ${sheetW} X ${sheetH}</div>
+                        <div><strong style="color: #ffffff;">CANT: ${group.count}</strong></div>
+                        <div style="margin-top: 10px; color: #9e9ea6;">
+                            SOBRANTES:
+                            ${remA.h > 0 ? `<div>A - ${remA.w} X ${remA.h}</div>` : ''}
+                            ${remB.w > 0 && remB.h > 0 ? `<div>B - ${remB.w} X ${remB.h}</div>` : ''}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    container.innerHTML = html;
+
+    document.getElementById('btn-print-report')?.addEventListener('click', () => window.print());
+
+    container.querySelectorAll('.sheet-lock-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleLock(parseInt(btn.dataset.progIdx));
+        });
+    });
+
+    container.querySelectorAll('.tray-place').forEach(btn => {
+        btn.addEventListener('click', () => placeFromTray(parseInt(btn.dataset.idx)));
+    });
+
+    attachInteractiveSheetEvents();
+    updateStaleBanner();
+}
+
+function applySelectionStyles() {
+    document.querySelectorAll('.draggable-part').forEach(node => {
+        const sel = !!selectedItemsMap[`${node.dataset.progIdx}-${node.dataset.itemIdx}`];
+        const r = node.querySelector('rect');
+        r.setAttribute('stroke', sel ? '#ff8c00' : '#121217');
+        r.setAttribute('stroke-width', sel ? 3 : 1);
+    });
+}
+
+/** Al abrir el candado de un programa ×N, se separa en N chapas individuales para poder mover piezas entre ellas. */
+function toggleLock(pIdx) {
+    const prog = currentProgramsState[pIdx];
+    if (!prog) return;
+
+    if (prog.sheet.lockExit && prog.count > 1) {
+        if (!window.confirm(`ESTE PROGRAMA REPRESENTA ${prog.count} CHAPAS IGUALES.\nPARA PASAR PIEZAS A OTRA CHAPA SE SEPARARÁ EN ${prog.count} PROGRAMAS INDIVIDUALES. ¿CONTINUAR?`)) return;
+        const copies = [];
+        for (let i = 0; i < prog.count; i++) {
+            const sheet = JSON.parse(JSON.stringify(prog.sheet));
+            sheet.lockExit = false;
+            copies.push({ signature: `${prog.signature}#${i}`, sheet, count: 1 });
+        }
+        currentProgramsState.splice(pIdx, 1, ...copies);
+        selectedItemsMap = {};
+    } else {
+        prog.sheet.lockExit = !prog.sheet.lockExit;
+    }
+    hasManualEdits = true;
+    renderFinalResults();
+}
+
+// =========================================================
+// ARRASTRE: CAPA DE ARRASTRE Y FANTASMA
+// =========================================================
+
+function removeDragLayers() {
+    document.querySelectorAll('.drag-layer').forEach(n => n.remove());
+}
+
+function renderDragLayer(svg, ds, mmPerPx) {
+    removeDragLayers();
+    const ns = 'http://www.w3.org/2000/svg';
+    const layer = document.createElementNS(ns, 'g');
+    layer.setAttribute('class', 'drag-layer');
+    layer.style.pointerEvents = 'none';
+
+    const dash = `${6 * mmPerPx} ${4 * mmPerPx}`;
+
+    // Hueco donde caerá al soltar
+    if (ds.landing) {
+        ds.items.forEach(g => {
+            const r = document.createElementNS(ns, 'rect');
+            r.setAttribute('x', ds.landing.x + g.rx);
+            r.setAttribute('y', ds.landing.y + g.ry);
+            r.setAttribute('width', g.w);
+            r.setAttribute('height', g.h);
+            r.setAttribute('fill', 'rgba(77, 208, 160, 0.14)');
+            r.setAttribute('stroke', '#4dd0a0');
+            r.setAttribute('stroke-width', 2);
+            r.setAttribute('stroke-dasharray', dash);
+            r.setAttribute('vector-effect', 'non-scaling-stroke');
+            layer.appendChild(r);
+        });
+    }
+
+    const styles = {
+        free:    { stroke: '#ffffff', opacity: 1,    dashed: false },
+        contact: { stroke: '#ffaa00', opacity: 1,    dashed: false },
+        passing: { stroke: '#ff3333', opacity: 0.45, dashed: true },
+        blocked: { stroke: '#ff3333', opacity: 0.35, dashed: true }
+    };
+    const st = styles[ds.mode] || styles.free;
+
+    ds.items.forEach(g => {
+        const x = ds.pos.x + g.rx, y = ds.pos.y + g.ry;
+        const r = document.createElementNS(ns, 'rect');
+        r.setAttribute('x', x);
+        r.setAttribute('y', y);
+        r.setAttribute('width', g.w);
+        r.setAttribute('height', g.h);
+        r.setAttribute('fill', getPartColor(g.name));
+        r.setAttribute('fill-opacity', st.opacity);
+        r.setAttribute('stroke', st.stroke);
+        r.setAttribute('stroke-width', 2.5);
+        r.setAttribute('vector-effect', 'non-scaling-stroke');
+        if (st.dashed) r.setAttribute('stroke-dasharray', dash);
+        layer.appendChild(r);
+
+        const t = document.createElementNS(ns, 'text');
+        t.setAttribute('x', x + g.w / 2);
+        t.setAttribute('y', y + g.h / 2);
+        t.setAttribute('fill', '#ffffff');
+        t.setAttribute('font-size', Math.min(g.w, g.h) * 0.25);
+        t.setAttribute('font-weight', 'bold');
+        t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('dominant-baseline', 'middle');
+        t.textContent = g.name.toUpperCase();
+        layer.appendChild(t);
+    });
+
+    svg.appendChild(layer);
+}
+
+function getOrCreateDragOverlay() {
+    let overlay = document.getElementById('drag-ghost-overlay');
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'drag-ghost-overlay';
+        Object.assign(overlay.style, { position: 'fixed', inset: '0', pointerEvents: 'none', zIndex: '10000', display: 'none' });
+        document.body.appendChild(overlay);
+    }
+    return overlay;
+}
+
+function renderFloatingGhost(ds, clientX, clientY) {
+    const overlay = getOrCreateDragOverlay();
+    const svg = svgFor(ds.sourceProgIdx);
+    const s = (svg?.getScreenCTM()?.a || 0.3) * FLOAT_SCALE;
+    const baseL = clientX - ds.grab.x * s;
+    const baseT = clientY - ds.grab.y * s;
+
+    overlay.innerHTML = '';
+    overlay.style.display = 'block';
+    ds.items.forEach(g => {
+        const wPx = Math.max(10, g.w * s), hPx = Math.max(10, g.h * s);
+        const el = document.createElement('div');
+        Object.assign(el.style, {
+            position: 'fixed', left: `${baseL + g.rx * s}px`, top: `${baseT + g.ry * s}px`,
+            width: `${wPx}px`, height: `${hPx}px`, backgroundColor: getPartColor(g.name), opacity: '0.92',
+            boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            color: '#ffffff', fontWeight: '700', fontSize: `${Math.max(9, Math.min(wPx, hPx) * 0.25)}px`,
+            textShadow: '0 1px 2px rgba(0,0,0,0.9)', border: '2px solid #ffffff', borderRadius: '2px',
+            boxShadow: '0 6px 16px rgba(0,0,0,0.65)'
+        });
+        el.textContent = g.name.toUpperCase();
+        overlay.appendChild(el);
+    });
+}
+
+function clearDragOverlay() {
+    const overlay = document.getElementById('drag-ghost-overlay');
+    if (overlay) { overlay.style.display = 'none'; overlay.innerHTML = ''; }
+}
+
+function setOriginsFaded(ds, faded) {
+    const svg = svgFor(ds.sourceProgIdx);
+    if (!svg) return;
+    svg.querySelectorAll('.draggable-part').forEach(node => {
+        if (ds.idxSet.has(parseInt(node.dataset.itemIdx))) node.style.opacity = faded ? '0.2' : '';
+    });
+}
+
+// =========================================================
+// ARRASTRE: LÓGICA
+// Estados: free (lugar libre, con imán) · contact (frenado contra una pieza)
+//          passing (forzado: pasa por encima, muestra hueco de aterrizaje)
+//          blocked (chapa destino no admitida) · outside (fuera de toda chapa)
+// =========================================================
+
+function startPartDrag(e, partGroup) {
+    const progIdx = parseInt(partGroup.dataset.progIdx);
+    const itemIdx = parseInt(partGroup.dataset.itemIdx);
+    const key = `${progIdx}-${itemIdx}`;
+
+    if (e.shiftKey) {
+        if (selectedItemsMap[key]) { delete selectedItemsMap[key]; applySelectionStyles(); return; }
+        selectedItemsMap[key] = true;
+    } else if (!selectedItemsMap[key]) {
+        selectedItemsMap = { [key]: true };
+    }
+    // La selección vale solo dentro de una chapa
+    Object.keys(selectedItemsMap).forEach(k => { if (!k.startsWith(progIdx + '-')) delete selectedItemsMap[k]; });
+    applySelectionStyles();
+
+    const sheet = currentProgramsState[progIdx].sheet;
+    const idxs = Object.keys(selectedItemsMap).map(k => parseInt(k.split('-')[1])).filter(i => sheet.placedItems[i]);
+    if (idxs.length === 0) return;
+
+    const ox = Math.min(...idxs.map(i => sheet.placedItems[i].x));
+    const oy = Math.min(...idxs.map(i => sheet.placedItems[i].y));
+    const items = idxs.map(i => {
+        const it = sheet.placedItems[i];
+        return { itemIdx: i, rx: it.x - ox, ry: it.y - oy, w: it.w, h: it.h, name: it.name };
+    });
+    const { bw, bh } = groupBox(items);
+    const svg = partGroup.ownerSVGElement;
+    const m = getSvgMouseCoords(svg, e.clientX, e.clientY);
+
+    dragState = {
+        sourceProgIdx: progIdx,
+        items, idxSet: new Set(idxs), bw, bh,
+        origin: { x: ox, y: oy },
+        grab: { x: m.x - ox, y: m.y - oy },
+        startClient: { x: e.clientX, y: e.clientY },
+        started: false,
+        activeProgIdx: progIdx,
+        lastValid: { x: ox, y: oy },
+        pos: { x: ox, y: oy },
+        passing: false,
+        mode: 'free',
+        landing: null,
+        outside: false
+    };
+}
+
+function processDragMove(p) {
+    const ds = dragState;
+    if (!ds) return;
+
+    if (!ds.started) {
+        if (Math.hypot(p.clientX - ds.startClient.x, p.clientY - ds.startClient.y) < DRAG_START_PX) return;
+        ds.started = true;
+        setOriginsFaded(ds, true);
+        document.body.classList.add('is-dragging');
+    }
+
+    const src = currentProgramsState[ds.sourceProgIdx];
+    const locked = src.sheet.lockExit !== false;
+    const hover = getSheetSvgUnderCursor(p.clientX, p.clientY);
+
+    let svg, progIdx;
+    if (locked) {
+        progIdx = ds.sourceProgIdx;
+        svg = svgFor(progIdx);
+    } else if (hover) {
+        progIdx = parseInt(hover.dataset.progIdx);
+        svg = hover;
+    } else {
+        ds.outside = true;
+        ds.mode = 'outside';
+        removeDragLayers();
+        renderFloatingGhost(ds, p.clientX, p.clientY);
+        return;
+    }
+    if (!svg) return;
+
+    ds.outside = false;
+    clearDragOverlay();
+
+    if (progIdx !== ds.activeProgIdx) {
+        ds.activeProgIdx = progIdx;
+        ds.lastValid = null;
+        ds.passing = false;
+    }
+
+    const prog = currentProgramsState[progIdx];
+    const sheet = prog.sheet;
+    const W = sheet.width, H = sheet.height;
+    const obstacles = sheet.placedItems.filter((_, i) => !(progIdx === ds.sourceProgIdx && ds.idxSet.has(i)));
+    const mmPerPx = 1 / (svg.getScreenCTM()?.a || 1);
+
+    const m = getSvgMouseCoords(svg, p.clientX, p.clientY);
+    const raw = clampPos({ x: Math.round(m.x - ds.grab.x), y: Math.round(m.y - ds.grab.y) }, ds.bw, ds.bh, W, H);
+
+    const receivable = progIdx === ds.sourceProgIdx || prog.count === 1;
+    const fits = ds.bw <= W + EPS && ds.bh <= H + EPS;
+
+    if (!receivable || !fits) {
+        ds.mode = 'blocked';
+        ds.pos = raw;
+        ds.landing = null;
+        renderDragLayer(svg, ds, mmPerPx);
+        return;
+    }
+
+    if (isValidPos(ds.items, raw, W, H, obstacles)) {
+        // Lugar libre: sigue al cursor y se imanta a bordes cercanos
+        ds.pos = snapPos(ds.items, raw, W, H, obstacles, SNAP_PX * mmPerPx);
+        ds.lastValid = ds.pos;
+        ds.passing = false;
+        ds.mode = 'free';
+        ds.landing = null;
+    } else {
+        if (!ds.passing && ds.lastValid) {
+            // Choca: se frena contra la pieza (deslizando por ella)
+            const c = slideToContact(ds.items, ds.lastValid, raw, W, H, obstacles);
+            if (Math.hypot(raw.x - c.x, raw.y - c.y) > PASS_PX * mmPerPx) {
+                ds.passing = true; // se forzó lo suficiente: pasa por encima
+            } else {
+                ds.pos = c;
+                ds.lastValid = c;
+                ds.mode = 'contact';
+                ds.landing = null;
+            }
+        } else if (!ds.lastValid) {
+            ds.passing = true; // entró a otra chapa directamente sobre una pieza
         }
 
-        inputId.addEventListener('input', function() {
-            if (this.value.trim() === '') {
-                limpiarCamposDependientes();
-            } else if (!this.value.startsWith('ID:') && !/^\d*$/.test(this.value)) {
-                this.value = this.value.replace(/[^\d]/g, '');
-            }
-        });
+        if (ds.passing) {
+            ds.pos = raw;
+            ds.mode = 'passing';
+            ds.landing = nearestValidPos(ds.items, raw, W, H, obstacles);
+        }
+    }
 
-        inputId.addEventListener('paste', function(e) {
+    renderDragLayer(svg, ds, mmPerPx);
+}
+
+function finishDrag(p) {
+    const ds = dragState;
+    if (!ds) return;
+
+    if (!ds.started) { dragState = null; return; } // fue un clic: solo selección
+
+    processDragMove(p);
+    removeDragLayers();
+    clearDragOverlay();
+    document.body.classList.remove('is-dragging');
+    dragState = null;
+
+    if (ds.outside) { renderFinalResults(); toast('SOLTADA FUERA DE LAS CHAPAS: VUELVE A SU LUGAR.'); return; }
+    if (ds.mode === 'blocked') {
+        renderFinalResults();
+        toast('ESA CHAPA NO ADMITE LA PIEZA (NO ENTRA, O ES UN PROGRAMA ×N: ABRÍ SU CANDADO PARA SEPARARLO).', 4200);
+        return;
+    }
+
+    const final = (ds.mode === 'free' || ds.mode === 'contact') ? ds.pos : ds.landing;
+    if (!final) { renderFinalResults(); toast('NO HAY HUECO LIBRE DONDE ENTRE: VUELVE A SU LUGAR.'); return; }
+
+    const srcSheet = currentProgramsState[ds.sourceProgIdx].sheet;
+
+    if (ds.activeProgIdx === ds.sourceProgIdx) {
+        ds.items.forEach(g => {
+            const it = srcSheet.placedItems[g.itemIdx];
+            it.x = final.x + g.rx;
+            it.y = final.y + g.ry;
+        });
+    } else {
+        const tgtSheet = currentProgramsState[ds.activeProgIdx].sheet;
+        const moved = [];
+        [...ds.items].sort((a, b) => b.itemIdx - a.itemIdx).forEach(g => {
+            const [it] = srcSheet.placedItems.splice(g.itemIdx, 1);
+            it.x = final.x + g.rx;
+            it.y = final.y + g.ry;
+            moved.push(it);
+        });
+        const base = tgtSheet.placedItems.length;
+        tgtSheet.placedItems.push(...moved);
+        selectedItemsMap = {};
+        moved.forEach((_, i) => { selectedItemsMap[`${ds.activeProgIdx}-${base + i}`] = true; });
+    }
+
+    if (ds.mode === 'passing') toast('ACOMODADA EN EL HUECO LIBRE MÁS CERCANO.', 1600);
+    hasManualEdits = true;
+    renderFinalResults();
+}
+
+function cancelDrag() {
+    if (!dragState) return;
+    removeDragLayers();
+    clearDragOverlay();
+    document.body.classList.remove('is-dragging');
+    dragState = null;
+    renderFinalResults();
+}
+
+// =========================================================
+// EVENTOS DE LAS CHAPAS
+// =========================================================
+
+function hideContextMenu() {
+    document.getElementById('part-context-menu').style.display = 'none';
+}
+
+function attachInteractiveSheetEvents() {
+    const contextMenu = document.getElementById('part-context-menu');
+
+    document.querySelectorAll('.sheet-svg-canvas').forEach(svgElem => {
+        svgElem.addEventListener('mousedown', (e) => {
+            if (e.button !== 0 || e.target.closest('.draggable-part')) return;
+            hideContextMenu();
             e.preventDefault();
-            const textoPegado = (e.clipboardData || window.clipboardData).getData('text').trim();
 
-            const matchId = textoPegado.match(/ID\s*:\s*([^|]+)/i);
-            const matchOf = textoPegado.match(/OF\s*:\s*([^|]+)/i);
-            const matchCliente = textoPegado.match(/CLIENTE\s*:\s*([^|]+)/i);
-            const matchObra = textoPegado.match(/OBRA\s*:\s*([^|]+)/i);
+            const progIdx = parseInt(svgElem.dataset.progIdx);
+            const m = getSvgMouseCoords(svgElem, e.clientX, e.clientY);
+            const base = e.shiftKey ? { ...selectedItemsMap } : {};
+            if (!e.shiftKey) { selectedItemsMap = {}; applySelectionStyles(); }
 
-            if (matchId || matchOf) {
-                if (matchId) {
-                    let idLimpio = matchId[1].split('|')[0].trim();
-                    inputId.value = idLimpio.replace(/[^\d]/g, '');
-                }
-                if (matchOf) inputOf.value = matchOf[1].split('|')[0].trim();
-                if (matchCliente) inputCliente.value = matchCliente[1].split('|')[0].trim();
+            const rectBox = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            rectBox.setAttribute('x', m.x);
+            rectBox.setAttribute('y', m.y);
+            rectBox.setAttribute('width', 0);
+            rectBox.setAttribute('height', 0);
+            rectBox.setAttribute('fill', 'rgba(179, 85, 0, 0.15)');
+            rectBox.setAttribute('stroke', '#ff8c00');
+            rectBox.setAttribute('stroke-width', '1.5');
+            rectBox.setAttribute('vector-effect', 'non-scaling-stroke');
+            rectBox.setAttribute('stroke-dasharray', '4');
+            svgElem.appendChild(rectBox);
 
-                if (matchObra) {
-                    let obraBruta = matchObra[1].split('|')[0].trim();
-                    inputObra.value = obraBruta.replace(/^[\d\s-]+/, '').trim();
-                } else {
-                    inputObra.value = '';
-                }
-            } else if (/^\d+$/.test(textoPegado)) {
-                inputId.value = textoPegado;
-                limpiarCamposDependientes();
-            } else {
-                inputId.value = textoPegado;
+            boxSelectState = { progIdx, startX: m.x, startY: m.y, svgElem, rectBoxElem: rectBox, base };
+        });
+    });
+
+    document.querySelectorAll('.draggable-part').forEach(partGroup => {
+        partGroup.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            e.stopPropagation();
+            hideContextMenu();
+            startPartDrag(e, partGroup);
+        });
+
+        partGroup.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            contextTarget = { progIdx: parseInt(partGroup.dataset.progIdx), itemIdx: parseInt(partGroup.dataset.itemIdx) };
+
+            contextMenu.style.display = 'block';
+            const menuW = 220, menuH = 90;
+            contextMenu.style.left = ((e.clientX + menuW > window.innerWidth) ? e.clientX - menuW : e.clientX) + 'px';
+            contextMenu.style.top = ((e.clientY + menuH > window.innerHeight) ? e.clientY - menuH : e.clientY) + 'px';
+        });
+    });
+}
+
+let pendingMove = null;
+let rafId = null;
+
+window.addEventListener('mousemove', (e) => {
+    if (boxSelectState) {
+        const bs = boxSelectState;
+        const m = getSvgMouseCoords(bs.svgElem, e.clientX, e.clientY);
+        const x = Math.min(bs.startX, m.x), y = Math.min(bs.startY, m.y);
+        const w = Math.abs(m.x - bs.startX), h = Math.abs(m.y - bs.startY);
+        bs.rectBoxElem.setAttribute('x', x);
+        bs.rectBoxElem.setAttribute('y', y);
+        bs.rectBoxElem.setAttribute('width', w);
+        bs.rectBoxElem.setAttribute('height', h);
+
+        // Solo piezas encerradas por completo
+        const sheet = currentProgramsState[bs.progIdx].sheet;
+        const next = { ...bs.base };
+        sheet.placedItems.forEach((it, idx) => {
+            if (it.x >= x - EPS && it.y >= y - EPS && it.x + it.w <= x + w + EPS && it.y + it.h <= y + h + EPS) {
+                next[`${bs.progIdx}-${idx}`] = true;
             }
         });
-    </script>
+        selectedItemsMap = next;
+        applySelectionStyles();
+        return;
+    }
+
+    if (!dragState) return;
+    pendingMove = { clientX: e.clientX, clientY: e.clientY };
+    if (!rafId) {
+        rafId = requestAnimationFrame(() => {
+            rafId = null;
+            if (pendingMove && dragState) processDragMove(pendingMove);
+            pendingMove = null;
+        });
+    }
+});
+
+window.addEventListener('mouseup', (e) => {
+    if (boxSelectState) {
+        boxSelectState.rectBoxElem.remove();
+        boxSelectState = null;
+        applySelectionStyles();
+        return;
+    }
+    if (!dragState) return;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    pendingMove = null;
+    finishDrag({ clientX: e.clientX, clientY: e.clientY });
+});
+
+window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (dragState) cancelDrag();
+    if (boxSelectState) {
+        boxSelectState.rectBoxElem.remove();
+        boxSelectState = null;
+        selectedItemsMap = {};
+        applySelectionStyles();
+    }
+    hideContextMenu();
+});
+
+window.addEventListener('click', (e) => {
+    const cm = document.getElementById('part-context-menu');
+    if (cm && !cm.contains(e.target)) cm.style.display = 'none';
+});
+
+// =========================================================
+// MENÚ CONTEXTUAL: GIRAR / QUITAR
+// =========================================================
+
+function rotateContextPart() {
+    if (!contextTarget) return;
+    const { progIdx, itemIdx } = contextTarget;
+    const sheet = currentProgramsState[progIdx]?.sheet;
+    const item = sheet?.placedItems[itemIdx];
+    if (!item) return;
+
+    const nw = item.h, nh = item.w;
+    const W = sheet.width, H = sheet.height;
+    if (nw > W || nh > H) {
+        alert(`NO SE PUEDE GIRAR: LA PIEZA GIRADA (${nw} x ${nh} mm) EXCEDE LA CHAPA (${W} x ${H} mm).`);
+        return;
+    }
+
+    // Gira sobre su centro; si choca, busca el hueco libre más cercano
+    const cx = item.x + item.w / 2, cy = item.y + item.h / 2;
+    const items = [{ rx: 0, ry: 0, w: nw, h: nh }];
+    const obstacles = sheet.placedItems.filter((_, i) => i !== itemIdx);
+    const raw = clampPos({ x: Math.round(cx - nw / 2), y: Math.round(cy - nh / 2) }, nw, nh, W, H);
+    const pos = isValidPos(items, raw, W, H, obstacles) ? raw : nearestValidPos(items, raw, W, H, obstacles);
+
+    if (!pos) { alert('NO HAY ESPACIO LIBRE SUFICIENTE EN ESTA CHAPA PARA GIRAR LA PIEZA SIN COLISIONAR.'); return; }
+
+    item.w = nw; item.h = nh; item.x = pos.x; item.y = pos.y;
+    hasManualEdits = true;
+    renderFinalResults();
+}
+
+document.getElementById('ctx-rotate').addEventListener('click', () => {
+    rotateContextPart();
+    hideContextMenu();
+});
+
+document.getElementById('ctx-delete-part').addEventListener('click', () => {
+    hideContextMenu();
+    if (!contextTarget) return;
+    const { progIdx, itemIdx } = contextTarget;
+    const prog = currentProgramsState[progIdx];
+    if (!prog) return;
+
+    // Si la pieza clickeada está seleccionada, se quita toda la selección de esa chapa
+    let idxs = [itemIdx];
+    if (selectedItemsMap[`${progIdx}-${itemIdx}`]) {
+        idxs = Object.keys(selectedItemsMap)
+            .filter(k => k.startsWith(progIdx + '-'))
+            .map(k => parseInt(k.split('-')[1]));
+    }
+    idxs.sort((a, b) => b - a).forEach(i => {
+        const [it] = prog.sheet.placedItems.splice(i, 1);
+        if (it) addToTray(it, prog.count, prog.sheet.moduleId, false);
+    });
+
+    selectedItemsMap = {};
+    hasManualEdits = true;
+    renderFinalResults();
+});
+
+// =========================================================
+// INICIO
+// =========================================================
+
+window.addEventListener('beforeunload', (e) => {
+    if (hasManualEdits) { e.preventDefault(); e.returnValue = ''; }
+});
+
+(async function init() {
+    renderTabs();
+    loadActiveSheetForm();
+    updateButtonStates();
+    await populateSavedProjectsDropdown();
+    initRealtimeSync();
+    lastSelectedValue = document.getElementById('saved-projects-select').value;
+})();
+</script>
 </body>
 </html>
