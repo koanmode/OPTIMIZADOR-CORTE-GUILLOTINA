@@ -145,9 +145,23 @@
 
         /* PIEZAS SVG */
         .draggable-part { cursor: grab; }
-        .draggable-part:hover rect { stroke: #ffffff !important; stroke-width: 2.5px !important; }
+        .draggable-part:hover rect:not(.mesh) { stroke: #ffffff !important; stroke-width: 2.5px !important; }
         .sheet-svg-canvas { user-select: none; touch-action: none; overflow: visible; }
         body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
+
+        /* ÍCONO DE SENTIDO DEL ROMBO (METAL DESPLEGADO) */
+        .dir-icon { display: none; vertical-align: middle; margin-left: 4px; line-height: 0; }
+        .dir-icon svg { width: 9px; height: 15px; }
+        body.metal-mode .dir-icon { display: inline-block; }
+        .material-hint {
+            display: none; grid-column: 1 / -1; font-size: 10px; font-weight: 600; color: #e06b00;
+            letter-spacing: 0.3px; align-items: center; gap: 8px;
+        }
+        body.metal-mode .material-hint { display: flex; }
+        .sheet-tab .tab-icon { line-height: 0; }
+        .sheet-tab .tab-icon svg { width: 8px; height: 13px; }
+        .ctx-item.disabled { opacity: 0.35; cursor: not-allowed; }
+        .ctx-item.disabled:hover { background: transparent; color: #e0e0ea; }
 
         /* MENÚ CONTEXTUAL */
         #part-context-menu {
@@ -175,15 +189,45 @@
            ========================================================= */
         @media print {
             @page { size: A4 landscape; margin: 10mm; }
-            body { background: #ffffff !important; color: #000000 !important; }
+            html, body { background: #ffffff !important; color: #000000 !important; }
+            body > div { padding: 0 !important; }
+            /* Encabezados de pantalla fuera: cada plano ya lleva proyecto y chapa en su título */
+            #results-card > h4, .results-head { display: none !important; }
+            .module-section-title { font-size: 10px !important; margin: 0 0 3mm !important; padding-bottom: 2mm !important; }
             header, .card:not(#results-card), #btn-optimize, #btn-add-sheet, #sheets-tabs-container,
             button, #drag-ghost-overlay, .no-print, #toast, #part-context-menu { display: none !important; }
             #results-card { border: none !important; background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
             #results-card * { color: #000000 !important; }
-            .program-card { background: #ffffff !important; border: 1px solid #000000 !important; page-break-after: always; margin-bottom: 0 !important; padding: 10px !important; box-shadow: none !important; }
-            svg { background: #ffffff !important; border: 1px solid #000000 !important; }
-            .sheet-bg { fill: #ffffff !important; stroke: #000000 !important; }
-            .draggable-part rect { stroke: #000000 !important; stroke-width: 1px !important; }
+            .program-card { background: #ffffff !important; border: 1px solid #000000 !important; page-break-after: always; break-inside: avoid; page-break-inside: avoid; margin-bottom: 0 !important; padding: 8px 10px !important; box-shadow: none !important; }
+            /* Plano a todo el ancho de la hoja; tabla y datos debajo */
+            .program-grid { display: flex !important; flex-wrap: wrap !important; justify-content: center !important; align-items: flex-start !important; gap: 6mm 12mm !important; }
+            .program-drawing { flex: 0 0 100%; }
+            .program-table { flex: 0 0 auto; }
+            .program-table table { width: auto !important; min-width: 120mm; }
+            .program-info { flex: 0 0 auto; }
+
+            /* IMPRESIÓN EN BLANCO Y NEGRO */
+            .piece-body { fill: #ffffff !important; stroke: #000000 !important; stroke-width: 1px !important; }
+            .draggable-part text { fill: #000000 !important; }
+            .part-mesh-line { stroke: #8c8c8c !important; }
+            .mesh-frame { stroke: #8c8c8c !important; }
+            .sheet-mesh-line { stroke: #d2d2d2 !important; }
+            .rot-warning path { fill: #ffffff !important; stroke: #000000 !important; }
+            .rot-warning rect, .rot-warning circle { fill: #000000 !important; }
+            .warn-icon path { fill: #ffffff !important; stroke: #000000 !important; }
+            .warn-icon rect, .warn-icon circle { fill: #000000 !important; }
+            .dir-icon svg path:first-child { fill: #000000 !important; stroke: #000000 !important; }
+            .dir-icon svg path:last-child { stroke: #ffffff !important; }
+            .sheet-svg-canvas { max-height: 124mm !important; }
+            .program-info { line-height: 1.5 !important; }
+            .program-info .eff-row { text-align: left !important; margin-bottom: 4px !important; }
+            .sheet-svg-canvas { background: #ffffff !important; }
+            .sheet-bg { fill: #ffffff !important; }
+            .sheet-frame { stroke: #000000 !important; }
+            .sheet-mesh-line { stroke-opacity: 1 !important; }
+            .dir-icon svg, .tab-icon svg, .warn-icon svg { border: none !important; background: transparent !important; }
+            .module-section-title { color: #000000 !important; border-color: #000000 !important; }
+            table, thead tr, tbody tr, th, td { background: #ffffff !important; }
             table { border: 1px solid #000000 !important; }
             th, td { border: 1px solid #000000 !important; color: #000000 !important; }
         }
@@ -275,18 +319,29 @@
         <!-- CHAPA ACTIVA -->
         <div class="card" style="padding: 18px; border-radius: 0 6px 6px 6px; margin-bottom: 16px;">
 
-            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 16px; background: #16161d; padding: 12px; border-radius: 4px; border: 1px solid #282833;">
+            <div style="display: grid; grid-template-columns: 1.3fr 2fr 1fr 1fr; gap: 12px; margin-bottom: 16px; background: #16161d; padding: 12px; border-radius: 4px; border: 1px solid #282833;">
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">MATERIAL</label>
+                    <select id="active-sheet-material" class="form-control">
+                        <option value="chapa">CHAPA</option>
+                        <option value="metal">METAL DESPLEGADO</option>
+                    </select>
+                </div>
                 <div>
                     <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">DESCRIPCIÓN DE LA CHAPA</label>
                     <input type="text" id="active-sheet-desc" class="form-control" placeholder="Ej: Chapa 1 - 1220 x 2440 mm">
                 </div>
                 <div>
-                    <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">ANCHO CHAPA (mm)</label>
+                    <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">ANCHO CHAPA (mm)<span class="dir-icon" title="Sentido del rombo"></span></label>
                     <input type="number" id="active-sheet-width" class="form-control" min="100">
                 </div>
                 <div>
                     <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">ALTO CHAPA (mm)</label>
                     <input type="number" id="active-sheet-height" class="form-control" min="100">
+                </div>
+                <div class="material-hint">
+                    <span class="dir-icon"></span>
+                    METAL DESPLEGADO: EL ROMBO MARCA EL SENTIDO DEL ENTRAMADO. LAS PIEZAS NO SE GIRAN, NI AL CALCULAR NI A MANO.
                 </div>
             </div>
 
@@ -298,7 +353,7 @@
                             <input type="text" id="part-name" class="form-control" style="height: 34px;" placeholder="Ej: C1">
                         </div>
                         <div>
-                            <label style="display: block; margin-bottom: 5px; font-size: 10px; color: #9e9ea6; font-weight: 600;">ANCHO (mm)</label>
+                            <label style="display: block; margin-bottom: 5px; font-size: 10px; color: #9e9ea6; font-weight: 600;">ANCHO (mm)<span class="dir-icon" title="Sentido del rombo"></span></label>
                             <input type="number" id="part-width" class="form-control" min="1" style="height: 34px;">
                         </div>
                         <div>
@@ -317,14 +372,7 @@
                     </div>
 
                     <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px;">
-                        <button id="btn-optimize" class="btn-app" style="background-color: #b35500; color: #ffffff; height: 36px; padding: 0 22px !important; width: 100%;">CALCULAR GUILLOTINA (TODAS LAS CHAPAS)</button>
-
-                        <div style="display: flex; flex-direction: column; gap: 10px; background: #16161d; padding: 14px; border-radius: 4px; border: 1px solid #282833;">
-                            <label class="checkbox-label">
-                                <input type="checkbox" id="chk-no-rotation">
-                                LAS PIEZAS NO PUEDEN GIRAR (Orientación fija)
-                            </label>
-                        </div>
+                        <button id="btn-optimize" class="btn-app" style="background-color: #b35500; color: #ffffff; height: 36px; padding: 0 22px !important; width: 100%;">CALCULAR GUILLOTINA (ESTA CHAPA)</button>
                     </div>
                 </div>
 
@@ -335,7 +383,7 @@
                         <thead>
                             <tr style="background-color: #2d2c38; color: #a5a5b5;">
                                 <th style="padding: 7px 10px; text-align: left; font-size: 10px; font-weight: 700;">PIEZA</th>
-                                <th style="padding: 7px 10px; text-align: left; font-size: 10px; font-weight: 700;">ANCHO X LARGO</th>
+                                <th style="padding: 7px 10px; text-align: left; font-size: 10px; font-weight: 700;">ANCHO<span class="dir-icon"></span> X LARGO</th>
                                 <th style="padding: 7px 10px; text-align: center; font-size: 10px; font-weight: 700;">CANT.</th>
                                 <th style="padding: 7px 10px; text-align: center; font-size: 10px; font-weight: 700;">ACCIONES</th>
                             </tr>
@@ -377,7 +425,10 @@ function requireDb() {
 }
 
 // ---------------- ESTADO ----------------
-let sheetsList = [{ id: 1, desc: 'Chapa 1', width: 1220, height: 2440, partsList: [] }];
+function newModule(id, num) {
+    return { id, desc: `Chapa ${num}`, material: 'chapa', width: 1220, height: 2440, partsList: [] };
+}
+let sheetsList = [newModule(1, 1)];
 let activeSheetId = 1;
 let editingPartIndex = null;
 let partColorsMap = {};
@@ -387,9 +438,14 @@ let isColorBlindMode = false;
 let currentProgramsState = [];      // [{ signature, sheet, count }]
 let currentProjectNameState = '';
 let unplacedTray = [];              // [{ name, w, h, qty, moduleId, noFit }]
-let programsBasis = null;           // firma de las piezas con las que se calcularon los programas
-let hasManualEdits = false;         // hay acomodamiento manual sin guardar
-const LAYOUT_VERSION = 1;
+let programsBasisMap = {};          // moduleId -> firma de las piezas con las que se calculó esa pestaña
+let manualEditsSet = new Set();     // moduleIds con acomodamiento manual sin guardar
+const LAYOUT_VERSION = 2;
+
+// Sentido del rombo del metal desplegado: el eje largo del rombo corre a lo largo del ANCHO
+// cargado (de la chapa y de cada pieza). Para invertirlo, cambiar a 'alto'.
+const DIAMOND_LONG_ALONG = 'ancho';
+const DIAMOND_ICON = `<svg viewBox="0 0 12 20"><path d="M6 0.8 L11.2 10 L6 19.2 L0.8 10 Z" fill="#e06b00" stroke="#ffb066" stroke-width="0.7"/><path d="M0.8 10 L11.2 10 M6 0.8 L6 19.2 M6 0.8 L3.4 10 L6 19.2 L8.6 10 Z" fill="none" stroke="#ffd9b3" stroke-width="0.45" opacity="0.85"/></svg>`;
 
 let dragState = null;
 let boxSelectState = null;
@@ -403,6 +459,9 @@ const PASS_PX = 120;       // cuánto hay que "forzar" (px de pantalla) contra u
 const AUTOSCROLL_EDGE = 80; // px desde el borde de la ventana donde empieza el desplazamiento automático
 const AUTOSCROLL_MAX = 26;  // px por cuadro a máxima velocidad
 const DRAG_START_PX = 4;   // umbral para distinguir clic de arrastre
+const PIECE_GAP_PX = 1;    // separación visual entre piezas (px de pantalla, exacta)
+const SHEET_MARGIN_PX = 1; // margen entre las piezas y el filete de la chapa
+const FRAME_PX = 2;        // grosor del filete de la chapa (color del candado)
 const FLOAT_SCALE = 0.82;  // escala del fantasma fuera de las chapas
 
 function esc(s) {
@@ -422,8 +481,29 @@ function getActiveSheet() {
     return sheetsList.find(s => s.id === activeSheetId) || sheetsList[0];
 }
 
-function isRotationAllowed() {
-    return !(document.getElementById('chk-no-rotation')?.checked ?? false);
+function getModule(id) {
+    return sheetsList.find(s => s.id === id) || null;
+}
+
+function isMetal(modOrSheet) {
+    return (modOrSheet?.material || 'chapa') === 'metal';
+}
+
+/** Chapa: las piezas pueden girar. Metal desplegado: nunca (se perdería el sentido del rombo). */
+function rotationAllowedFor(moduleId) {
+    return !isMetal(getModule(moduleId));
+}
+
+function normalizeModules(list) {
+    list.forEach(m => { if (m.material !== 'metal') m.material = 'chapa'; if (!Array.isArray(m.partsList)) m.partsList = []; });
+    return list;
+}
+
+function updateMaterialUI() {
+    const metal = isMetal(getActiveSheet());
+    document.body.classList.toggle('metal-mode', metal);
+    document.querySelectorAll('.dir-icon').forEach(el => { el.innerHTML = DIAMOND_ICON; });
+    document.getElementById('active-sheet-material').value = metal ? 'metal' : 'chapa';
 }
 
 // =========================================================
@@ -527,6 +607,7 @@ function renderTabs() {
         const div = document.createElement('div');
         div.className = `sheet-tab ${sheet.id === activeSheetId ? 'active' : ''}`;
         div.innerHTML = `
+            ${isMetal(sheet) ? `<span class="tab-icon" title="Metal desplegado">${DIAMOND_ICON}</span>` : ''}
             <span>${esc(sheet.desc.toUpperCase())} (${sheet.width} x ${sheet.height} mm)</span>
             ${sheetsList.length > 1 ? `<span class="close-tab" data-id="${sheet.id}">&times;</span>` : ''}
         `;
@@ -534,11 +615,13 @@ function renderTabs() {
             if (e.target.classList.contains('close-tab')) {
                 e.stopPropagation();
                 removeSheet(sheet.id);
-            } else {
+            } else if (sheet.id !== activeSheetId) {
                 activeSheetId = sheet.id;
                 editingPartIndex = null;
+                selectedItemsMap = {};
                 renderTabs();
                 loadActiveSheetForm();
+                renderFinalResults();
             }
         });
         container.appendChild(div);
@@ -550,29 +633,52 @@ function loadActiveSheetForm() {
     document.getElementById('active-sheet-desc').value = sheet.desc;
     document.getElementById('active-sheet-width').value = sheet.width;
     document.getElementById('active-sheet-height').value = sheet.height;
+    updateMaterialUI();
     renderPartsTable();
 }
 
 document.getElementById('btn-add-sheet').addEventListener('click', () => {
     const newId = Date.now();
-    sheetsList.push({ id: newId, desc: `Chapa ${sheetsList.length + 1}`, width: 1220, height: 2440, partsList: [] });
+    sheetsList.push(newModule(newId, sheetsList.length + 1));
     activeSheetId = newId;
     editingPartIndex = null;
+    selectedItemsMap = {};
     renderTabs();
     loadActiveSheetForm();
     updateButtonStates();
+    renderFinalResults();
 });
 
 function removeSheet(id) {
     if (sheetsList.length <= 1) return;
     if (!window.confirm('¿ESTÁ SEGURO DE ELIMINAR ESTA CHAPA Y TODAS SUS PIEZAS?')) return;
     sheetsList = sheetsList.filter(s => s.id !== id);
+    currentProgramsState = currentProgramsState.filter(p => p.sheet.moduleId !== id);
+    unplacedTray = unplacedTray.filter(t => t.moduleId !== id);
+    delete programsBasisMap[id];
+    manualEditsSet.delete(id);
+    selectedItemsMap = {};
     if (activeSheetId === id) activeSheetId = sheetsList[0].id;
     editingPartIndex = null;
     renderTabs();
     loadActiveSheetForm();
     updateButtonStates();
+    renderFinalResults();
 }
+
+document.getElementById('active-sheet-material').addEventListener('change', (e) => {
+    const mod = getActiveSheet();
+    mod.material = e.target.value === 'metal' ? 'metal' : 'chapa';
+    if (isMetal(mod)) {
+        const onlyRotated = mod.partsList.filter(p => !(p.width <= mod.width && p.height <= mod.height));
+        if (onlyRotated.length) {
+            toast(`ATENCIÓN: ${onlyRotated.map(p => p.name.toUpperCase()).join(', ')} SOLO ENTRA(N) GIRADA(S). EN METAL DESPLEGADO NO SE GIRAN: REVISE ANCHO/ALTO.`, 5000);
+        }
+    }
+    updateMaterialUI();
+    renderTabs();
+    renderFinalResults();
+});
 
 document.getElementById('active-sheet-desc').addEventListener('input', (e) => {
     getActiveSheet().desc = e.target.value.trim() || 'Chapa Sin Nombre';
@@ -636,8 +742,8 @@ document.getElementById('btn-colorblind-mode').addEventListener('click', () => {
     btn.style.backgroundColor = isColorBlindMode ? 'rgba(179, 85, 0, 0.2)' : 'transparent';
     btn.style.borderRadius = '4px';
 
-    if (currentProgramsState.length > 0) renderFinalResults();
-    else if (hasAnyParts()) runOptimizer();
+    if (programsOfModule(activeSheetId).length > 0 || getActiveSheet().partsList.length === 0) renderFinalResults();
+    else runOptimizer(activeSheetId);
 });
 
 let lastSelectedValue = '';
@@ -656,7 +762,7 @@ document.getElementById('saved-projects-select').addEventListener('change', asyn
         return;
     }
 
-    const warn = hasManualEdits
+    const warn = manualEditsSet.size > 0
         ? '¿CARGAR REGISTRO EXISTENTE? HAY ACOMODAMIENTO MANUAL SIN GUARDAR QUE SE PERDERÁ.'
         : '¿CARGAR REGISTRO EXISTENTE? PERDERÁ EL PROGRESO ACTUAL.';
     if (hasProgress && !window.confirm(warn)) {
@@ -672,70 +778,108 @@ document.getElementById('saved-projects-select').addEventListener('change', asyn
 // ACOMODAMIENTO GUARDADO (columna "layout" de guillotine_projects)
 // =========================================================
 
-/** Firma de las piezas/chapas: si cambia, el acomodamiento guardado ya no corresponde. */
-function sheetsSignature(list) {
+/** Firma de una pestaña (material, medidas y piezas): si cambia, su acomodamiento ya no corresponde. */
+function moduleSignature(m) {
+    return `${m.id}:${m.material || 'chapa'}:${m.width}x${m.height}[` +
+        (m.partsList || []).map(p => `${p.name}|${p.width}|${p.height}|${p.qty}`).join(';') + ']';
+}
+
+/** Formato de firma de la versión 1 (todas las chapas juntas, sin material). */
+function legacySignature(list) {
     return (list || []).map(s =>
         `${s.id}:${s.width}x${s.height}[` +
         (s.partsList || []).map(p => `${p.name}|${p.width}|${p.height}|${p.qty}`).join(';') + ']'
     ).join('/');
 }
 
-function isLayoutStale() {
-    return currentProgramsState.length > 0 && programsBasis !== sheetsSignature(sheetsList);
+function programsOfModule(moduleId) {
+    return currentProgramsState.filter(p => p.sheet.moduleId === moduleId);
 }
 
-/** Acomodamiento a guardar, o null si no hay programas o si las piezas cambiaron desde el último cálculo. */
+function isModuleStale(moduleId) {
+    const mod = getModule(moduleId);
+    return !!mod && programsOfModule(moduleId).length > 0 && programsBasisMap[moduleId] !== moduleSignature(mod);
+}
+
+function markManualEdit(moduleId) {
+    if (moduleId !== undefined && moduleId !== null) manualEditsSet.add(moduleId);
+}
+
+/** Acomodamiento a guardar: solo las pestañas cuyo cálculo sigue vigente. */
 function buildLayoutPayload() {
-    if (currentProgramsState.length === 0 || isLayoutStale()) return null;
+    const bases = {};
+    const validIds = new Set();
+    sheetsList.forEach(m => {
+        if (programsOfModule(m.id).length > 0 && !isModuleStale(m.id)) {
+            bases[m.id] = programsBasisMap[m.id];
+            validIds.add(m.id);
+        }
+    });
+    if (validIds.size === 0) return null;
     return {
         version: LAYOUT_VERSION,
-        basis: programsBasis,
-        allowRotation: isRotationAllowed(),
-        programs: currentProgramsState,
-        tray: unplacedTray
+        bases,
+        programs: currentProgramsState.filter(p => validIds.has(p.sheet.moduleId)),
+        tray: unplacedTray.filter(t => validIds.has(t.moduleId))
     };
 }
 
-/** Restaura el acomodamiento guardado si corresponde a las piezas actuales. Devuelve true si lo restauró. */
-function restoreLayout(layout) {
-    if (!layout || layout.version !== LAYOUT_VERSION || !Array.isArray(layout.programs)) return false;
-    if (layout.basis !== sheetsSignature(sheetsList)) return false;
-
-    currentProgramsState = JSON.parse(JSON.stringify(layout.programs));
-    unplacedTray = JSON.parse(JSON.stringify(layout.tray || []));
-    programsBasis = layout.basis;
-    document.getElementById('chk-no-rotation').checked = layout.allowRotation === false;
-    // La descripción de cada chapa puede haberse editado: se toma la actual
-    currentProgramsState.forEach(p => {
-        const mod = sheetsList.find(s => s.id === p.sheet.moduleId);
-        if (mod) p.sheet.desc = mod.desc;
-    });
-    currentProjectNameState = document.getElementById('project-name').value.trim() || 'PROYECTO SIN NOMBRE';
-    selectedItemsMap = {};
-    hasManualEdits = false;
-    renderFinalResults();
-    return true;
+function staleModuleNames() {
+    return sheetsList.filter(m => isModuleStale(m.id) || (m.partsList.length > 0 && programsOfModule(m.id).length === 0))
+        .map(m => m.desc.toUpperCase());
 }
 
-function markManualEdit() {
-    hasManualEdits = true;
-    updateStaleBanner();
+/** Completa datos de programas viejos (orientación, material) a partir de su pestaña. */
+function normalizeProgram(p) {
+    const mod = getModule(p.sheet.moduleId);
+    if (!mod) return;
+    p.sheet.desc = mod.desc;
+    p.sheet.material = mod.material;
+    if (typeof p.sheet.swapped !== 'boolean') p.sheet.swapped = mod.height > mod.width;
+    if (typeof p.sheet.lockExit !== 'boolean') p.sheet.lockExit = true;
+}
+
+/** Restaura de un acomodamiento guardado las pestañas que siguen vigentes. Devuelve el Set de pestañas restauradas. */
+function restoreLayout(layout) {
+    const restored = new Set();
+    if (!layout || !Array.isArray(layout.programs)) return restored;
+
+    let accepted = [];
+    if (layout.version === 1) {
+        if (layout.basis === legacySignature(sheetsList)) {
+            sheetsList.forEach(m => restored.add(m.id));
+        }
+    } else if (layout.version === 2 && layout.bases) {
+        sheetsList.forEach(m => {
+            if (layout.bases[m.id] === moduleSignature(m)) restored.add(m.id);
+        });
+    }
+    if (restored.size === 0) return restored;
+
+    accepted = JSON.parse(JSON.stringify(layout.programs)).filter(p => restored.has(p.sheet.moduleId));
+    // Una pestaña restaurada sin programas (p. ej. todo en bandeja) igual cuenta como vigente
+    currentProgramsState = accepted;
+    currentProgramsState.forEach(normalizeProgram);
+    unplacedTray = JSON.parse(JSON.stringify(layout.tray || [])).filter(t => restored.has(t.moduleId));
+    restored.forEach(id => { programsBasisMap[id] = moduleSignature(getModule(id)); });
+    return restored;
 }
 
 function updateStaleBanner() {
     const el = document.getElementById('layout-status');
     if (!el) return;
-    if (currentProgramsState.length === 0) { el.style.display = 'none'; return; }
-    if (isLayoutStale()) {
+    const activeStale = isModuleStale(activeSheetId);
+    if (activeStale) {
         el.style.display = 'block';
         el.style.borderColor = '#a33';
         el.style.color = '#ff8080';
-        el.textContent = 'LAS PIEZAS O CHAPAS CAMBIARON DESDE EL ÚLTIMO CÁLCULO: PRESIONE "CALCULAR GUILLOTINA". EL ACOMODAMIENTO ACTUAL NO SE GUARDARÁ.';
-    } else if (hasManualEdits) {
+        el.textContent = 'EL MATERIAL, LAS MEDIDAS O LAS PIEZAS DE ESTA CHAPA CAMBIARON DESDE EL ÚLTIMO CÁLCULO: PRESIONE "CALCULAR GUILLOTINA". SU ACOMODAMIENTO ACTUAL NO SE GUARDARÁ.';
+    } else if (manualEditsSet.size > 0) {
+        const names = sheetsList.filter(m => manualEditsSet.has(m.id)).map(m => m.desc.toUpperCase()).join(', ');
         el.style.display = 'block';
         el.style.borderColor = '#b35500';
         el.style.color = '#e06b00';
-        el.textContent = 'HAY ACOMODAMIENTO MANUAL SIN GUARDAR. USE REGISTRAR / ACTUALIZAR PARA CONSERVARLO.';
+        el.textContent = `HAY ACOMODAMIENTO MANUAL SIN GUARDAR (${names}). USE REGISTRAR / ACTUALIZAR PARA CONSERVARLO.`;
     } else {
         el.style.display = 'none';
     }
@@ -758,30 +902,42 @@ async function writeProjectRow(method, row) {
 
 function layoutSaveNote(layout, layoutColumnMissing) {
     if (layoutColumnMissing) return '\n\nATENCIÓN: EL ACOMODAMIENTO NO SE GUARDÓ PORQUE FALTA LA COLUMNA "layout" EN SUPABASE.';
-    if (!layout && currentProgramsState.length > 0) return '\n\nEL ACOMODAMIENTO NO SE GUARDÓ: LAS PIEZAS CAMBIARON DESDE EL ÚLTIMO CÁLCULO. SE RECALCULARÁ AL ABRIRLO.';
-    if (!layout) return '\n\n(SIN PROGRAMAS CALCULADOS: SE CALCULARÁN AL ABRIRLO.)';
-    return '\n\nACOMODAMIENTO DE PIEZAS GUARDADO.';
+    const pending = staleModuleNames();
+    let note = layout ? '\n\nACOMODAMIENTO DE PIEZAS GUARDADO.' : '';
+    if (pending.length) note += `\n\nSIN ACOMODAMIENTO GUARDADO (SE CALCULARÁN AL ABRIR): ${pending.join(', ')}.`;
+    return note;
+}
+
+/** Al guardar, las pestañas vigentes dejan de tener cambios pendientes. */
+function clearSavedManualEdits() {
+    [...manualEditsSet].forEach(id => { if (!isModuleStale(id)) manualEditsSet.delete(id); });
 }
 
 function applyLoadedProject(docName, sheets, orderData, layout) {
     currentLoadedId = docName;
     document.getElementById('project-name').value = docName;
-    sheetsList = JSON.parse(JSON.stringify(sheets || []));
-    if (sheetsList.length === 0) sheetsList = [{ id: 1, desc: 'Chapa 1', width: 1220, height: 2440, partsList: [] }];
+    sheetsList = normalizeModules(JSON.parse(JSON.stringify(sheets || [])));
+    if (sheetsList.length === 0) sheetsList = [newModule(1, 1)];
     activeSheetId = sheetsList[0].id;
     editingPartIndex = null;
+    currentProgramsState = [];
+    unplacedTray = [];
+    programsBasisMap = {};
+    manualEditsSet = new Set();
+    selectedItemsMap = {};
+    currentProjectNameState = docName;
     setOrderDataFields(orderData);
     renderTabs();
     loadActiveSheetForm();
     updateButtonStates();
 
-    if (restoreLayout(layout)) return;
-
-    currentProgramsState = [];
-    unplacedTray = [];
-    hasManualEdits = false;
-    if (hasAnyParts()) runOptimizer();
-    if (layout) toast('EL ACOMODAMIENTO GUARDADO NO COINCIDE CON LAS PIEZAS: SE RECALCULÓ.', 4000);
+    const restored = restoreLayout(layout);
+    let recalculated = 0;
+    sheetsList.forEach(m => {
+        if (!restored.has(m.id) && m.partsList.length > 0) { runOptimizer(m.id, { silent: true }); recalculated++; }
+    });
+    renderFinalResults();
+    if (layout && recalculated > 0) toast(`${recalculated} CHAPA(S) NO COINCIDÍAN CON EL ACOMODAMIENTO GUARDADO: SE RECALCULARON.`, 4000);
 }
 
 async function loadProjectData(selectedDoc) {
@@ -797,23 +953,22 @@ function executeNewProjectReset() {
     currentLoadedId = null;
     currentProgramsState = [];
     unplacedTray = [];
-    programsBasis = null;
-    hasManualEdits = false;
+    programsBasisMap = {};
+    manualEditsSet = new Set();
     selectedItemsMap = {};
     document.getElementById('project-name').value = '';
     document.getElementById('saved-projects-select').value = '';
     ['part-name', 'part-width', 'part-height', 'part-qty'].forEach(id => document.getElementById(id).value = '');
     clearOrderDataFields();
 
-    sheetsList = [{ id: 1, desc: 'Chapa 1', width: 1220, height: 2440, partsList: [] }];
+    sheetsList = [newModule(1, 1)];
     activeSheetId = sheetsList[0].id;
     editingPartIndex = null;
 
     renderTabs();
     loadActiveSheetForm();
     updateButtonStates();
-    updateStaleBanner();
-    document.getElementById('results-container').innerHTML = 'AGREGUE PIEZAS Y PRESIONE "CALCULAR GUILLOTINA" PARA GENERAR LOS DIBUJOS Y LISTADOS.';
+    renderFinalResults();
 }
 
 document.getElementById('btn-save-project').addEventListener('click', async () => {
@@ -836,9 +991,9 @@ document.getElementById('btn-save-project').addEventListener('click', async () =
     if (error) { alert('ERROR AL GUARDAR EN LA NUBE: ' + error.message); return; }
 
     currentLoadedId = docName;
-    if (layout && !layoutColumnMissing) hasManualEdits = false;
+    if (layout && !layoutColumnMissing) clearSavedManualEdits();
     currentProjectNameState = docName;
-    if (currentProgramsState.length) renderFinalResults();
+    renderFinalResults();
     await populateSavedProjectsDropdown(false);
     document.getElementById('saved-projects-select').value = docName;
     lastSelectedValue = docName;
@@ -868,9 +1023,9 @@ document.getElementById('btn-update-project').addEventListener('click', async ()
     }
 
     currentLoadedId = docName;
-    if (layout && !layoutColumnMissing) hasManualEdits = false;
+    if (layout && !layoutColumnMissing) clearSavedManualEdits();
     currentProjectNameState = docName;
-    if (currentProgramsState.length) renderFinalResults();
+    renderFinalResults();
     await populateSavedProjectsDropdown(false);
     document.getElementById('saved-projects-select').value = docName;
     lastSelectedValue = docName;
@@ -986,8 +1141,8 @@ document.getElementById('btn-add-part').addEventListener('click', () => {
         alert(`LA PIEZA EXCEDE LAS DIMENSIONES DE ESTA CHAPA (${sheet.width} x ${sheet.height} mm).`);
         return;
     }
-    if (!fitsStraight && !isRotationAllowed()) {
-        alert('CON "LAS PIEZAS NO PUEDEN GIRAR" ACTIVO, ESTA PIEZA SOLO ENTRA GIRADA. INVIERTA ANCHO/ALTO O DESTILDE LA OPCIÓN.');
+    if (!fitsStraight && isMetal(sheet)) {
+        alert(`EN METAL DESPLEGADO LAS PIEZAS NO GIRAN Y ESTA SOLO ENTRA GIRADA (CHAPA ${sheet.width} x ${sheet.height} mm). REVISE ANCHO/ALTO RESPECTO DEL SENTIDO DEL ROMBO.`);
         return;
     }
 
@@ -1104,10 +1259,10 @@ function addToTray(part, qty, moduleId, noFit = false) {
     if (qty <= 0) return;
     const found = unplacedTray.find(t =>
         t.name === part.name && t.moduleId === moduleId && t.noFit === noFit &&
-        ((t.w === part.w && t.h === part.h) || (t.w === part.h && t.h === part.w))
+        t.w === part.w && t.h === part.h && !!t.rot === !!part.rot
     );
     if (found) found.qty += qty;
-    else unplacedTray.push({ name: part.name, w: part.w, h: part.h, qty, moduleId, noFit });
+    else unplacedTray.push({ name: part.name, w: part.w, h: part.h, qty, moduleId, noFit, rot: !!part.rot });
 }
 
 function placeFromTray(trayIdx) {
@@ -1115,7 +1270,7 @@ function placeFromTray(trayIdx) {
     if (!entry) return;
 
     const oris = [{ w: entry.w, h: entry.h }];
-    if (isRotationAllowed() && entry.w !== entry.h) oris.push({ w: entry.h, h: entry.w });
+    if (rotationAllowedFor(entry.moduleId) && entry.w !== entry.h) oris.push({ w: entry.h, h: entry.w });
 
     for (let p = 0; p < currentProgramsState.length; p++) {
         const prog = currentProgramsState[p];
@@ -1123,20 +1278,21 @@ function placeFromTray(trayIdx) {
         const sheet = prog.sheet;
         for (const ori of oris) {
             if (ori.w > sheet.width || ori.h > sheet.height) continue;
+            const rotFromTray = ori !== oris[0] ? !entry.rot : !!entry.rot;
             const pos = nearestValidPos([{ rx: 0, ry: 0, w: ori.w, h: ori.h }], { x: 0, y: 0 }, sheet.width, sheet.height, sheet.placedItems);
             if (pos) {
-                sheet.placedItems.push({ name: entry.name, w: ori.w, h: ori.h, x: pos.x, y: pos.y });
+                sheet.placedItems.push({ name: entry.name, w: ori.w, h: ori.h, x: pos.x, y: pos.y, rot: rotFromTray });
                 entry.qty--;
                 if (entry.qty <= 0) unplacedTray.splice(trayIdx, 1);
                 selectedItemsMap = { [`${p}-${sheet.placedItems.length - 1}`]: true };
-                hasManualEdits = true;
+                markManualEdit(entry.moduleId);
                 renderFinalResults();
-                toast(`PIEZA ${entry.name.toUpperCase()} UBICADA EN P${p + 1}. ARRASTRALA PARA ACOMODARLA.`);
+                toast(`PIEZA ${entry.name.toUpperCase()} UBICADA. ARRASTRALA PARA ACOMODARLA.`);
                 return;
             }
         }
     }
-    toast('NO HAY HUECO LIBRE PARA ESTA PIEZA EN LAS CHAPAS INDIVIDUALES DE ESE MATERIAL (LAS AGRUPADAS ×N NO RECIBEN PIEZAS SUELTAS).', 4200);
+    toast('NO HAY HUECO LIBRE PARA ESTA PIEZA EN LOS PROGRAMAS INDIVIDUALES DE ESTA CHAPA (LOS AGRUPADOS ×N NO RECIBEN PIEZAS SUELTAS).', 4200);
 }
 
 // =========================================================
@@ -1144,58 +1300,60 @@ function placeFromTray(trayIdx) {
 // =========================================================
 
 document.getElementById('btn-optimize').addEventListener('click', () => {
-    if (hasManualEdits && currentProgramsState.length > 0 &&
-        !window.confirm('HAY ACOMODAMIENTO MANUAL. AL RECALCULAR SE PERDERÁ Y EL ALGORITMO VOLVERÁ A UBICAR TODAS LAS PIEZAS. ¿CONTINUAR?')) return;
-    runOptimizer();
+    const mod = getActiveSheet();
+    if (mod.partsList.length === 0) { alert('DEBE AGREGAR AL MENOS UNA PIEZA EN ESTA CHAPA PARA CALCULAR.'); return; }
+    if (manualEditsSet.has(mod.id) && programsOfModule(mod.id).length > 0 &&
+        !window.confirm('HAY ACOMODAMIENTO MANUAL EN ESTA CHAPA. AL RECALCULAR SE PERDERÁ Y EL ALGORITMO VOLVERÁ A UBICAR SUS PIEZAS. ¿CONTINUAR?')) return;
+    currentProjectNameState = document.getElementById('project-name').value.trim() || 'PROYECTO SIN NOMBRE';
+    runOptimizer(mod.id);
 });
 
-function runOptimizer() {
-    const projectName = document.getElementById('project-name').value.trim() || 'PROYECTO SIN NOMBRE';
-    const allowRotation = isRotationAllowed();
+/** Calcula SOLO la pestaña indicada; las demás pestañas conservan su cálculo y su acomodamiento. */
+function runOptimizer(moduleId, opts = {}) {
+    const mod = getModule(moduleId);
+    if (!mod) return;
+    if (!currentProjectNameState) currentProjectNameState = document.getElementById('project-name').value.trim() || 'PROYECTO SIN NOMBRE';
 
-    if (!hasAnyParts()) { alert('DEBE AGREGAR AL MENOS UNA PIEZA EN ALGUNA CHAPA PARA CALCULAR.'); return; }
+    const allowRotation = rotationAllowedFor(moduleId);
+    const metal = isMetal(mod);
 
-    unplacedTray = [];
-    const allGeneratedPrograms = [];
+    currentProgramsState = currentProgramsState.filter(p => p.sheet.moduleId !== moduleId);
+    unplacedTray = unplacedTray.filter(t => t.moduleId !== moduleId);
 
-    sheetsList.forEach(mod => {
-        if (mod.partsList.length === 0) return;
+    // La chapa se dibuja siempre apaisada. Si se giró, se giran también las piezas
+    // para que la orientación (y el sentido del rombo) siga siendo relativa a la chapa.
+    const swapped = mod.height > mod.width;
+    const W = Math.max(mod.width, mod.height);
+    const H = Math.min(mod.width, mod.height);
 
-        // La chapa se dibuja siempre apaisada. Si se giró, se giran también las piezas
-        // para que "orientación fija" siga siendo relativa a la chapa.
-        const swapped = mod.height > mod.width;
-        const W = Math.max(mod.width, mod.height);
-        const H = Math.min(mod.width, mod.height);
+    const queue = mod.partsList.map(p => ({
+        name: p.name,
+        w: swapped ? p.height : p.width,
+        h: swapped ? p.width : p.height,
+        qty: p.qty
+    }));
 
-        const queue = mod.partsList.map(p => ({
-            name: p.name,
-            w: swapped ? p.height : p.width,
-            h: swapped ? p.width : p.height,
-            qty: p.qty
-        }));
-
-        // Piezas que no entran nunca (evita el bucle infinito del original)
-        queue.forEach(p => {
-            const fits = (p.w <= W && p.h <= H) || (allowRotation && p.h <= W && p.w <= H);
-            if (!fits) { addToTray(p, p.qty, mod.id, true); p.qty = 0; }
-        });
-
-        let guard = 0;
-        while (hasRemainingParts(queue) && guard++ < 1000) {
-            const sheet = {
-                width: W, height: H, desc: mod.desc, moduleId: mod.id, lockExit: true,
-                freeRects: [{ x: 0, y: 0, w: W, h: H }], placedItems: []
-            };
-            packSheetByBlocks(sheet, queue, allowRotation);
-            if (sheet.placedItems.length === 0) break;
-            delete sheet.freeRects;
-            allGeneratedPrograms.push(sheet);
-        }
-        queue.forEach(p => { if (p.qty > 0) addToTray(p, p.qty, mod.id, true); });
+    queue.forEach(p => {
+        const fits = (p.w <= W && p.h <= H) || (allowRotation && p.h <= W && p.w <= H);
+        if (!fits) { addToTray(p, p.qty, mod.id, true); p.qty = 0; }
     });
 
+    const generated = [];
+    let guard = 0;
+    while (hasRemainingParts(queue) && guard++ < 1000) {
+        const sheet = {
+            width: W, height: H, desc: mod.desc, moduleId: mod.id, material: mod.material, swapped,
+            lockExit: true, freeRects: [{ x: 0, y: 0, w: W, h: H }], placedItems: []
+        };
+        packSheetByBlocks(sheet, queue, allowRotation);
+        if (sheet.placedItems.length === 0) break;
+        delete sheet.freeRects;
+        generated.push(sheet);
+    }
+    queue.forEach(p => { if (p.qty > 0) addToTray(p, p.qty, mod.id, true); });
+
     const grouped = [];
-    allGeneratedPrograms.forEach(sheet => {
+    generated.forEach(sheet => {
         const signature = `${sheet.moduleId}_${sheet.width}x${sheet.height}_` +
             sheet.placedItems.map(it => `${it.name}-${it.w}x${it.h}-${it.x},${it.y}`).sort().join('|');
         const found = grouped.find(g => g.signature === signature);
@@ -1203,15 +1361,20 @@ function runOptimizer() {
         else grouped.push({ signature, sheet, count: 1 });
     });
 
-    currentProjectNameState = projectName;
-    currentProgramsState = grouped;
-    programsBasis = sheetsSignature(sheetsList);
-    hasManualEdits = false;
-    selectedItemsMap = {};
-    renderFinalResults();
+    // Se mantienen los programas ordenados según el orden de las pestañas
+    currentProgramsState.push(...grouped);
+    const order = id => sheetsList.findIndex(m => m.id === id);
+    currentProgramsState.sort((a, b) => order(a.sheet.moduleId) - order(b.sheet.moduleId));
 
-    const noFit = unplacedTray.filter(t => t.noFit).reduce((a, t) => a + t.qty, 0);
-    if (noFit > 0) toast(`ATENCIÓN: ${noFit} PIEZA(S) NO ENTRAN EN SU CHAPA. VER BANDEJA.`, 4500);
+    programsBasisMap[moduleId] = moduleSignature(mod);
+    manualEditsSet.delete(moduleId);
+    selectedItemsMap = {};
+
+    if (!opts.silent) {
+        renderFinalResults();
+        const noFit = unplacedTray.filter(t => t.noFit && t.moduleId === moduleId).reduce((a, t) => a + t.qty, 0);
+        if (noFit > 0) toast(`ATENCIÓN: ${noFit} PIEZA(S) NO ENTRAN EN ESTA CHAPA${metal ? ' SIN GIRAR' : ''}. VER BANDEJA.`, 4500);
+    }
 }
 
 function hasRemainingParts(queue) {
@@ -1250,7 +1413,8 @@ function packSheetByBlocks(sheet, partsQueue, allowRotation) {
                         for (let cx = 0; cx < countX; cx++) {
                             sheet.placedItems.push({
                                 name: partType.name, w: ori.w, h: ori.h,
-                                x: rect.x + cx * ori.w, y: rect.y + cy * ori.h
+                                x: rect.x + cx * ori.w, y: rect.y + cy * ori.h,
+                                rot: ori !== orientations[0]   // girada respecto de cómo se cargó
                             });
                         }
                     }
@@ -1446,20 +1610,21 @@ function renderLockIconSvg(isLocked) {
     return `<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`;
 }
 
-function renderTrayHtml() {
-    if (unplacedTray.length === 0) return '';
+function renderTrayHtml(moduleIds) {
+    const rows = unplacedTray.map((t, i) => ({ t, i })).filter(({ t }) => moduleIds.has(t.moduleId));
+    if (rows.length === 0) return '';
     return `
         <div class="no-print" style="margin-bottom: 18px; background: #1f1a16; border: 1px solid #7a3b00; border-radius: 6px; padding: 12px 14px;">
             <div style="font-size: 10px; font-weight: 700; color: #e06b00; margin-bottom: 8px; letter-spacing: 0.5px;">BANDEJA · PIEZAS SIN UBICAR (NO SE CORTAN HASTA QUE VUELVAN A UNA CHAPA)</div>
             <table style="border-collapse: collapse; font-size: 11px; width: auto;">
-                ${unplacedTray.map((t, i) => `
+                ${rows.map(({ t, i }) => `
                     <tr>
                         <td style="padding: 4px 14px 4px 0; font-weight: bold; color: #ffffff;">${esc(t.name.toUpperCase())}</td>
                         <td style="padding: 4px 14px 4px 0; color: #c2c2d0;">${t.w} x ${t.h} mm</td>
                         <td style="padding: 4px 14px 4px 0; color: #c2c2d0;">× ${t.qty}</td>
                         <td style="padding: 4px 0;">
                             ${t.noFit
-                                ? `<span style="color: #ff6b6b; font-weight: 700;">NO ENTRA EN LA CHAPA</span>`
+                                ? `<span style="color: #ff6b6b; font-weight: 700;">NO ENTRA EN LA CHAPA${isMetal(getModule(t.moduleId)) ? ' (SIN GIRAR)' : ''}</span>`
                                 : `<button class="btn-app tray-place" data-idx="${i}" style="background: #23232c; border: 1px solid #b35500 !important; color: #e06b00;">UBICAR EN HUECO LIBRE</button>`}
                         </td>
                     </tr>`).join('')}
@@ -1467,108 +1632,274 @@ function renderTrayHtml() {
         </div>`;
 }
 
-function renderFinalResults() {
-    const projectName = currentProjectNameState;
-    const groupedPrograms = currentProgramsState;
-    const container = document.getElementById('results-container');
+/**
+ * Patrones de entramado de rombos para metal desplegado.
+ * - mesh-sheet: sentido de la chapa según su ANCHO/ALTO cargado (gris).
+ * - mesh-part-a / mesh-part-b: sentido de cada pieza según SU ancho/alto cargado (blanco).
+ *   Si la pieza está en la misma orientación en que se cargó, coincide con la chapa ("a");
+ *   si quedó girada, el rombo se ve cruzado ("b") y delata la diferencia.
+ */
+function meshPatternDefs(progIdx, sheet) {
+    const W = sheet.width, H = sheet.height;
+    const lwd = Math.max(W, H) / 22;          // diagonal larga del rombo (mm de dibujo)
+    const swd = lwd * 0.5;                    // diagonal corta
+    const sw = Math.max(W, H) / 650;          // espesor de línea
+    // ¿El eje largo del rombo queda vertical en pantalla?
+    const longAlongUserHeight = DIAMOND_LONG_ALONG === 'alto';
+    const vertical = sheet.swapped ? !longAlongUserHeight : longAlongUserHeight;
+    const tile = (vert) => {
+        const tw = vert ? swd : lwd, th = vert ? lwd : swd;
+        return { tw, th, d: `M ${tw / 2} 0 L ${tw} ${th / 2} L ${tw / 2} ${th} L 0 ${th / 2} Z` };
+    };
+    const S = tile(vertical), A = tile(vertical), B = tile(!vertical);
+    // Rombo de la pieza: mismo trazo fino que el entramado de fondo, en tono tenue sobre el color de la pieza
+    const holes = (T) => `<path class="part-mesh-line" d="${T.d}" fill="none" stroke="rgba(12,12,20,0.30)" stroke-width="${sw}"/>`;
+    return `
+        <defs>
+            <pattern id="mesh-sheet-${progIdx}" patternUnits="userSpaceOnUse" width="${S.tw}" height="${S.th}">
+                <path class="sheet-mesh-line" d="${S.d}" fill="none" stroke="#3b3b4c" stroke-opacity="0.6" stroke-width="${sw}"/>
+            </pattern>
+            <pattern id="mesh-part-a-${progIdx}" patternUnits="userSpaceOnUse" width="${A.tw}" height="${A.th}">
+                ${holes(A)}
+            </pattern>
+            <pattern id="mesh-part-b-${progIdx}" patternUnits="userSpaceOnUse" width="${B.tw}" height="${B.th}">
+                ${holes(B)}
+            </pattern>
+        </defs>`;
+}
 
-    let html = `
-        <div style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-            <div style="font-size: 11px;">
-                <span>PROYECTO: <strong>${esc(projectName.toUpperCase())}</strong></span>
-            </div>
-            <button id="btn-print-report" class="btn-app" style="background-color: #b35500; color: #ffffff;">IMPRIMIR PLANOS NESTING (A4)</button>
-        </div>
-        ${renderTrayHtml()}
-    `;
+/**
+ * Entramado de pieza "tipo naipe": un margen liso alrededor, un filete oscuro fino y el rombo adentro.
+ * El margen es ~6 px de pantalla, limitado para que en piezas chicas no se coma el dibujo.
+ */
+function pieceMeshRects(sheet, x, y, w, h, fill, opacity = 1) {
+    const inset = Math.min(Math.max(sheet.width, sheet.height) / 110, Math.min(w, h) * 0.2);
+    const ix = x + inset, iy = y + inset, iw = Math.max(0, w - 2 * inset), ih = Math.max(0, h - 2 * inset);
+    if (iw <= 0 || ih <= 0) return [];
+    return [
+        { cls: 'mesh', x: ix, y: iy, w: iw, h: ih, fill, opacity },
+        // Filete del mismo tono oscuro y grosor que el rombo
+        { cls: 'mesh mesh-frame', x: ix, y: iy, w: iw, h: ih, fill: 'none', opacity, stroke: 'rgba(12,12,20,0.30)', sw: Math.max(sheet.width, sheet.height) / 650 }
+    ];
+}
 
-    groupedPrograms.forEach((group, progIdx) => {
-        const sheet = group.sheet;
-        if (typeof sheet.lockExit !== 'boolean') sheet.lockExit = true;
-        const pName = `P${progIdx + 1} - ${projectName.toUpperCase()} (${sheet.desc.toUpperCase()})`;
-        const sheetW = sheet.width, sheetH = sheet.height;
-        const isLocked = sheet.lockExit;
+function pieceMeshSvg(sheet, it, progIdx) {
+    const fill = `url(#mesh-part-${it.rot ? 'b' : 'a'}-${progIdx})`;
+    return pieceMeshRects(sheet, it.x, it.y, it.w, it.h, fill).map(r =>
+        `<rect class="${r.cls}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${r.fill}"${r.stroke ? ` stroke="${r.stroke}" stroke-width="${r.sw}"` : ''} pointer-events="none"/>`
+    ).join('');
+}
 
-        const summary = {};
-        let usedArea = 0;
-        sheet.placedItems.forEach(it => {
-            usedArea += it.w * it.h;
-            const key = `${it.name}_${Math.max(it.w, it.h)}_${Math.min(it.w, it.h)}`;
-            if (!summary[key]) summary[key] = { name: it.name, w: it.w, h: it.h, qty: 0 };
-            summary[key].qty++;
+const WARN_ICON = `<svg viewBox="0 0 24 22" width="13" height="12" style="vertical-align:-1px;margin-right:5px"><path d="M12 1.5 L23 20.5 L1 20.5 Z" fill="#ffc400" stroke="#1a1a1a" stroke-width="1.4" stroke-linejoin="round"/><rect x="11" y="7.5" width="2" height="7" rx="1" fill="#1a1a1a"/><circle cx="12" cy="17.3" r="1.2" fill="#1a1a1a"/></svg>`;
+
+/** Triángulo de peligro para una pieza que quedó girada respecto de cómo se cargó (metal desplegado). */
+function rotatedWarningSvg(sheet, it) {
+    const s = Math.min(Math.min(it.w, it.h) * 0.28, Math.max(sheet.width, sheet.height) / 22);
+    const pad = Math.min(it.w, it.h) * 0.07;
+    const x = it.x + pad, y = it.y + pad;
+    const h = s * 0.9;
+    const k = s / 24;
+    return `
+        <g class="rot-warning" pointer-events="none">
+            <title>Pieza girada respecto de cómo se cargó: el rombo no coincide con el de la chapa</title>
+            <path d="M ${x + s / 2} ${y} L ${x + s} ${y + h} L ${x} ${y + h} Z" fill="#ffc400" stroke="#1a1a1a" stroke-width="${k * 1.4}" stroke-linejoin="round"/>
+            <rect x="${x + s / 2 - k}" y="${y + h * 0.3}" width="${2 * k}" height="${h * 0.36}" rx="${k}" fill="#1a1a1a"/>
+            <circle cx="${x + s / 2}" cy="${y + h * 0.8}" r="${k * 1.25}" fill="#1a1a1a"/>
+        </g>`;
+}
+
+/**
+ * Ajuste "pixel perfect" después de dibujar:
+ * - cada pieza se achica medio píxel por lado → entre piezas que se tocan queda exactamente 1 px;
+ * - el filete de la chapa queda por fuera, separado 1 px de las piezas, siempre visible.
+ * Se recalcula al redimensionar la ventana (la escala mm/px cambia).
+ */
+function applyPixelGeometry() {
+    document.querySelectorAll('.sheet-svg-canvas').forEach(svg => {
+        const prog = currentProgramsState[parseInt(svg.dataset.progIdx)];
+        if (!prog) return;
+        const W = prog.sheet.width, H = prog.sheet.height;
+        const padPx = SHEET_MARGIN_PX + FRAME_PX;
+
+        // La escala depende del viewBox, que depende de la escala: dos pasadas alcanzan
+        let k = 1;
+        for (let i = 0; i < 2; i++) {
+            const a = svg.getScreenCTM()?.a;
+            if (!a) return;
+            k = 1 / a;
+            const pad = padPx * k;
+            svg.setAttribute('viewBox', `${-pad} ${-pad} ${W + 2 * pad} ${H + 2 * pad}`);
+        }
+        const a = svg.getScreenCTM()?.a;
+        if (a) k = 1 / a;
+
+        const frame = svg.querySelector('.sheet-frame');
+        if (frame) {
+            const off = (SHEET_MARGIN_PX + FRAME_PX / 2) * k;
+            frame.setAttribute('x', -off);
+            frame.setAttribute('y', -off);
+            frame.setAttribute('width', W + 2 * off);
+            frame.setAttribute('height', H + 2 * off);
+        }
+
+        const g = (PIECE_GAP_PX / 2) * k;
+        svg.querySelectorAll('rect.piece-body').forEach(r => {
+            const x = +r.dataset.x, y = +r.dataset.y, w = +r.dataset.w, h = +r.dataset.h;
+            r.setAttribute('x', x + g);
+            r.setAttribute('y', y + g);
+            r.setAttribute('width', Math.max(0, w - 2 * g));
+            r.setAttribute('height', Math.max(0, h - 2 * g));
         });
+    });
+}
 
-        const efficiency = ((usedArea / (sheetW * sheetH)) * 100).toFixed(1);
-        const maxUsedY = sheet.placedItems.reduce((acc, it) => Math.max(acc, it.y + it.h), 0);
-        const maxUsedX = sheet.placedItems.reduce((acc, it) => Math.max(acc, it.x + it.w), 0);
-        const remA = { w: sheetW, h: sheetH - maxUsedY };
-        const remB = { w: sheetW - maxUsedX, h: maxUsedY };
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(applyPixelGeometry, 80);
+});
 
-        html += `
-            <div class="program-card" style="background: #181822; border: 1px solid #2a2a38; border-radius: 6px; padding: 18px; margin-bottom: 22px;">
-                <div style="display: grid; grid-template-columns: 2.2fr 1fr 1fr; gap: 20px; align-items: center;">
-                    <div style="position: relative;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px;">
-                            <div style="font-size: 11px; font-weight: bold; color: #a5a5b5;">${esc(pName)}${group.count > 1 ? ` <span style="color:#e06b00;">× ${group.count} CHAPAS IGUALES</span>` : ''}</div>
-                            <button type="button" class="sheet-lock-btn ${isLocked ? 'locked' : ''}" data-prog-idx="${progIdx}" title="${isLocked ? 'Borde bloqueado: las piezas no salen de esta chapa. Clic para permitir pasarlas a otra chapa.' : 'Salida permitida: podés arrastrar piezas a otra chapa. Clic para bloquear.'}">
-                                ${renderLockIconSvg(isLocked)}
-                            </button>
-                        </div>
+/** Medidas en la orientación cargada por el usuario (la chapa se dibuja apaisada). */
+function userDims(sheet, w, h) {
+    return sheet.swapped ? { w: h, h: w } : { w, h };
+}
 
-                        <svg class="sheet-svg-canvas" data-prog-idx="${progIdx}" viewBox="0 0 ${sheetW} ${sheetH}" style="width: 100%; height: auto; max-height: 380px; display: block;">
-                            <rect class="sheet-bg" x="0" y="0" width="${sheetW}" height="${sheetH}" fill="#14141c" stroke="${isLocked ? '#b35500' : '#3a3a4c'}" stroke-width="2" vector-effect="non-scaling-stroke"/>
-                            ${sheet.placedItems.map((it, itemIdx) => {
-                                const sel = !!selectedItemsMap[`${progIdx}-${itemIdx}`];
-                                return `
-                                    <g class="draggable-part" data-prog-idx="${progIdx}" data-item-idx="${itemIdx}">
-                                        <rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="${getPartColor(it.name)}" stroke="${sel ? '#ff8c00' : '#121217'}" stroke-width="${sel ? 3 : 1}" vector-effect="non-scaling-stroke"/>
-                                        <text x="${it.x + it.w / 2}" y="${it.y + it.h / 2}" fill="#ffffff" font-size="${Math.min(it.w, it.h) * 0.25}" font-weight="bold" text-anchor="middle" dominant-baseline="middle" style="pointer-events: none;">${esc(it.name.toUpperCase())}</text>
-                                    </g>`;
-                            }).join('')}
-                        </svg>
+function renderProgramCard(group, progIdx, localNum, projectName) {
+    const sheet = group.sheet;
+    if (typeof sheet.lockExit !== 'boolean') sheet.lockExit = true;
+    const metal = isMetal(sheet);
+    const pName = `P${localNum} - ${projectName.toUpperCase()} (${sheet.desc.toUpperCase()})`;
+    const sheetW = sheet.width, sheetH = sheet.height;
+    const isLocked = sheet.lockExit;
+    const icon = metal ? `<span class="dir-icon" style="display:inline-block">${DIAMOND_ICON}</span>` : '';
+
+    const summary = {};
+    let usedArea = 0;
+    sheet.placedItems.forEach(it => {
+        usedArea += it.w * it.h;
+        const u = userDims(sheet, it.w, it.h);
+        const warn = metal && !!it.rot;
+        const key = `${it.name}_${u.w}_${u.h}_${warn ? 'r' : ''}`;
+        if (!summary[key]) summary[key] = { name: it.name, w: u.w, h: u.h, qty: 0, warn };
+        summary[key].qty++;
+    });
+
+    const efficiency = ((usedArea / (sheetW * sheetH)) * 100).toFixed(1);
+    const maxUsedY = sheet.placedItems.reduce((acc, it) => Math.max(acc, it.y + it.h), 0);
+    const maxUsedX = sheet.placedItems.reduce((acc, it) => Math.max(acc, it.x + it.w), 0);
+    const remA = { w: sheetW, h: sheetH - maxUsedY };
+    const remB = { w: sheetW - maxUsedX, h: maxUsedY };
+    const chapaU = userDims(sheet, sheetW, sheetH);
+
+    return `
+        <div class="program-card" style="background: #181822; border: 1px solid #2a2a38; border-radius: 6px; padding: 18px; margin-bottom: 22px;">
+            <div class="program-grid" style="display: grid; grid-template-columns: 2.2fr 1fr 1fr; gap: 20px; align-items: center;">
+                <div class="program-drawing" style="position: relative;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px;">
+                        <div style="font-size: 11px; font-weight: bold; color: #a5a5b5;">${esc(pName)}${metal ? ' <span style="color:#e06b00;">· METAL DESPLEGADO</span>' : ''}${group.count > 1 ? ` <span style="color:#e06b00;">× ${group.count} CHAPAS IGUALES</span>` : ''}</div>
+                        <button type="button" class="sheet-lock-btn ${isLocked ? 'locked' : ''}" data-prog-idx="${progIdx}" title="${isLocked ? 'Borde bloqueado: las piezas no salen de esta chapa. Clic para permitir pasarlas a otra chapa de esta pestaña.' : 'Salida permitida: podés arrastrar piezas a otra chapa de esta pestaña. Clic para bloquear.'}">
+                            ${renderLockIconSvg(isLocked)}
+                        </button>
                     </div>
 
-                    <div>
-                        <table style="width: 100%; border-collapse: collapse; background: #1f1f2b; border: 1px solid #2e2e3e; font-size: 11px;">
-                            <thead>
-                                <tr style="background: #282836; color: #8e8e9f; text-transform: uppercase;">
-                                    <th style="padding: 8px; border: 1px solid #2e2e3e; text-align: left;">PIEZA</th>
-                                    <th style="padding: 8px; border: 1px solid #2e2e3e; text-align: center;">CNT</th>
-                                    <th style="padding: 8px; border: 1px solid #2e2e3e; text-align: right;">ANCHO</th>
-                                    <th style="padding: 8px; border: 1px solid #2e2e3e; text-align: right;">LARGO</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${Object.values(summary).length === 0
-                                    ? `<tr><td colspan="4" style="padding: 10px; text-align: center; color: #616170;">CHAPA VACÍA</td></tr>`
-                                    : Object.values(summary).map(p => `
-                                        <tr>
-                                            <td style="padding: 8px; border: 1px solid #2e2e3e; font-weight: bold; color: #ffffff;">${esc(p.name.toUpperCase())}</td>
-                                            <td style="padding: 8px; border: 1px solid #2e2e3e; text-align: center; color: #c2c2d0;">${p.qty}</td>
-                                            <td style="padding: 8px; border: 1px solid #2e2e3e; text-align: right; color: #c2c2d0;">${p.w} mm</td>
-                                            <td style="padding: 8px; border: 1px solid #2e2e3e; text-align: right; color: #c2c2d0;">${p.h} mm</td>
-                                        </tr>`).join('')}
-                            </tbody>
-                        </table>
-                    </div>
+                    <svg class="sheet-svg-canvas" data-prog-idx="${progIdx}" viewBox="0 0 ${sheetW} ${sheetH}" style="width: 100%; height: auto; max-height: 380px; display: block;">
+                        ${metal ? meshPatternDefs(progIdx, sheet) : ''}
+                        <rect class="sheet-bg" x="0" y="0" width="${sheetW}" height="${sheetH}" fill="#14141c"/>
+                        ${metal ? `<rect x="0" y="0" width="${sheetW}" height="${sheetH}" fill="url(#mesh-sheet-${progIdx})" pointer-events="none"/>` : ''}
+                        ${sheet.placedItems.map((it, itemIdx) => {
+                            const sel = !!selectedItemsMap[`${progIdx}-${itemIdx}`];
+                            return `
+                                <g class="draggable-part" data-prog-idx="${progIdx}" data-item-idx="${itemIdx}">
+                                    <rect class="piece-body" data-x="${it.x}" data-y="${it.y}" data-w="${it.w}" data-h="${it.h}" x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="${getPartColor(it.name)}" stroke="${sel ? '#ff8c00' : 'none'}" stroke-width="${sel ? 2 : 0}" vector-effect="non-scaling-stroke" shape-rendering="crispEdges"/>
+                                    ${metal ? pieceMeshSvg(sheet, it, progIdx) : ''}
+                                    <text x="${it.x + it.w / 2}" y="${it.y + it.h / 2}" fill="#ffffff" font-size="${Math.min(it.w, it.h) * 0.25}" font-weight="bold" text-anchor="middle" dominant-baseline="middle" style="pointer-events: none;">${esc(it.name.toUpperCase())}</text>
+                                    ${metal && it.rot ? rotatedWarningSvg(sheet, it) : ''}
+                                </g>`;
+                        }).join('')}
+                        <rect class="sheet-frame" x="0" y="0" width="${sheetW}" height="${sheetH}" fill="none" stroke="${isLocked ? '#b35500' : '#3a3a4c'}" stroke-width="${FRAME_PX}" vector-effect="non-scaling-stroke" shape-rendering="crispEdges" pointer-events="none"/>
+                    </svg>
+                </div>
 
-                    <div style="font-size: 11px; line-height: 1.8; color: #c2c2d0; font-family: monospace;">
-                        <div style="text-align: right; margin-bottom: 14px;">
-                            <span style="color: #828292;">EFICIENCIA: </span>
-                            <strong style="color: #e06b00; font-size: 13px;">${efficiency}%</strong>
-                        </div>
-                        <div style="font-weight: bold; color: #ffffff; margin-bottom: 8px;">${esc(pName)}</div>
-                        <div>CHAPA: ${sheetW} X ${sheetH} mm</div>
-                        <div><strong style="color: #ffffff;">CANT: ${group.count}</strong></div>
-                        <div style="margin-top: 10px; color: #9e9ea6;">
-                            SOBRANTES:
-                            ${remA.h > 0 ? `<div>A - ${remA.w} X ${remA.h} mm</div>` : ''}
-                            ${remB.w > 0 && remB.h > 0 ? `<div>B - ${remB.w} X ${remB.h} mm</div>` : ''}
-                        </div>
+                <div class="program-table">
+                    <table style="width: 100%; border-collapse: collapse; background: #1f1f2b; border: 1px solid #2e2e3e; font-size: 11px;">
+                        <thead>
+                            <tr style="background: #282836; color: #8e8e9f; text-transform: uppercase;">
+                                <th style="padding: 8px; border: 1px solid #2e2e3e; text-align: left;">PIEZA</th>
+                                <th style="padding: 8px; border: 1px solid #2e2e3e; text-align: center;">CNT</th>
+                                <th style="padding: 8px; border: 1px solid #2e2e3e; text-align: right;">ANCHO${icon}</th>
+                                <th style="padding: 8px; border: 1px solid #2e2e3e; text-align: right;">LARGO</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${Object.values(summary).length === 0
+                                ? `<tr><td colspan="4" style="padding: 10px; text-align: center; color: #616170;">CHAPA VACÍA</td></tr>`
+                                : Object.values(summary).map(p => `
+                                    <tr>
+                                        <td style="padding: 8px; border: 1px solid #2e2e3e; font-weight: bold; color: #ffffff;"${p.warn ? ' title="Pieza girada respecto de cómo se cargó: el rombo no coincide con el de la chapa"' : ''}>${p.warn ? `<span class="warn-icon">${WARN_ICON}</span>` : ''}${esc(p.name.toUpperCase())}</td>
+                                        <td style="padding: 8px; border: 1px solid #2e2e3e; text-align: center; color: #c2c2d0;">${p.qty}</td>
+                                        <td style="padding: 8px; border: 1px solid #2e2e3e; text-align: right; color: #c2c2d0;">${p.w} mm</td>
+                                        <td style="padding: 8px; border: 1px solid #2e2e3e; text-align: right; color: #c2c2d0;">${p.h} mm</td>
+                                    </tr>`).join('')}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="program-info" style="font-size: 11px; line-height: 1.8; color: #c2c2d0; font-family: monospace;">
+                    <div class="eff-row" style="text-align: right; margin-bottom: 14px;">
+                        <span style="color: #828292;">EFICIENCIA: </span>
+                        <strong style="color: #e06b00; font-size: 13px;">${efficiency}%</strong>
+                    </div>
+                    <div style="font-weight: bold; color: #ffffff; margin-bottom: 8px;">${esc(pName)}</div>
+                    <div>${metal ? 'METAL DESPL.' : 'CHAPA'}: ${chapaU.w} X ${chapaU.h} mm</div>
+                    <div><strong style="color: #ffffff;">CANT: ${group.count}</strong></div>
+                    <div style="margin-top: 10px; color: #9e9ea6;">
+                        SOBRANTES:
+                        ${remA.h > 0 ? `<div>A - ${userDims(sheet, remA.w, remA.h).w} X ${userDims(sheet, remA.w, remA.h).h} mm</div>` : ''}
+                        ${remB.w > 0 && remB.h > 0 ? `<div>B - ${userDims(sheet, remB.w, remB.h).w} X ${userDims(sheet, remB.w, remB.h).h} mm</div>` : ''}
                     </div>
                 </div>
             </div>
-        `;
+        </div>`;
+}
+
+/**
+ * Muestra los programas de la pestaña activa. Con { all: true } (impresión) muestra todas las pestañas.
+ * Los índices de programa (progIdx) son siempre globales sobre currentProgramsState.
+ */
+function renderFinalResults(opts = {}) {
+    const container = document.getElementById('results-container');
+    const projectName = currentProjectNameState || document.getElementById('project-name').value.trim() || 'PROYECTO SIN NOMBRE';
+    const modules = opts.all ? sheetsList : [getActiveSheet()];
+    const moduleIds = new Set(modules.map(m => m.id));
+
+    const anyPrograms = currentProgramsState.some(p => moduleIds.has(p.sheet.moduleId));
+    const anyTray = unplacedTray.some(t => moduleIds.has(t.moduleId));
+
+    if (!anyPrograms && !anyTray) {
+        container.innerHTML = opts.all
+            ? 'NO HAY PROGRAMAS CALCULADOS.'
+            : 'AGREGUE PIEZAS A ESTA CHAPA Y PRESIONE "CALCULAR GUILLOTINA" PARA GENERAR SUS DIBUJOS Y LISTADOS.';
+        updateStaleBanner();
+        return;
+    }
+
+    let html = `
+        <div class="results-head" style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div style="font-size: 11px;">
+                <span>PROYECTO: <strong>${esc(projectName.toUpperCase())}</strong></span>
+            </div>
+            <button id="btn-print-report" class="btn-app" style="background-color: #b35500; color: #ffffff;" title="Imprime los planos de todas las pestañas">IMPRIMIR PLANOS NESTING (A4)</button>
+        </div>
+        ${renderTrayHtml(moduleIds)}
+    `;
+
+    modules.forEach(mod => {
+        const progs = currentProgramsState.map((p, idx) => ({ p, idx })).filter(({ p }) => p.sheet.moduleId === mod.id);
+        if (opts.all) {
+            if (progs.length === 0) return;
+            html += `<div class="module-section-title" style="font-size: 12px; font-weight: 700; color: #ffffff; margin: 6px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #b35500;">${esc(mod.desc.toUpperCase())} · ${isMetal(mod) ? 'METAL DESPLEGADO' : 'CHAPA'} · ${mod.width} x ${mod.height} mm</div>`;
+        }
+        progs.forEach(({ p, idx }, k) => { html += renderProgramCard(p, idx, k + 1, projectName); });
     });
 
     container.innerHTML = html;
@@ -1587,15 +1918,26 @@ function renderFinalResults() {
     });
 
     attachInteractiveSheetEvents();
+    applyPixelGeometry();
     updateStaleBanner();
 }
+
+// La impresión incluye todas las pestañas; al terminar vuelve a la pestaña activa
+window.addEventListener('beforeprint', () => { if (!dragState) renderFinalResults({ all: true }); });
+if (window.matchMedia) {
+    const mq = window.matchMedia('print');
+    const onPrintChange = () => requestAnimationFrame(applyPixelGeometry);
+    if (mq.addEventListener) mq.addEventListener('change', onPrintChange);
+    else if (mq.addListener) mq.addListener(onPrintChange);
+}
+window.addEventListener('afterprint', () => renderFinalResults());
 
 function applySelectionStyles() {
     document.querySelectorAll('.draggable-part').forEach(node => {
         const sel = !!selectedItemsMap[`${node.dataset.progIdx}-${node.dataset.itemIdx}`];
-        const r = node.querySelector('rect');
-        r.setAttribute('stroke', sel ? '#ff8c00' : '#121217');
-        r.setAttribute('stroke-width', sel ? 3 : 1);
+        const r = node.querySelector('rect.piece-body');
+        r.setAttribute('stroke', sel ? '#ff8c00' : 'none');
+        r.setAttribute('stroke-width', sel ? 2 : 0);
     });
 }
 
@@ -1617,7 +1959,7 @@ function toggleLock(pIdx) {
     } else {
         prog.sheet.lockExit = !prog.sheet.lockExit;
     }
-    hasManualEdits = true;
+    markManualEdit(prog.sheet.moduleId);
     renderFinalResults();
 }
 
@@ -1637,6 +1979,8 @@ function renderDragLayer(svg, ds, mmPerPx) {
     layer.style.pointerEvents = 'none';
 
     const dash = `${6 * mmPerPx} ${4 * mmPerPx}`;
+    const layerProgIdx = parseInt(svg.dataset.progIdx);
+    const meshOn = isMetal(currentProgramsState[layerProgIdx]?.sheet);
 
     // Hueco donde caerá al soltar
     if (ds.landing) {
@@ -1669,11 +2013,13 @@ function renderDragLayer(svg, ds, mmPerPx) {
 
     ds.items.forEach(g => {
         const x = ds.pos.x + g.rx, y = ds.pos.y + g.ry;
+        const gp = (PIECE_GAP_PX / 2) * mmPerPx;   // misma separación de 1 px que las piezas fijas
         const r = document.createElementNS(ns, 'rect');
-        r.setAttribute('x', x);
-        r.setAttribute('y', y);
-        r.setAttribute('width', g.w);
-        r.setAttribute('height', g.h);
+        r.setAttribute('x', x + gp);
+        r.setAttribute('y', y + gp);
+        r.setAttribute('width', Math.max(0, g.w - 2 * gp));
+        r.setAttribute('height', Math.max(0, g.h - 2 * gp));
+        r.setAttribute('shape-rendering', 'crispEdges');
         r.setAttribute('fill', getPartColor(g.name));
         r.setAttribute('fill-opacity', st.opacity);
         r.setAttribute('stroke', st.stroke);
@@ -1681,6 +2027,25 @@ function renderDragLayer(svg, ds, mmPerPx) {
         r.setAttribute('vector-effect', 'non-scaling-stroke');
         if (st.dashed) r.setAttribute('stroke-dasharray', dash);
         layer.appendChild(r);
+
+        if (meshOn) {
+            const meshFill = `url(#mesh-part-${g.rot ? 'b' : 'a'}-${layerProgIdx})`;
+            const layerSheet = currentProgramsState[layerProgIdx].sheet;
+            pieceMeshRects(layerSheet, x, y, g.w, g.h, meshFill, st.opacity).forEach(rr => {
+                const m = document.createElementNS(ns, 'rect');
+                m.setAttribute('x', rr.x);
+                m.setAttribute('y', rr.y);
+                m.setAttribute('width', rr.w);
+                m.setAttribute('height', rr.h);
+                m.setAttribute('fill', rr.fill);
+                m.setAttribute('opacity', rr.opacity);
+                if (rr.stroke) {
+                    m.setAttribute('stroke', rr.stroke);
+                    m.setAttribute('stroke-width', rr.sw);
+                }
+                layer.appendChild(m);
+            });
+        }
 
         const t = document.createElementNS(ns, 'text');
         t.setAttribute('x', x + g.w / 2);
@@ -1776,7 +2141,7 @@ function startPartDrag(e, partGroup) {
     const oy = Math.min(...idxs.map(i => sheet.placedItems[i].y));
     const items = idxs.map(i => {
         const it = sheet.placedItems[i];
-        return { itemIdx: i, rx: it.x - ox, ry: it.y - oy, w: it.w, h: it.h, name: it.name };
+        return { itemIdx: i, rx: it.x - ox, ry: it.y - oy, w: it.w, h: it.h, name: it.name, rot: !!it.rot };
     });
     const { bw, bh } = groupBox(items);
     const svg = partGroup.ownerSVGElement;
@@ -1848,7 +2213,8 @@ function processDragMove(p) {
     const m = getSvgMouseCoords(svg, p.clientX, p.clientY);
     const raw = clampPos({ x: Math.round(m.x - ds.grab.x), y: Math.round(m.y - ds.grab.y) }, ds.bw, ds.bh, W, H);
 
-    const receivable = progIdx === ds.sourceProgIdx || prog.count === 1;
+    const sameModule = prog.sheet.moduleId === src.sheet.moduleId;
+    const receivable = progIdx === ds.sourceProgIdx || (prog.count === 1 && sameModule);
     const fits = ds.bw <= W + EPS && ds.bh <= H + EPS;
 
     if (!receivable || !fits) {
@@ -1942,7 +2308,7 @@ function finishDrag(p) {
     }
 
     if (ds.mode === 'passing') toast('ACOMODADA EN EL HUECO LIBRE MÁS CERCANO.', 1600);
-    hasManualEdits = true;
+    markManualEdit(srcSheet.moduleId);
     renderFinalResults();
 }
 
@@ -2006,6 +2372,10 @@ function attachInteractiveSheetEvents() {
             e.preventDefault();
             e.stopPropagation();
             contextTarget = { progIdx: parseInt(partGroup.dataset.progIdx), itemIdx: parseInt(partGroup.dataset.itemIdx) };
+            const metalSheet = isMetal(currentProgramsState[contextTarget.progIdx]?.sheet);
+            const rotItem = document.getElementById('ctx-rotate');
+            rotItem.classList.toggle('disabled', metalSheet);
+            rotItem.textContent = metalSheet ? '↻ GIRAR 90° (NO DISPONIBLE EN METAL DESPLEGADO)' : '↻ GIRAR 90°';
 
             contextMenu.style.display = 'block';
             const menuW = 220, menuH = 90;
@@ -2125,6 +2495,10 @@ function rotateContextPart() {
     const sheet = currentProgramsState[progIdx]?.sheet;
     const item = sheet?.placedItems[itemIdx];
     if (!item) return;
+    if (isMetal(sheet)) {
+        toast('EN METAL DESPLEGADO LAS PIEZAS NO SE GIRAN: SE PERDERÍA EL SENTIDO DEL ROMBO.', 3500);
+        return;
+    }
 
     const nw = item.h, nh = item.w;
     const W = sheet.width, H = sheet.height;
@@ -2143,7 +2517,8 @@ function rotateContextPart() {
     if (!pos) { alert('NO HAY ESPACIO LIBRE SUFICIENTE EN ESTA CHAPA PARA GIRAR LA PIEZA SIN COLISIONAR.'); return; }
 
     item.w = nw; item.h = nh; item.x = pos.x; item.y = pos.y;
-    hasManualEdits = true;
+    item.rot = !item.rot;
+    markManualEdit(sheet.moduleId);
     renderFinalResults();
 }
 
@@ -2172,7 +2547,7 @@ document.getElementById('ctx-delete-part').addEventListener('click', () => {
     });
 
     selectedItemsMap = {};
-    hasManualEdits = true;
+    markManualEdit(prog.sheet.moduleId);
     renderFinalResults();
 });
 
@@ -2181,10 +2556,11 @@ document.getElementById('ctx-delete-part').addEventListener('click', () => {
 // =========================================================
 
 window.addEventListener('beforeunload', (e) => {
-    if (hasManualEdits) { e.preventDefault(); e.returnValue = ''; }
+    if (manualEditsSet.size > 0) { e.preventDefault(); e.returnValue = ''; }
 });
 
 (async function init() {
+    updateMaterialUI();
     renderTabs();
     loadActiveSheetForm();
     updateButtonStates();
