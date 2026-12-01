@@ -108,6 +108,7 @@
         .icon-btn-outline:not(:disabled):hover { background: #33363c !important; border-color: #78b242 !important; }
         .icon-btn-outline.active-mode { background: #78b242 !important; border-color: #78b242 !important; }
         .icon-btn-outline.active-mode svg { stroke: #ffffff; }
+        #btn-colorblind-mode.active-mode { background: #4f7a2a !important; border-color: #ffffff !important; box-shadow: 0 0 0 2px rgba(255,255,255,0.25); }
         .icon-btn-neutral { background: #4a4e56 !important; border-color: #4a4e56 !important; }
         .icon-btn-neutral:not(:disabled):hover { background: #575c65 !important; border-color: #575c65 !important; }
         .parts-table .icon-btn { width: 28px; height: 28px; }
@@ -120,10 +121,10 @@
         .parts-table tbody tr + tr > td, .prog-table tbody tr + tr > td { border-top: 1px solid #3a3d43; }
         .parts-table tbody tr.part-row-editing > td,
         .parts-table tbody tr.part-row-editing + tr > td { border-top-color: transparent; }
-        .part-row-editing > td { background: #78b242; color: #ffffff; }
+        .part-row-editing > td { background: #3a3d44; color: #ffffff; }
         .part-row-editing > td:first-child { border-radius: 6px 0 0 6px; }
         .part-row-editing > td:last-child { border-radius: 0 6px 6px 0; }
-        .part-row-editing .icon-btn { background: rgba(255, 255, 255, 0.18) !important; border-color: #ffffff !important; }
+        .part-row-editing .icon-btn { border-color: #ffffff !important; }
 
         .btn-add-box {
             background-color: #78b242 !important; border: 1px solid #78b242 !important;
@@ -209,6 +210,53 @@
             box-shadow: 0 6px 20px rgba(0,0,0,0.6); display: none; letter-spacing: 0.3px;
         }
 
+        /* RESALTADO DE PIEZA (clic en el nombre en cualquier tabla) */
+        .piece-link { cursor: pointer; text-decoration: underline dotted rgba(143, 199, 90, 0.55); text-underline-offset: 3px; }
+        .piece-link:hover { color: #8fc75a !important; }
+        .piece-link.hl-active { color: #ffd400 !important; text-decoration: underline solid #ffd400; }
+        .sheet-svg-canvas.has-hl .draggable-part:not(.hl) { opacity: 0.22; transition: opacity 0.15s; }
+        .draggable-part.hl .piece-body { stroke: #ffd400 !important; stroke-width: 3px !important; animation: hlPulse 1.1s ease-in-out infinite; }
+        @keyframes hlPulse { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: 0.3; } }
+        #hl-bar {
+            position: fixed; right: 20px; bottom: 20px; z-index: 10002; display: none; align-items: center; gap: 10px;
+            background: #2b2e33; border: 1px solid #ffd400; color: #e8e8f0; font-size: 11px; font-weight: 700;
+            letter-spacing: 0.3px; padding: 8px 10px 8px 14px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+        }
+        #hl-bar button {
+            background: #4a4e56; border: none; color: #fff; width: 24px; height: 24px; border-radius: 6px; cursor: pointer; font-weight: 700;
+        }
+        #hl-bar button:hover { background: #575c65; }
+
+        /* VENTANA EMERGENTE: REPORTE DE PIEZAS */
+        #report-modal {
+            position: fixed; inset: 0; z-index: 10003; background: rgba(0, 0, 0, 0.72); display: none;
+            align-items: center; justify-content: center; padding: 24px; box-sizing: border-box;
+        }
+        #report-modal .modal-box {
+            background: #2b2e33; border: 1px solid #3a3d43; border-radius: 12px; width: 100%; max-width: 1180px;
+            max-height: 92vh; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+        }
+        #report-modal .modal-head {
+            display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px;
+            border-bottom: 1px solid #3a3d43; font-size: 14px; font-weight: 700; color: #d0d0dc; letter-spacing: 0.4px;
+        }
+        #report-modal .modal-body { padding: 18px 20px 22px; overflow-y: auto; }
+        .report-section-title {
+            font-size: 12px; font-weight: 700; color: #d0d0dc; margin: 4px 0 12px; padding-bottom: 6px;
+            border-bottom: 1px solid #78b242; letter-spacing: 0.4px;
+        }
+        .report-section-title + .report-grid { margin-bottom: 22px; }
+        .report-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+        .report-card { background: #26292d; border: 1px solid #33363c; border-radius: 10px; padding: 12px 14px; break-inside: avoid; page-break-inside: avoid; }
+        .report-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .report-card-name { font-size: 14px; font-weight: 700; color: #ffffff; }
+        .report-card svg { width: 100%; height: 150px; display: block; background: #1e2024; border-radius: 8px; }
+        .report-attrs { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11px; }
+        .report-attrs td { padding: 4px 2px; border-top: 1px solid #33363c; color: #c2c2d0; }
+        .report-attrs td:first-child { color: #8f8fa1; font-weight: 600; width: 46%; }
+        .report-attrs td.bad { color: #ff7b7b; font-weight: 700; }
+        .report-note { font-size: 10px; color: #8fc75a; font-weight: 700; letter-spacing: 0.3px; margin: -4px 0 12px; }
+
         /* =========================================================
            IMPRESIÓN A4
            ========================================================= */
@@ -223,13 +271,56 @@
             button, #drag-ghost-overlay, .no-print, #toast, #part-context-menu { display: none !important; }
             #results-card { border: none !important; background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
             #results-card * { color: #000000 !important; }
-            .program-card { background: #ffffff !important; border: 1px solid #000000 !important; page-break-after: always; break-inside: avoid; page-break-inside: avoid; margin-bottom: 0 !important; padding: 8px 10px !important; box-shadow: none !important; }
-            /* Plano a todo el ancho de la hoja; tabla y datos debajo */
-            .program-grid { display: flex !important; flex-wrap: wrap !important; justify-content: center !important; align-items: flex-start !important; gap: 6mm 12mm !important; }
-            .program-drawing { flex: 0 0 100%; }
-            .program-table { flex: 0 0 auto; }
+            /* UNA CHAPA POR HOJA: cada programa ocupa exactamente la hoja A4 (210 - 2x10 mm de margen).
+               El dibujo toma todo el alto que dejan libre el título, la tabla y los datos. */
+            .module-section-title { display: none !important; }
+            .program-card {
+                background: #ffffff !important; border: 1px solid #000000 !important;
+                height: 182mm !important; box-sizing: border-box !important; overflow: hidden !important;
+                display: flex !important; flex-direction: column !important;
+                page-break-after: always; break-after: page; break-inside: avoid; page-break-inside: avoid;
+                margin: 0 !important; padding: 5mm 6mm !important; box-shadow: none !important; border-radius: 0 !important;
+            }
+            .program-card.last-print-card { page-break-after: auto; break-after: auto; }
+            .program-grid {
+                flex: 1 1 auto !important; min-height: 0 !important;
+                display: grid !important; grid-template-columns: auto auto !important; grid-template-rows: minmax(0, 1fr) auto !important;
+                justify-content: center !important; align-items: start !important; gap: 4mm 12mm !important;
+            }
+            .program-drawing { grid-column: 1 / -1; min-height: 0; height: 100%; display: flex !important; flex-direction: column !important; }
+            .program-drawing .sheet-svg-canvas { flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; max-height: none !important; width: 100% !important; }
             .program-table table { width: auto !important; min-width: 120mm; }
-            .program-info { flex: 0 0 auto; }
+            .program-table th, .program-table td { padding: 1.2mm 2.5mm !important; }
+            .program-info { line-height: 1.35 !important; }
+            .sheet-svg-canvas.has-hl .draggable-part { opacity: 1 !important; }
+            .draggable-part.hl .piece-body { animation: none !important; stroke: #000000 !important; stroke-width: 1px !important; }
+            .piece-link { text-decoration: none !important; color: #000000 !important; }
+            #results-card { margin-top: 0 !important; }
+            body > div:not(#report-modal):not(#part-context-menu) > div:not(.card) { display: none !important; }   /* fila de pestañas */
+            .results-head, #layout-status { display: none !important; }
+            #hl-bar, #report-modal { display: none !important; }
+
+            /* Impresión del REPORTE DE PIEZAS (solo la ventana emergente) */
+            body.printing-report > *:not(#report-modal) { display: none !important; }
+            body.printing-report #report-modal { display: block !important; position: static !important; background: #ffffff !important; padding: 0 !important; }
+            body.printing-report #report-modal .modal-box { max-height: none !important; border: none !important; box-shadow: none !important; background: #ffffff !important; }
+            body.printing-report #report-modal .modal-head { color: #000 !important; border-bottom: 1px solid #000 !important; padding: 0 0 3mm !important; }
+            body.printing-report #report-modal .modal-body { overflow: visible !important; padding: 3mm 0 0 !important; }
+            body.printing-report .report-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 3mm !important; }
+            body.printing-report .report-card { padding: 2.5mm 3mm !important; }
+            body.printing-report .report-card svg { height: 30mm !important; }
+            body.printing-report .report-card-name { font-size: 11px !important; }
+            body.printing-report .report-attrs { font-size: 8.5px !important; margin-top: 1.5mm !important; }
+            body.printing-report .report-attrs td { padding: 0.6mm 1mm !important; }
+            body.printing-report .report-section-title { border-bottom-color: #000 !important; margin: 0 0 3mm !important; }
+            body.printing-report .report-section-title ~ .report-section-title { break-before: page; page-break-before: always; }
+            body.printing-report .report-card { background: #fff !important; border: 1px solid #000 !important; }
+            body.printing-report .report-card *, body.printing-report .report-section-title, body.printing-report .report-note { color: #000 !important; }
+            body.printing-report .report-card svg { background: #ffffff !important; border: 1px solid #000 !important; }
+            body.printing-report .report-piece { fill: var(--pf, #ffffff) !important; stroke: #000 !important; }
+            body.printing-report .report-dim { stroke: #000 !important; }
+            body.printing-report .report-dim-text, body.printing-report .report-piece-name { fill: #000 !important; }
+            body.printing-report .report-attrs td { border-top: 1px solid #000 !important; }
 
             /* IMPRESIÓN EN BLANCO Y NEGRO */
             /* Cada tipo de pieza con su propio tono de gris (asignado al dibujar, variable --pf) */
@@ -241,7 +332,6 @@
             .sheet-mesh-line { stroke: #9e9e9e !important; }
             .dir-icon svg path { fill: #000000 !important; stroke: #000000 !important; }
             .guillotine-alert { color: #000000 !important; border: 1px solid #000; padding: 2mm; }
-            .sheet-svg-canvas { max-height: 124mm !important; }
             .program-info { line-height: 1.5 !important; }
             .program-info .eff-row { text-align: left !important; margin-bottom: 4px !important; }
             .sheet-svg-canvas { background: #ffffff !important; }
@@ -268,6 +358,23 @@
     </div>
 
     <div id="toast"></div>
+
+    <!-- PIEZA RESALTADA EN LAS CHAPAS -->
+    <div id="hl-bar" class="no-print"><span id="hl-bar-text"></span><button type="button" id="hl-bar-close" title="Quitar resaltado (Esc)">✕</button></div>
+
+    <!-- REPORTE DE PIEZAS -->
+    <div id="report-modal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <span>REPORTE DE PIEZAS · <span id="report-project"></span></span>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn-app" id="btn-report-print" style="background: #78b242; color: #fff;">IMPRIMIR REPORTE</button>
+                    <button type="button" class="btn-app" id="btn-report-close" style="background: #4a4e56; color: #fff;">CERRAR</button>
+                </div>
+            </div>
+            <div class="modal-body" id="report-body"></div>
+        </div>
+    </div>
 
     <!-- HEADER -->
     <header style="background-color: #1a1c20; min-height: 64px; padding: 0 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
@@ -297,7 +404,7 @@
                 <button id="btn-export-project" class="icon-btn" title="Exportar" disabled>
                     <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
                 </button>
-                <button id="btn-colorblind-mode" class="icon-btn icon-btn-outline" title="Modo Daltónico">
+                <button id="btn-colorblind-mode" class="icon-btn" title="Modo Daltónico">
                     <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                 </button>
             </div>
@@ -398,6 +505,7 @@
 
                     <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px;">
                         <button id="btn-optimize" class="btn-app" style="background-color: #78b242; color: #ffffff; height: 40px; padding: 0 22px !important; width: 100%; border-radius: 8px !important; font-size: 12px !important;">CALCULAR GUILLOTINA (ESTA CHAPA)</button>
+                        <button id="btn-report" class="btn-app" style="background-color: #4a4e56; color: #ffffff; height: 36px; padding: 0 22px !important; width: 100%; border-radius: 8px !important;">REPORTE DE PIEZAS</button>
                     </div>
                 </div>
 
@@ -670,6 +778,7 @@ function renderTabs() {
                 activeSheetId = sheet.id;
                 editingPartIndex = null;
                 selectedItemsMap = {};
+                highlight = null;
                 renderTabs();
                 loadActiveSheetForm();
                 renderFinalResults();
@@ -1236,7 +1345,7 @@ function renderPartsTable() {
         const rowStyle = isEditing ? 'color: #ffffff; font-weight: bold;' : 'color: #c2c2d0;';
 
         tr.innerHTML = `
-            <td style="padding: 11px 12px; font-size: 12px;"><span style="${rowStyle}">${esc(part.name.toUpperCase())}</span></td>
+            <td style="padding: 11px 12px; font-size: 12px;"><span class="piece-link" data-name="${esc(part.name)}" data-mod="${sheet.id}" title="Ver esta pieza en las chapas" style="${rowStyle}">${esc(part.name.toUpperCase())}</span></td>
             <td style="padding: 11px 12px; font-size: 12px;"><span style="${rowStyle}">${part.width} x ${part.height} mm</span></td>
             <td style="padding: 11px 12px; font-size: 12px; text-align: center;"><span style="${rowStyle}">${part.qty}</span></td>
             <td style="padding: 7px 12px; text-align: center;">
@@ -1259,6 +1368,7 @@ function renderPartsTable() {
     tbody.querySelectorAll('.btn-action-delete').forEach(btn => {
         btn.addEventListener('click', () => confirmRemovePart(parseInt(btn.dataset.index)));
     });
+    applyHighlight();
 }
 
 function editPart(index) {
@@ -1843,7 +1953,7 @@ function renderTrayHtml(moduleIds) {
             <table style="border-collapse: collapse; font-size: 11px; width: auto;">
                 ${rows.map(({ t, i }) => `
                     <tr>
-                        <td style="padding: 4px 14px 4px 0; font-weight: bold; color: #d0d0dc;">${esc(t.name.toUpperCase())}</td>
+                        <td style="padding: 4px 14px 4px 0; font-weight: bold; color: #d0d0dc;"><span class="piece-link" data-name="${esc(t.name)}" data-mod="${t.moduleId}" title="Ver esta pieza en las chapas">${esc(t.name.toUpperCase())}</span></td>
                         <td style="padding: 4px 14px 4px 0; color: #c2c2d0;">${t.w} x ${t.h} mm</td>
                         <td style="padding: 4px 14px 4px 0; color: #c2c2d0;">× ${t.qty}</td>
                         <td style="padding: 4px 0;">
@@ -2144,7 +2254,7 @@ function renderProgramCard(group, progIdx, localNum, projectName) {
                                 ? `<tr><td colspan="4" style="padding: 10px; text-align: center; color: #6f6f82;">CHAPA VACÍA</td></tr>`
                                 : Object.values(summary).map(p => `
                                     <tr>
-                                        <td style="padding: 9px 10px; font-weight: bold; color: #d0d0dc;">${esc(p.name.toUpperCase())}</td>
+                                        <td style="padding: 9px 10px; font-weight: bold; color: #d0d0dc;"><span class="piece-link" data-name="${esc(p.name)}" data-mod="${sheet.moduleId}" title="Ver esta pieza en las chapas">${esc(p.name.toUpperCase())}</span></td>
                                         <td style="padding: 9px 10px; text-align: center; color: #c2c2d0;">${p.qty}</td>
                                         <td style="padding: 9px 10px; text-align: right; color: #c2c2d0;">${p.w} mm</td>
                                         <td style="padding: 9px 10px; text-align: right; color: #c2c2d0;">${p.h} mm</td>
@@ -2233,11 +2343,13 @@ function renderFinalResults(opts = {}) {
 
     attachInteractiveSheetEvents();
     applyPixelGeometry();
+    applyHighlight();
+    markLastPrintCard();
     updateStaleBanner();
 }
 
 // La impresión incluye todas las pestañas; al terminar vuelve a la pestaña activa
-window.addEventListener('beforeprint', () => { if (!dragState) renderFinalResults({ all: true }); });
+window.addEventListener('beforeprint', () => { if (!dragState && !document.body.classList.contains('printing-report')) renderFinalResults({ all: true }); });
 if (window.matchMedia) {
     const mq = window.matchMedia('print');
     const onPrintChange = () => requestAnimationFrame(applyPixelGeometry);
@@ -2794,6 +2906,8 @@ window.addEventListener('mouseup', (e) => {
 
 window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    if (isReportOpen()) { closeReport(); return; }
+    if (highlight && !dragState && !boxSelectState) { setHighlight(null); }
     if (dragState) cancelDrag();
     if (boxSelectState) {
         boxSelectState.rectBoxElem.remove();
@@ -2878,6 +2992,226 @@ document.getElementById('ctx-delete-part').addEventListener('click', () => {
 // =========================================================
 // INICIO
 // =========================================================
+
+// =========================================================
+// RESALTAR UNA PIEZA EN LAS CHAPAS (clic en su nombre en cualquier tabla)
+// =========================================================
+
+let highlight = null;   // { name, moduleId } o null
+
+/** Cuántas piezas de ese nombre hay ubicadas en las chapas de la pestaña, y en cuántas chapas físicas. */
+function placedStats(name, moduleId) {
+    let pieces = 0, sheets = 0;
+    programsOfModule(moduleId).forEach(p => {
+        const n = p.sheet.placedItems.filter(it => it.name === name).length;
+        if (n > 0) { pieces += n * p.count; sheets += p.count; }
+    });
+    return { pieces, sheets };
+}
+
+function setHighlight(name, moduleId) {
+    if (name === null || (highlight && highlight.name === name && highlight.moduleId === moduleId)) {
+        highlight = null;
+        applyHighlight();
+        return;
+    }
+    highlight = { name, moduleId };
+    // Si la pieza es de otra pestaña (p. ej. desde el reporte), se pasa a esa pestaña
+    if (moduleId !== activeSheetId && getModule(moduleId)) {
+        activeSheetId = moduleId;
+        editingPartIndex = null;
+        selectedItemsMap = {};
+        renderTabs();
+        loadActiveSheetForm();
+        renderFinalResults();
+    } else {
+        applyHighlight();
+    }
+    const first = document.querySelector('.draggable-part.hl');
+    if (!first) {
+        toast(`${name.toUpperCase()}: NO ESTÁ UBICADA EN NINGUNA CHAPA${programsOfModule(moduleId).length ? '' : ' (CALCULE PRIMERO)'}.`, 3200);
+        return;
+    }
+    const r = first.ownerSVGElement.getBoundingClientRect();
+    if (r.top < 70 || r.bottom > window.innerHeight - 20) {
+        first.ownerSVGElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+}
+
+function applyHighlight() {
+    const hl = highlight;
+    document.querySelectorAll('.piece-link').forEach(el => {
+        el.classList.toggle('hl-active', !!hl && el.dataset.name === hl.name && Number(el.dataset.mod) === hl.moduleId);
+    });
+    document.querySelectorAll('.sheet-svg-canvas').forEach(svg => {
+        const prog = currentProgramsState[parseInt(svg.dataset.progIdx)];
+        const sameModule = !!hl && !!prog && prog.sheet.moduleId === hl.moduleId;
+        svg.classList.toggle('has-hl', sameModule);
+        svg.querySelectorAll('.draggable-part').forEach(g => {
+            const it = prog && prog.sheet.placedItems[parseInt(g.dataset.itemIdx)];
+            g.classList.toggle('hl', sameModule && !!it && it.name === hl.name);
+        });
+    });
+    const bar = document.getElementById('hl-bar');
+    if (!hl) { bar.style.display = 'none'; return; }
+    const st = placedStats(hl.name, hl.moduleId);
+    document.getElementById('hl-bar-text').textContent = st.pieces
+        ? `MOSTRANDO ${hl.name.toUpperCase()}: ${st.pieces} PIEZA(S) EN ${st.sheets} CHAPA(S)`
+        : `${hl.name.toUpperCase()}: SIN UBICAR EN CHAPAS`;
+    bar.style.display = 'flex';
+}
+
+document.getElementById('hl-bar-close').addEventListener('click', () => setHighlight(null));
+
+// Clic en cualquier nombre de pieza (lista de carga, tablas de los planos, bandeja, reporte)
+document.addEventListener('click', (e) => {
+    const link = e.target.closest('.piece-link');
+    if (!link) return;
+    e.stopPropagation();
+    const fromReport = !!link.closest('#report-modal');
+    if (fromReport) closeReport();
+    const name = link.dataset.name, mod = Number(link.dataset.mod);
+    if (fromReport && highlight && highlight.name === name && highlight.moduleId === mod) highlight = null;   // forzar mostrar
+    setHighlight(name, mod);
+});
+
+// =========================================================
+// REPORTE DE PIEZAS (ventana emergente)
+// =========================================================
+
+function isReportOpen() {
+    return document.getElementById('report-modal').style.display === 'flex';
+}
+
+function closeReport() {
+    document.getElementById('report-modal').style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+/** Dibujo acotado de una pieza (orientación de carga: ancho horizontal, alto vertical). */
+function reportPieceSvg(mod, part, uid, pf) {
+    const w = part.width, h = part.height;
+    const VW = 300, VH = 150, padL = 44, padR = 16, padT = 30, padB = 14;
+    const k = Math.min((VW - padL - padR) / w, (VH - padT - padB) / h);
+    const dw = w * k, dh = h * k;
+    const x0 = padL + (VW - padL - padR - dw) / 2, y0 = padT + (VH - padT - padB - dh) / 2;
+    const color = getPartColor(part.name);
+    const fs = Math.max(10, Math.min(26, Math.min(dw, dh) * 0.32));
+
+    let mesh = '';
+    if (isMetal(mod)) {
+        // Mismo tamaño de rombo (en mm) que en las chapas, a la escala del dibujo
+        const lwd = Math.max(mod.width, mod.height) / 22 * k, swd = lwd * 0.5;
+        const longH = DIAMOND_LONG_ALONG === 'ancho';
+        const tw = longH ? lwd : swd, th = longH ? swd : lwd;
+        mesh = `
+            <defs><pattern id="rp-mesh-${uid}" patternUnits="userSpaceOnUse" x="${x0}" y="${y0}" width="${tw}" height="${th}">
+                <path d="M ${tw / 2} 0 L ${tw} ${th / 2} L ${tw / 2} ${th} L 0 ${th / 2} Z" fill="none" stroke="rgba(12,12,20,0.35)" stroke-width="0.8"/>
+            </pattern></defs>
+            <rect x="${x0}" y="${y0}" width="${dw}" height="${dh}" fill="url(#rp-mesh-${uid})"/>`;
+    }
+    const ty = padT - 12, tx = padL - 14;
+    return `
+        <svg viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMid meet">
+            <rect class="report-piece" style="--pf:${pf}" x="${x0}" y="${y0}" width="${dw}" height="${dh}" rx="3" fill="${color}" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+            ${mesh}
+            <text class="report-piece-name" x="${x0 + dw / 2}" y="${y0 + dh / 2}" fill="#ffffff" font-size="${fs}" font-weight="700" text-anchor="middle" dominant-baseline="middle">${esc(part.name.toUpperCase())}</text>
+            <!-- cota de ANCHO (arriba) -->
+            <g class="report-dim" stroke="#8f8fa1" stroke-width="1">
+                <line x1="${x0}" y1="${ty}" x2="${x0 + dw}" y2="${ty}"/>
+                <line x1="${x0}" y1="${ty - 4}" x2="${x0}" y2="${y0 - 2}"/>
+                <line x1="${x0 + dw}" y1="${ty - 4}" x2="${x0 + dw}" y2="${y0 - 2}"/>
+                <line x1="${tx}" y1="${y0}" x2="${tx}" y2="${y0 + dh}"/>
+                <line x1="${tx - 4}" y1="${y0}" x2="${x0 - 2}" y2="${y0}"/>
+                <line x1="${tx - 4}" y1="${y0 + dh}" x2="${x0 - 2}" y2="${y0 + dh}"/>
+            </g>
+            <text class="report-dim-text" x="${x0 + dw / 2}" y="${ty - 5}" fill="#c2c2d0" font-size="11" font-weight="700" text-anchor="middle">${w} mm</text>
+            <text class="report-dim-text" x="${tx - 6}" y="${y0 + dh / 2}" fill="#c2c2d0" font-size="11" font-weight="700" text-anchor="middle" transform="rotate(-90 ${tx - 6} ${y0 + dh / 2})">${h} mm</text>
+        </svg>`;
+}
+
+function fmtM2(mm2) { return (mm2 / 1e6).toLocaleString('es-AR', { minimumFractionDigits: 3, maximumFractionDigits: 3 }); }
+function fmtM(mm) { return (mm / 1000).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+function buildReportHtml() {
+    let html = '';
+    let uid = 0;
+    sheetsList.forEach(mod => {
+        if (mod.partsList.length === 0) return;
+        const progs = programsOfModule(mod.id);
+        const metal = isMetal(mod);
+        const grays = printGrayMap({ moduleId: mod.id, placedItems: [] });
+        const stale = isModuleStale(mod.id);
+        html += `<div class="report-section-title">${esc(mod.desc.toUpperCase())} · ${metal ? 'METAL DESPLEGADO' : 'CHAPA'} · ${mod.width} x ${mod.height} mm</div>`;
+        if (!progs.length) html += `<div class="report-note">SIN CALCULAR: LAS CANTIDADES UBICADAS SE COMPLETAN AL PRESIONAR "CALCULAR GUILLOTINA".</div>`;
+        else if (stale) html += `<div class="report-note" style="color:#ff8080;">LAS PIEZAS CAMBIARON DESDE EL ÚLTIMO CÁLCULO: LAS UBICACIONES PUEDEN NO COINCIDIR.</div>`;
+        html += `<div class="report-grid">`;
+        mod.partsList.forEach(part => {
+            const where = [];
+            let placed = 0;
+            progs.forEach((p, k) => {
+                const n = p.sheet.placedItems.filter(it => it.name === part.name).length;
+                if (n > 0) {
+                    placed += n * p.count;
+                    where.push(`P${k + 1}: ${n}${p.count > 1 ? ` × ${p.count} chapas` : ''}`);
+                }
+            });
+            const tray = unplacedTray.filter(t => t.moduleId === mod.id && t.name === part.name).reduce((a, t) => a + t.qty, 0);
+            const area = part.width * part.height;
+            const per = 2 * (part.width + part.height);
+            const rows = [
+                ['Medidas (ancho × alto)', `${part.width} × ${part.height} mm`],
+                ['Material', metal ? 'Metal desplegado (sin giro)' : 'Chapa'],
+                ['Cantidad pedida', part.qty],
+                ['Ubicadas en chapas', progs.length ? placed : '—'],
+                ['Sin ubicar', progs.length ? (tray || 0) : '—', tray > 0],
+                ['Área unitaria', `${fmtM2(area)} m²`],
+                ['Área total', `${fmtM2(area * part.qty)} m²`],
+                ['Perímetro unitario', `${fmtM(per)} m`],
+                ['Perímetro total', `${fmtM(per * part.qty)} m`],
+                ['Programas', where.length ? where.join(' · ') : '—']
+            ];
+            html += `
+                <div class="report-card">
+                    <div class="report-card-head">
+                        <span class="report-card-name">${esc(part.name.toUpperCase())}</span>
+                        <button type="button" class="btn-app piece-link" data-name="${esc(part.name)}" data-mod="${mod.id}" style="background:#78b242;color:#fff;padding:5px 10px !important;text-decoration:none;">VER EN CHAPAS</button>
+                    </div>
+                    ${reportPieceSvg(mod, part, uid++, grays[part.name] || '#ffffff')}
+                    <table class="report-attrs">
+                        ${rows.map(([k, v, bad]) => `<tr><td>${k}</td><td${bad ? ' class="bad"' : ''}>${v}</td></tr>`).join('')}
+                    </table>
+                </div>`;
+        });
+        html += `</div>`;
+    });
+    return html || '<div style="color:#8f8fa1;">NO HAY PIEZAS CARGADAS.</div>';
+}
+
+function openReport() {
+    const name = (document.getElementById('project-name').value.trim() || 'PROYECTO SIN NOMBRE').toUpperCase();
+    document.getElementById('report-project').textContent = name;
+    document.getElementById('report-body').innerHTML = buildReportHtml();
+    document.getElementById('report-modal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+document.getElementById('btn-report').addEventListener('click', openReport);
+document.getElementById('btn-report-close').addEventListener('click', closeReport);
+document.getElementById('report-modal').addEventListener('mousedown', (e) => {
+    if (e.target.id === 'report-modal') closeReport();
+});
+document.getElementById('btn-report-print').addEventListener('click', () => {
+    document.body.classList.add('printing-report');
+    window.print();
+});
+window.addEventListener('afterprint', () => document.body.classList.remove('printing-report'));
+
+/** En la impresión, la última chapa no fuerza una hoja en blanco al final. */
+function markLastPrintCard() {
+    const cards = document.querySelectorAll('.program-card');
+    cards.forEach((c, i) => c.classList.toggle('last-print-card', i === cards.length - 1));
+}
 
 window.addEventListener('beforeunload', (e) => {
     if (manualEditsSet.size > 0) { e.preventDefault(); e.returnValue = ''; }
