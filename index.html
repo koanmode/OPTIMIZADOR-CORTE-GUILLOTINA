@@ -488,10 +488,12 @@ const PASS_PX = 120;       // cuánto hay que "forzar" (px de pantalla) contra u
 const AUTOSCROLL_EDGE = 80; // px desde el borde de la ventana donde empieza el desplazamiento automático
 const AUTOSCROLL_MAX = 26;  // px por cuadro a máxima velocidad
 const DRAG_START_PX = 4;   // umbral para distinguir clic de arrastre
-const PIECE_GAP_PX = 1;    // separación visual entre piezas (px de pantalla, exacta)
+const PIECE_GAP_PX = 2;    // separación visual entre piezas (px de pantalla, exacta)
 const SHEET_MARGIN_PX = 1; // margen entre las piezas y el filete de la chapa
 const FRAME_PX = 2;        // grosor del filete de la chapa (color del candado)
-const FLOAT_SCALE = 0.82;  // escala del fantasma fuera de las chapas
+const FLOAT_SCALE = 0.82;
+const PIECE_RADIUS_PX = 3;  // redondeo de las piezas (px de pantalla)
+const FRAME_RADIUS_PX = 5;  // redondeo del filete de la chapa  // escala del fantasma fuera de las chapas
 
 function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1299,7 +1301,7 @@ function getPartColor(name) {
         for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
         const hue = Math.abs(hash * 137) % 360;
         partColorsMap[name] = {
-            normal: `hsl(${hue}, 70%, 55%)`,
+            normal: `hsl(${hue}, 45%, 48%)`,
             colorblind: `hsl(${(hue * 3) % 360}, 90%, 45%)`
         };
     }
@@ -1965,6 +1967,8 @@ function applyPixelGeometry() {
         const a = svg.getScreenCTM()?.a;
         if (a) k = 1 / a;
 
+        const bg = svg.querySelector('.sheet-bg');
+        if (bg) { bg.setAttribute('rx', 2 * k); bg.setAttribute('ry', 2 * k); }
         const frame = svg.querySelector('.sheet-frame');
         if (frame) {
             const off = (SHEET_MARGIN_PX + FRAME_PX / 2) * k;
@@ -1972,6 +1976,8 @@ function applyPixelGeometry() {
             frame.setAttribute('y', -off);
             frame.setAttribute('width', W + 2 * off);
             frame.setAttribute('height', H + 2 * off);
+            frame.setAttribute('rx', FRAME_RADIUS_PX * k);
+            frame.setAttribute('ry', FRAME_RADIUS_PX * k);
         }
 
         const g = (PIECE_GAP_PX / 2) * k;
@@ -1981,6 +1987,8 @@ function applyPixelGeometry() {
             r.setAttribute('y', y + g);
             r.setAttribute('width', Math.max(0, w - 2 * g));
             r.setAttribute('height', Math.max(0, h - 2 * g));
+            r.setAttribute('rx', PIECE_RADIUS_PX * k);
+            r.setAttribute('ry', PIECE_RADIUS_PX * k);
         });
     });
 }
@@ -2111,7 +2119,7 @@ function renderProgramCard(group, progIdx, localNum, projectName) {
                             const sel = !!selectedItemsMap[`${progIdx}-${itemIdx}`];
                             return `
                                 <g class="draggable-part" data-prog-idx="${progIdx}" data-item-idx="${itemIdx}">
-                                    <rect class="piece-body" style="--pf:${grays[it.name] || '#ffffff'}" data-x="${it.x}" data-y="${it.y}" data-w="${it.w}" data-h="${it.h}" x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="${getPartColor(it.name)}" stroke="${sel ? '#ff8c00' : 'none'}" stroke-width="${sel ? 2 : 0}" vector-effect="non-scaling-stroke" shape-rendering="crispEdges"/>
+                                    <rect class="piece-body" style="--pf:${grays[it.name] || '#ffffff'}" data-x="${it.x}" data-y="${it.y}" data-w="${it.w}" data-h="${it.h}" x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="${getPartColor(it.name)}" stroke="${sel ? '#ff8c00' : 'none'}" stroke-width="${sel ? 2 : 0}" vector-effect="non-scaling-stroke"/>
                                     ${metal ? pieceMeshSvg(sheet, it, progIdx) : ''}
                                     ${metal ? labelFadeSvg(sheet, it, progIdx, Math.min(it.w, it.h) * 0.25, grays[it.name] || '#ffffff') : ''}
                                     <text x="${it.x + it.w / 2}" y="${it.y + it.h / 2}" fill="#ffffff" font-size="${Math.min(it.w, it.h) * 0.25}" font-weight="bold" text-anchor="middle" dominant-baseline="middle" style="pointer-events: none;">${esc(it.name.toUpperCase())}</text>
@@ -2296,6 +2304,8 @@ function renderDragLayer(svg, ds, mmPerPx) {
             r.setAttribute('y', ds.landing.y + g.ry);
             r.setAttribute('width', g.w);
             r.setAttribute('height', g.h);
+            r.setAttribute('rx', PIECE_RADIUS_PX * mmPerPx);
+            r.setAttribute('ry', PIECE_RADIUS_PX * mmPerPx);
             r.setAttribute('fill', 'rgba(77, 208, 160, 0.14)');
             r.setAttribute('stroke', '#4dd0a0');
             r.setAttribute('stroke-width', 2);
@@ -2325,7 +2335,8 @@ function renderDragLayer(svg, ds, mmPerPx) {
         r.setAttribute('y', y + gp);
         r.setAttribute('width', Math.max(0, g.w - 2 * gp));
         r.setAttribute('height', Math.max(0, g.h - 2 * gp));
-        r.setAttribute('shape-rendering', 'crispEdges');
+        r.setAttribute('rx', PIECE_RADIUS_PX * mmPerPx);
+        r.setAttribute('ry', PIECE_RADIUS_PX * mmPerPx);
         r.setAttribute('fill', getPartColor(g.name));
         r.setAttribute('fill-opacity', st.opacity);
         r.setAttribute('stroke', st.stroke);
@@ -2403,7 +2414,7 @@ function renderFloatingGhost(ds, clientX, clientY) {
             width: `${wPx}px`, height: `${hPx}px`, backgroundColor: getPartColor(g.name), opacity: '0.92',
             boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center',
             color: '#ffffff', fontWeight: '700', fontSize: `${Math.max(9, Math.min(wPx, hPx) * 0.25)}px`,
-            textShadow: '0 1px 2px rgba(0,0,0,0.9)', border: '2px solid #ffffff', borderRadius: '2px',
+            textShadow: '0 1px 2px rgba(0,0,0,0.9)', border: '2px solid #ffffff', borderRadius: '4px',
             boxShadow: '0 6px 16px rgba(0,0,0,0.65)'
         });
         el.textContent = g.name.toUpperCase();
