@@ -1,3 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DATAWAVES - GUILLOTINA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- SDK de Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        /* =========================================================
+           TEMA UNIFICADO - DATAWAVES OPTIMIZER 2D MULTI-CHAPA
+           ========================================================= */
+        :root {
+            --dw-accent: #78b242;
+            --dw-accent-light: #8fc75a;
+            --dw-accent-hover: rgba(120, 178, 66, 0.15);
+            --dw-bg-main: #1e2024;
+            --dw-header: #1a1c20;
+            --dw-bg-card: #2b2e33;
+            --dw-bg-input: #33363c;
+            --dw-border: #3a3d43;
+            --dw-text-main: #c2c2d0;
+        }
+
+        html, body {
+            background-color: var(--dw-bg-main) !important;
+            color: var(--dw-text-main) !important;
+            font-family: 'Roboto', Arial, sans-serif;
+            font-size: 13px;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .form-control, select, input {
+            background-color: var(--dw-bg-input) !important;
+            color: var(--dw-text-main) !important;
+            border: 1px solid #44474e !important;
+            padding: 8px 12px;
+            border-radius: 7px;
+            outline: none;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        input::placeholder { color: #6f6f82 !important; }
+
+        .card {
+            background-color: var(--dw-bg-card) !important;
+            border: 1px solid #32353b !important;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+        }
+
+        .field-locked {
+            background-color: #26292d !important;
+            color: #666679 !important;
+            border-color: #33363c !important;
+            cursor: not-allowed !important;
+        }
+
+        .btn-app {
+            font-size: 11px !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.5px !important;
+            text-transform: uppercase !important;
+            border: none !important;
+            border-radius: 6px !important;
+            padding: 7px 16px !important;
+            cursor: pointer;
+            outline: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        /* QUITADOR DE FLECHAS EN CAMPOS NUMÉRICOS */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+
+        /* CHECKBOX */
+        .checkbox-label {
+            font-size: 11px; color: #c2c2d0; display: flex; align-items: center;
+            gap: 8px; cursor: pointer; font-weight: 600; user-select: none;
+        }
+        .checkbox-label input[type="checkbox"] {
+            width: 16px; height: 16px; accent-color: #78b242; cursor: pointer; margin: 0;
+        }
+
+        /* BOTONES ICONO (sólidos) */
+        .icon-btn {
+            background: #78b242 !important; border: 1px solid #78b242 !important; border-radius: 6px; cursor: pointer;
+            width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+            transition: background-color 0.15s, border-color 0.15s, opacity 0.15s;
+        }
+        .icon-btn svg {
+            width: 16px; height: 16px; stroke: #ffffff; stroke-width: 2.2; fill: none;
+            stroke-linecap: round; stroke-linejoin: round;
+        }
+        .icon-btn:not(:disabled):hover { background: #64983a !important; border-color: #64983a !important; }
+        .icon-btn:disabled { background: #2b2e33 !important; border-color: #3a3d43 !important; cursor: not-allowed !important; }
+        .icon-btn:disabled svg { stroke: #5a5a6c; }
+        .icon-btn-outline { background: #2b2e33 !important; border-color: #44474e !important; }
+        .icon-btn-outline svg { stroke: #78b242; }
+        .icon-btn-outline:not(:disabled):hover { background: #33363c !important; border-color: #78b242 !important; }
+        .icon-btn-outline.active-mode { background: #78b242 !important; border-color: #78b242 !important; }
+        .icon-btn-outline.active-mode svg { stroke: #ffffff; }
+        #btn-colorblind-mode.active-mode { background: #4f7a2a !important; border-color: #ffffff !important; box-shadow: 0 0 0 2px rgba(255,255,255,0.25); }
+        .icon-btn-neutral { background: #4a4e56 !important; border-color: #4a4e56 !important; }
+        .icon-btn-neutral:not(:disabled):hover { background: #575c65 !important; border-color: #575c65 !important; }
+        .parts-table .icon-btn { width: 28px; height: 28px; }
+        .parts-table .icon-btn svg { width: 13px; height: 13px; }
+
+        /* TABLAS: encabezado redondeado y separadores finos */
+        .parts-table thead th, .prog-table thead th { background: #3b3e45; }
+        .parts-table thead th:first-child, .prog-table thead th:first-child { border-radius: 6px 0 0 6px; }
+        .parts-table thead th:last-child, .prog-table thead th:last-child { border-radius: 0 6px 6px 0; }
+        .parts-table tbody tr + tr > td, .prog-table tbody tr + tr > td { border-top: 1px solid #3a3d43; }
+        .parts-table tbody tr.part-row-editing > td,
+        .parts-table tbody tr.part-row-editing + tr > td { border-top-color: transparent; }
+        .part-row-editing > td { background: #3a3d44; color: #ffffff; }
+        .part-row-editing > td:first-child { border-radius: 6px 0 0 6px; }
+        .part-row-editing > td:last-child { border-radius: 0 6px 6px 0; }
+        .part-row-editing .icon-btn { border-color: #ffffff !important; }
+
+        .btn-add-box {
+            background-color: #78b242 !important; border: 1px solid #78b242 !important;
+            border-radius: 7px !important; width: 36px !important; height: 36px !important;
+            display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s; padding: 0 !important;
+        }
+        .btn-add-box svg {
+            width: 18px; height: 18px; stroke: #ffffff; stroke-width: 2.4; fill: none;
+            stroke-linecap: round; stroke-linejoin: round;
+        }
+        .btn-add-box:hover { background-color: #64983a !important; border-color: #64983a !important; }
+
+        /* PESTAÑAS MULTI-CHAPA */
+        .sheet-tab {
+            background: #2b2e33; border: 1px solid #3a3d43; color: #a9a9b9; padding: 0 16px; height: 34px;
+            border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; white-space: nowrap;
+            display: inline-flex; align-items: center; gap: 8px; transition: all 0.15s;
+        }
+        .sheet-tab:hover { border-color: #78b242; }
+        .sheet-tab.active {
+            background: #78b242; color: #ffffff; border-color: #78b242; font-weight: 700;
+        }
+        .sheet-tab.active .close-tab { color: #ffffff; }
+        .sheet-tab.active .tab-icon path { fill: #ffffff; stroke: #ffffff; }
+        .sheet-tab .close-tab {
+            color: #6f6f82; font-weight: bold; border-radius: 50%; width: 14px; height: 14px;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .sheet-tab .close-tab:hover { color: #ff4d4d; background: rgba(255, 77, 77, 0.15); }
+
+        /* CANDADO POR CHAPA */
+        .sheet-lock-btn {
+            background: #33363c; border: 1px solid #44474e; color: #c2c2d0; border-radius: 6px;
+            width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: border-color 0.2s, background-color 0.2s, color 0.2s; padding: 0;
+        }
+        .sheet-lock-btn:hover { border-color: #78b242; background: #3a3d43; }
+        .sheet-lock-btn.locked { border-color: #78b242; color: #ffffff; background: #78b242; }
+        .sheet-lock-btn svg {
+            width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; fill: none;
+            stroke-linecap: round; stroke-linejoin: round;
+        }
+
+        /* PIEZAS SVG */
+        .draggable-part { cursor: grab; }
+        .draggable-part:hover rect:not(.mesh) { stroke: #ffffff !important; stroke-width: 2.5px !important; }
+        .sheet-svg-canvas { user-select: none; touch-action: none; overflow: visible; }
+        body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
+
+        /* ÍCONO DE SENTIDO DEL ROMBO (METAL DESPLEGADO) */
+        .dir-icon { display: none; vertical-align: middle; margin-left: 4px; line-height: 0; }
+        .dir-icon svg { width: 9px; height: 15px; }
+        body.metal-mode .dir-icon { display: inline-block; }
+        .material-hint {
+            display: none; grid-column: 1 / -1; font-size: 10px; font-weight: 600; color: #8fc75a;
+            letter-spacing: 0.3px; align-items: center; gap: 8px;
+        }
+        body.metal-mode .material-hint { display: flex; }
+        .sheet-tab .tab-icon { line-height: 0; }
+        .sheet-tab .tab-icon svg { width: 8px; height: 13px; }
+        .ctx-item.disabled { opacity: 0.35; cursor: not-allowed; }
+        .ctx-item.disabled:hover { background: transparent; color: #c2c2d0; }
+
+        /* MENÚ CONTEXTUAL */
+        #part-context-menu {
+            position: fixed; display: none; background-color: #2b2e33; border: 1px solid #78b242;
+            border-radius: 8px; overflow: hidden; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.75); z-index: 9999;
+            min-width: 175px; padding: 4px 0; font-size: 11px; font-weight: 600;
+        }
+        .ctx-item {
+            padding: 8px 14px; color: #c2c2d0; cursor: pointer; display: flex; align-items: center;
+            gap: 8px; transition: background 0.15s, color 0.15s;
+        }
+        .ctx-item:hover { background-color: #78b242; color: #ffffff; }
+        .ctx-divider { height: 1px; background-color: #3a3d43; margin: 4px 0; }
+
+        /* AVISO FLOTANTE */
+        #toast {
+            position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+            background: #2b2e33; border: 1px solid #78b242; color: #c2c2d0; font-size: 11px;
+            font-weight: 600; padding: 10px 16px; border-radius: 8px; z-index: 10001;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.6); display: none; letter-spacing: 0.3px;
+        }
+
+        /* RESALTADO DE PIEZA (clic en el nombre en cualquier tabla) */
+        .piece-link { cursor: pointer; text-decoration: underline dotted rgba(143, 199, 90, 0.55); text-underline-offset: 3px; }
+        .piece-link:hover { color: #8fc75a !important; }
+        .piece-link.hl-active { color: #ffd400 !important; text-decoration: underline solid #ffd400; }
+        .sheet-svg-canvas.has-hl .draggable-part:not(.hl) { opacity: 0.22; transition: opacity 0.15s; }
+        .draggable-part.hl .piece-body { stroke: #ffd400 !important; stroke-width: 3px !important; animation: hlPulse 1.1s ease-in-out infinite; }
+        @keyframes hlPulse { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: 0.3; } }
+        #hl-bar {
+            position: fixed; right: 20px; bottom: 20px; z-index: 10002; display: none; align-items: center; gap: 10px;
+            background: #2b2e33; border: 1px solid #ffd400; color: #e8e8f0; font-size: 11px; font-weight: 700;
+            letter-spacing: 0.3px; padding: 8px 10px 8px 14px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+        }
+        #hl-bar button {
+            background: #4a4e56; border: none; color: #fff; width: 24px; height: 24px; border-radius: 6px; cursor: pointer; font-weight: 700;
+        }
+        #hl-bar button:hover { background: #575c65; }
+
+        /* VENTANA EMERGENTE: REPORTE DE PIEZAS */
+        #report-modal {
+            position: fixed; inset: 0; z-index: 10003; background: rgba(0, 0, 0, 0.72); display: none;
+            align-items: center; justify-content: center; padding: 24px; box-sizing: border-box;
+        }
+        #report-modal .modal-box {
+            background: #2b2e33; border: 1px solid #3a3d43; border-radius: 12px; width: 100%; max-width: 1180px;
+            max-height: 92vh; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+        }
+        #report-modal .modal-head {
+            display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px;
+            border-bottom: 1px solid #3a3d43; font-size: 14px; font-weight: 700; color: #d0d0dc; letter-spacing: 0.4px;
+        }
+        #report-modal .modal-body { padding: 18px 20px 22px; overflow-y: auto; }
+        .report-section-title {
+            font-size: 12px; font-weight: 700; color: #d0d0dc; margin: 4px 0 12px; padding-bottom: 6px;
+            border-bottom: 1px solid #78b242; letter-spacing: 0.4px;
+        }
+        .report-section-title + .report-grid { margin-bottom: 22px; }
+        .report-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+        .report-card { background: #26292d; border: 1px solid #33363c; border-radius: 10px; padding: 12px 14px; break-inside: avoid; page-break-inside: avoid; }
+        .report-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .report-card-name { font-size: 14px; font-weight: 700; color: #ffffff; }
+        .report-card svg { width: 100%; height: 150px; display: block; background: #1e2024; border-radius: 8px; }
+        .report-attrs { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11px; }
+        .report-attrs td { padding: 4px 2px; border-top: 1px solid #33363c; color: #c2c2d0; }
+        .report-attrs td:first-child { color: #8f8fa1; font-weight: 600; width: 46%; }
+        .report-attrs td.bad { color: #ff7b7b; font-weight: 700; }
+        .report-note { font-size: 10px; color: #8fc75a; font-weight: 700; letter-spacing: 0.3px; margin: -4px 0 12px; }
+
+        /* =========================================================
+           IMPRESIÓN A4
+           ========================================================= */
+        @media print {
+            @page { size: A4 landscape; margin: 10mm; }
+            html, body { background: #ffffff !important; color: #000000 !important; }
+            body > div { padding: 0 !important; }
+            /* Encabezados de pantalla fuera: cada plano ya lleva proyecto y chapa en su título */
+            #results-card > h4, .results-head { display: none !important; }
+            .module-section-title { font-size: 10px !important; margin: 0 0 3mm !important; padding-bottom: 2mm !important; }
+            header, .card:not(#results-card), #btn-optimize, #btn-add-sheet, #sheets-tabs-container,
+            button, #drag-ghost-overlay, .no-print, #toast, #part-context-menu { display: none !important; }
+            #results-card { border: none !important; background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
+            #results-card * { color: #000000 !important; }
+            /* UNA CHAPA POR HOJA: cada programa ocupa exactamente la hoja A4 (210 - 2x10 mm de margen).
+               El dibujo toma todo el alto que dejan libre el título, la tabla y los datos. */
+            .module-section-title { display: none !important; }
+            .program-card {
+                background: #ffffff !important; border: 1px solid #000000 !important;
+                height: 182mm !important; box-sizing: border-box !important; overflow: hidden !important;
+                display: flex !important; flex-direction: column !important;
+                page-break-after: always; break-after: page; break-inside: avoid; page-break-inside: avoid;
+                margin: 0 !important; padding: 5mm 6mm !important; box-shadow: none !important; border-radius: 0 !important;
+            }
+            .program-card.last-print-card { page-break-after: auto; break-after: auto; }
+            .program-grid {
+                flex: 1 1 auto !important; min-height: 0 !important;
+                display: grid !important; grid-template-columns: auto auto !important; grid-template-rows: minmax(0, 1fr) auto !important;
+                justify-content: center !important; align-items: start !important; gap: 4mm 12mm !important;
+            }
+            .program-drawing { grid-column: 1 / -1; min-height: 0; height: 100%; display: flex !important; flex-direction: column !important; }
+            .program-drawing .sheet-svg-canvas { flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; max-height: none !important; width: 100% !important; }
+            .program-table table { width: auto !important; min-width: 120mm; }
+            .program-table th, .program-table td { padding: 1.2mm 2.5mm !important; }
+            .program-info { line-height: 1.35 !important; }
+            .sheet-svg-canvas.has-hl .draggable-part { opacity: 1 !important; }
+            .draggable-part.hl .piece-body { animation: none !important; stroke: #000000 !important; stroke-width: 1px !important; }
+            .piece-link { text-decoration: none !important; color: #000000 !important; }
+            #results-card { margin-top: 0 !important; }
+            body > div:not(#report-modal):not(#part-context-menu) > div:not(.card) { display: none !important; }   /* fila de pestañas */
+            .results-head, #layout-status { display: none !important; }
+            #hl-bar, #report-modal { display: none !important; }
+
+            /* Impresión del REPORTE DE PIEZAS (solo la ventana emergente) */
+            body.printing-report > *:not(#report-modal) { display: none !important; }
+            body.printing-report #report-modal { display: block !important; position: static !important; background: #ffffff !important; padding: 0 !important; }
+            body.printing-report #report-modal .modal-box { max-height: none !important; border: none !important; box-shadow: none !important; background: #ffffff !important; }
+            body.printing-report #report-modal .modal-head { color: #000 !important; border-bottom: 1px solid #000 !important; padding: 0 0 3mm !important; }
+            body.printing-report #report-modal .modal-body { overflow: visible !important; padding: 3mm 0 0 !important; }
+            body.printing-report .report-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 3mm !important; }
+            body.printing-report .report-card { padding: 2.5mm 3mm !important; }
+            body.printing-report .report-card svg { height: 30mm !important; }
+            body.printing-report .report-card-name { font-size: 11px !important; }
+            body.printing-report .report-attrs { font-size: 8.5px !important; margin-top: 1.5mm !important; }
+            body.printing-report .report-attrs td { padding: 0.6mm 1mm !important; }
+            body.printing-report .report-section-title { border-bottom-color: #000 !important; margin: 0 0 3mm !important; }
+            body.printing-report .report-section-title ~ .report-section-title { break-before: page; page-break-before: always; }
+            body.printing-report .report-card { background: #fff !important; border: 1px solid #000 !important; }
+            body.printing-report .report-card *, body.printing-report .report-section-title, body.printing-report .report-note { color: #000 !important; }
+            body.printing-report .report-card svg { background: #ffffff !important; border: 1px solid #000 !important; }
+            body.printing-report .report-piece { fill: var(--pf, #ffffff) !important; stroke: #000 !important; }
+            body.printing-report .report-dim { stroke: #000 !important; }
+            body.printing-report .report-dim-text, body.printing-report .report-piece-name { fill: #000 !important; }
+            body.printing-report .report-attrs td { border-top: 1px solid #000 !important; }
+
+            /* IMPRESIÓN EN BLANCO Y NEGRO */
+            /* Cada tipo de pieza con su propio tono de gris (asignado al dibujar, variable --pf) */
+            .piece-body { fill: var(--pf, #ffffff) !important; stroke: #000000 !important; stroke-width: 1px !important; }
+            .label-fade { fill: var(--pf, #ffffff) !important; }
+            .draggable-part text { fill: #000000 !important; }
+            .part-mesh-line { stroke: #555555 !important; stroke-opacity: 0.55 !important; }
+            .mesh-frame { stroke: #555555 !important; stroke-opacity: 0.55 !important; }
+            .sheet-mesh-line { stroke: #9e9e9e !important; }
+            .dir-icon svg path { fill: #000000 !important; stroke: #000000 !important; }
+            .guillotine-alert { color: #000000 !important; border: 1px solid #000; padding: 2mm; }
+            .program-info { line-height: 1.5 !important; }
+            .program-info .eff-row { text-align: left !important; margin-bottom: 4px !important; }
+            .sheet-svg-canvas { background: #ffffff !important; }
+            .sheet-bg { fill: #ffffff !important; }
+            .sheet-frame { stroke: #000000 !important; }
+            .sheet-mesh-line { stroke-opacity: 1 !important; }
+            .dir-icon svg, .tab-icon svg { border: none !important; background: transparent !important; }
+            .module-section-title { color: #000000 !important; border-color: #000000 !important; }
+            table, thead tr, tbody tr, th, td { background: #ffffff !important; }
+            table { border: 1px solid #000000 !important; }
+            th, td { border: 1px solid #000000 !important; color: #000000 !important; border-radius: 0 !important; }
+            table { border-collapse: collapse !important; }
+            .eff-pill { background: none !important; padding: 0 !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- MENÚ CONTEXTUAL FLOTANTE PARA PIEZAS -->
+    <div id="part-context-menu">
+        <div class="ctx-item" id="ctx-rotate">↻ GIRAR 90°</div>
+        <div class="ctx-divider"></div>
+        <div class="ctx-item" id="ctx-delete-part" style="color: #ff6b6b;">✕ QUITAR DEL PLANO (A BANDEJA)</div>
+    </div>
+
+    <div id="toast"></div>
+
+    <!-- PIEZA RESALTADA EN LAS CHAPAS -->
+    <div id="hl-bar" class="no-print"><span id="hl-bar-text"></span><button type="button" id="hl-bar-close" title="Quitar resaltado (Esc)">✕</button></div>
+
+    <!-- REPORTE DE PIEZAS -->
+    <div id="report-modal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <span>REPORTE DE PIEZAS · <span id="report-project"></span></span>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn-app" id="btn-report-print" style="background: #78b242; color: #fff;">IMPRIMIR REPORTE</button>
+                    <button type="button" class="btn-app" id="btn-report-close" style="background: #4a4e56; color: #fff;">CERRAR</button>
+                </div>
+            </div>
+            <div class="modal-body" id="report-body"></div>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header style="background-color: #1a1c20; min-height: 64px; padding: 0 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <span style="font-size: 18px; font-weight: 700; letter-spacing: 0.3px; color: #d0d0dc;">DATAWAVES - <span style="color: #78b242;">GUILLOTINA</span></span>
+        </div>
 
         <div style="display: flex; align-items: center; gap: 14px;">
             <select id="saved-projects-select" class="form-control" style="width: 240px; height: 34px; font-size: 12px; padding: 0 10px;">
@@ -310,10 +693,28 @@ function setOrderDataFields(orderData) {
     document.getElementById('doc-obra').value = orderData.obra || '';
 }
 
+/**
+ * Arma "OF <valor> - <nombre>" sin duplicar el prefijo.
+ * Quita TODOS los prefijos "OF ... - " que ya tenga el nombre (repetidos, de la OF actual
+ * o de una OF anterior, numérica o no: "OF 1234 - ", "OF CLARO - ", "OF 12-A - "...).
+ */
 function formatDocNameWithOF(baseName, ofVal) {
-    let cleanName = baseName.trim().replace(/^OF\s+\d+\s*-\s*/i, '');
-    if (ofVal && ofVal.trim() !== '') return `OF ${ofVal.trim()} - ${cleanName}`;
-    return cleanName;
+    const of = (ofVal || '').trim();
+    const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const ofRe = of ? new RegExp(`^OF\\s*:?\\s*${escRe(of)}\\s*-\\s*`, 'i') : null;
+    const genericRe = /^OF\s*:?\s*[^\s-][^-]*?\s+-\s*/i;   // "OF <algo> - " (OF de una carga anterior)
+
+    let cleanName = (baseName || '').trim();
+    let prev;
+    do {
+        prev = cleanName;
+        if (ofRe) cleanName = cleanName.replace(ofRe, '');      // primero la OF actual (admite guiones en su valor)
+        if (cleanName === prev) cleanName = cleanName.replace(genericRe, '');
+        cleanName = cleanName.trim();
+    } while (cleanName !== prev && cleanName.length > 0);
+
+    if (!cleanName) cleanName = prev;   // nunca dejar el nombre vacío
+    return of ? `OF ${of} - ${cleanName}` : cleanName;
 }
 
 (function initOrderPaste() {
@@ -2826,3 +3227,23 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
 
 /** En la impresión, la última chapa no fuerza una hoja en blanco al final. */
 function markLastPrintCard() {
+    const cards = document.querySelectorAll('.program-card');
+    cards.forEach((c, i) => c.classList.toggle('last-print-card', i === cards.length - 1));
+}
+
+window.addEventListener('beforeunload', (e) => {
+    if (manualEditsSet.size > 0) { e.preventDefault(); e.returnValue = ''; }
+});
+
+(async function init() {
+    updateMaterialUI();
+    renderTabs();
+    loadActiveSheetForm();
+    updateButtonStates();
+    await populateSavedProjectsDropdown();
+    initRealtimeSync();
+    lastSelectedValue = document.getElementById('saved-projects-select').value;
+})();
+</script>
+</body>
+</html>
