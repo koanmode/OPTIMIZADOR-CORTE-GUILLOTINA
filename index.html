@@ -678,9 +678,9 @@
 <script>
 // =========================================================
 // DATAWAVES GUILLOTINE OPTIMIZER 2D
-// v6 · Multiplicador del listado por pestaña · Importación de piezas desde planos PDF (chapa agrupada por material/espesor; metal desplegado sin agrupar)
+// v7 · Aviso al recargar con cambios sin guardar · Multiplicador del listado por pestaña · Importación de piezas desde planos PDF (chapa agrupada por material/espesor; metal desplegado sin agrupar)
 // =========================================================
-const APP_VERSION = 'v6';
+const APP_VERSION = 'v7';
 
 const SUPABASE_URL = 'https://sksanvauywgjxmxujicl.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_2fuRdNLrO24nN5HA6e8lmw_v6IYVleX';
@@ -1279,6 +1279,7 @@ function applyLoadedProject(docName, sheets, orderData, layout) {
     });
     renderFinalResults();
     if (layout && recalculated > 0) toast(`${recalculated} CHAPA(S) NO COINCIDÍAN CON EL ACOMODAMIENTO GUARDADO: SE RECALCULARON.`, 4000);
+    markProjectSaved();
 }
 
 async function loadProjectData(selectedDoc) {
@@ -1310,6 +1311,7 @@ function executeNewProjectReset() {
     loadActiveSheetForm();
     updateButtonStates();
     renderFinalResults();
+    markProjectSaved();
 }
 
 document.getElementById('btn-save-project').addEventListener('click', async () => {
@@ -1333,6 +1335,7 @@ document.getElementById('btn-save-project').addEventListener('click', async () =
 
     currentLoadedId = docName;
     if (layout && !layoutColumnMissing) clearSavedManualEdits();
+    markProjectSaved();
     currentProjectNameState = docName;
     renderFinalResults();
     await populateSavedProjectsDropdown(false);
@@ -1365,6 +1368,7 @@ document.getElementById('btn-update-project').addEventListener('click', async ()
 
     currentLoadedId = docName;
     if (layout && !layoutColumnMissing) clearSavedManualEdits();
+    markProjectSaved();
     currentProjectNameState = docName;
     renderFinalResults();
     await populateSavedProjectsDropdown(false);
@@ -4329,11 +4333,44 @@ document.getElementById('btn-pdf-clear').addEventListener('click', () => {
     });
 })();
 
+// =========================================================
+// ADVERTENCIA AL RECARGAR / CERRAR (v7)
+// Se avisa si hay trabajo sin guardar: proyecto nuevo con piezas, cambios desde el último
+// Registrar/Actualizar/abrir, acomodamiento manual o planos PDF leídos sin cargar.
+// El navegador muestra su propio cartel (no permite texto personalizado).
+// =========================================================
+
+let savedSnapshot = '';
+
+function projectSnapshot() {
+    return JSON.stringify({
+        name: document.getElementById('project-name').value.trim(),
+        order: getOrderData(),
+        sheets: sheetsList
+    });
+}
+
+function markProjectSaved() {
+    savedSnapshot = projectSnapshot();
+}
+
+function hasUnsavedWork() {
+    const empty = !hasAnyParts() && !document.getElementById('project-name').value.trim();
+    if (pdfBusy || pdfRows.length > 0) return true;
+    if (manualEditsSet.size > 0) return true;
+    if (empty && !currentLoadedId) return false;
+    return projectSnapshot() !== savedSnapshot;
+}
+
 window.addEventListener('beforeunload', (e) => {
-    if (manualEditsSet.size > 0) { e.preventDefault(); e.returnValue = ''; }
+    if (!hasUnsavedWork()) return;
+    e.preventDefault();
+    e.returnValue = '';
+    return '';
 });
 
 (async function init() {
+    markProjectSaved();
     loadMetalCatalog();
     updateMaterialUI();
     renderTabs();
