@@ -280,6 +280,29 @@
         .report-attrs td.bad { color: #ff7b7b; font-weight: 700; }
         .report-note { font-size: 10px; color: #8fc75a; font-weight: 700; letter-spacing: 0.3px; margin: -4px 0 12px; }
 
+        /* IMPORTACIÓN DE PLANOS PDF (v2) */
+        .pdf-drop {
+            border: 2px dashed #4f7a2a; border-radius: 10px; padding: 22px; text-align: center; color: #a9a9b9;
+            font-size: 11px; font-weight: 700; letter-spacing: 0.4px; cursor: pointer; background: #26292d;
+            transition: border-color 0.15s, background-color 0.15s; line-height: 1.7;
+        }
+        .pdf-drop:hover, .pdf-drop.over { border-color: #78b242; background: #2f3237; color: #d0d0dc; }
+        .pdf-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 11px; margin-top: 12px; }
+        .pdf-table th { text-align: left; font-size: 9.5px; color: #8f8fa1; font-weight: 700; letter-spacing: 0.4px; padding: 0 5px; white-space: nowrap; }
+        .pdf-table td { padding: 6px 5px; background: #26292d; vertical-align: middle; }
+        .pdf-table td:first-child { border-radius: 8px 0 0 8px; padding-left: 10px; }
+        .pdf-table td:last-child { border-radius: 0 8px 8px 0; }
+        .pdf-table input, .pdf-table select { height: 30px; padding: 4px 7px; font-size: 11px; }
+        .pdf-table input[type="checkbox"] { width: 16px; height: 16px; padding: 0; accent-color: #78b242; cursor: pointer; }
+        .pdf-table tr.excluded td:not(:first-child) { opacity: 0.38; }
+        .pdf-thumb { width: 74px; height: 58px; object-fit: contain; background: #1e2024; border-radius: 6px; display: block; }
+        .pdf-file { font-size: 10px; color: #8f8fa1; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pdf-flag { font-size: 9.5px; font-weight: 700; line-height: 1.4; letter-spacing: 0.2px; }
+        .pdf-flag.ok { color: #8fc75a; }
+        .pdf-flag.warn { color: #f0c060; }
+        .pdf-flag.bad { color: #ff7b7b; }
+        .pdf-swap { width: 30px !important; height: 30px !important; }
+
         /* =========================================================
            IMPRESIÓN A4
            ========================================================= */
@@ -420,6 +443,50 @@
                 <div style="display: flex; gap: 8px;">
                     <button type="button" class="btn-app" id="btn-catalog-cancel" style="background: #4a4e56; color: #fff;">CANCELAR</button>
                     <button type="button" class="btn-app" id="btn-catalog-save" style="background: #78b242; color: #fff;">GUARDAR LISTADO</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- IMPORTAR PLANOS PDF (v2) -->
+    <div id="pdf-modal" class="dw-modal">
+        <div class="modal-box" style="max-width: 1360px;">
+            <div class="modal-head">
+                <span>IMPORTAR PLANOS PDF</span>
+                <span id="pdf-progress" style="font-size: 11px; color: #8fc75a;"></span>
+            </div>
+            <div class="modal-body">
+                <input type="file" id="pdf-file-input" accept="application/pdf,.pdf" multiple style="display: none;">
+                <div id="pdf-drop" class="pdf-drop">
+                    ARRASTRE ACÁ LOS PLANOS PDF (UNO O VARIOS) O HAGA CLIC PARA ELEGIRLOS<br>
+                    <span style="font-weight: 600; color: #6f6f82;">SE LEEN EN ESTE NAVEGADOR: LOS PDF NO SE SUBEN NI SE GUARDAN EN LA BASE DE DATOS.</span>
+                </div>
+                <table class="pdf-table" id="pdf-table" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>PLANO</th>
+                            <th style="width: 90px;">PIEZA</th>
+                            <th style="width: 120px;">TIPO</th>
+                            <th style="width: 70px;">MATERIAL</th>
+                            <th style="width: 82px;">ESPESOR</th>
+                            <th style="width: 78px;">ANCHO<span class="dir-icon" style="display: inline-block;"></span></th>
+                            <th style="width: 78px;">ALTO</th>
+                            <th></th>
+                            <th style="width: 56px;">CANT.</th>
+                            <th style="width: 210px;">DESTINO</th>
+                            <th>ESTADO</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pdf-rows"></tbody>
+                </table>
+            </div>
+            <div class="modal-foot">
+                <span id="pdf-summary" style="font-size: 10px; color: #8f8fa1; align-self: center; font-weight: 700; letter-spacing: 0.3px;"></span>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn-app" id="btn-pdf-clear" style="background: #33363c; color: #c2c2d0;">LIMPIAR LISTA</button>
+                    <button type="button" class="btn-app" id="btn-pdf-close" style="background: #4a4e56; color: #fff;">CERRAR</button>
+                    <button type="button" class="btn-app" id="btn-pdf-load" style="background: #78b242; color: #fff;">CARGAR AL LISTADO</button>
                 </div>
             </div>
         </div>
@@ -569,6 +636,7 @@
                     <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px;">
                         <button id="btn-optimize" class="btn-app" style="background-color: #78b242; color: #ffffff; height: 40px; padding: 0 22px !important; width: 100%; border-radius: 8px !important; font-size: 12px !important;">CALCULAR GUILLOTINA (ESTA CHAPA)</button>
                         <button id="btn-report" class="btn-app" style="background-color: #4a4e56; color: #ffffff; height: 36px; padding: 0 22px !important; width: 100%; border-radius: 8px !important;">REPORTE DE PIEZAS</button>
+                        <button id="btn-import-pdf" class="btn-app" style="background-color: #33363c; color: #8fc75a; border: 1px solid #4f7a2a !important; height: 36px; padding: 0 22px !important; width: 100%; border-radius: 8px !important;" title="Leer piezas desde planos PDF (uno o varios)">IMPORTAR PLANOS PDF</button>
                     </div>
                 </div>
 
@@ -603,7 +671,9 @@
 <script>
 // =========================================================
 // DATAWAVES GUILLOTINE OPTIMIZER 2D
+// v3 · Importación de piezas desde planos PDF (chapa agrupada por material/espesor; metal desplegado sin agrupar)
 // =========================================================
+const APP_VERSION = 'v3';
 
 const SUPABASE_URL = 'https://sksanvauywgjxmxujicl.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_2fuRdNLrO24nN5HA6e8lmw_v6IYVleX';
@@ -3375,7 +3445,7 @@ function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 function isModalOpen(id) { return document.getElementById(id).style.display === 'flex'; }
 
 function closeAnyAdminModal() {
-    for (const id of ['catalog-modal', 'admin-login-modal']) {
+    for (const id of ['catalog-modal', 'admin-login-modal', 'pdf-modal']) {
         if (isModalOpen(id)) { closeModal(id); return true; }
     }
     return false;
@@ -3517,6 +3587,668 @@ document.getElementById('btn-catalog-save').addEventListener('click', async () =
         btn.disabled = false;
     }
 });
+
+// =========================================================
+// IMPORTACIÓN DE PLANOS PDF (v2)
+// Los PDF se leen en el navegador con pdf.js y se descartan al cargar:
+// no se suben ni se guardan en Supabase. Solo quedan las piezas en el listado.
+//  - Rótulo: MATERIAL, ESPESOR, CANT=, código (…-C300), DESCRIPCIÓN, LONGITUD_DES / ANCHO_DES.
+//  - Metal desplegado: ancho y alto salen de las COTAS DEL DIBUJO y el sentido del rombo
+//    se mide sobre la imagen de la textura. ANCHO (campo del rombo) = medida a lo largo
+//    del eje largo del rombo (según DIAMOND_LONG_ALONG).
+// =========================================================
+
+const PDFJS_VERSION = '4.10.38';
+const PDFJS_BASE = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/`;
+const PDF_CHAPA_DEFAULT = { width: 1220, height: 2440 };
+let pdfjsPromise = null;
+let pdfRows = [];          // filas leídas, pendientes de cargar
+let pdfRowSeq = 0;
+let pdfBusy = false;
+
+function loadPdfJs() {
+    if (!pdfjsPromise) {
+        pdfjsPromise = import(PDFJS_BASE + 'build/pdf.min.mjs').then(lib => {
+            lib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'build/pdf.worker.min.mjs';
+            return lib;
+        });
+        pdfjsPromise.catch(() => { pdfjsPromise = null; });
+    }
+    return pdfjsPromise;
+}
+
+/** "3,175 mm" → 3.175 · "1156.0 mm" → 1156 · "1.156,5" → 1156.5 */
+function parseMm(s) {
+    if (s === null || s === undefined) return null;
+    let t = String(s).replace(/\s/g, '');
+    const m = t.match(/\d[\d.,]*/);
+    if (!m) return null;
+    t = m[0];
+    if (t.includes('.') && t.includes(',')) t = t.lastIndexOf(',') > t.lastIndexOf('.') ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
+    else t = t.replace(',', '.');
+    const v = parseFloat(t);
+    return isFinite(v) ? Math.round(v * 1000) / 1000 : null;
+}
+
+function fmtEsp(v) {
+    return v === null || v === undefined || v === '' ? '' : String(v).replace('.', ',');
+}
+
+/** Textos de la página con su caja en coordenadas PDF; une fragmentos de una misma línea. */
+function pdfMul(m, n) {
+    return [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+}
+
+/** Coordenadas de pantalla (viewport a escala 1, y hacia abajo): así una hoja con /Rotate se mide como se ve. */
+function pdfTextItems(tc, vpTransform) {
+    const raw = [];
+    for (const it of tc.items) {
+        const s = (it.str || '').trim();
+        if (!s) continue;
+        // Matriz del texto llevada a pantalla: (a,b) = sentido de lectura, (c,d) = alto de letra
+        const [a, b, c, d, e, f] = pdfMul(vpTransform, it.transform);
+        const la = Math.hypot(a, b) || 1;
+        const fs = Math.hypot(c, d) || la;
+        const ux = a / la, uy = b / la, nx = c / fs, ny = d / fs;
+        const w = it.width > 0 ? it.width : s.length * fs * 0.55;
+        const xs = [e, e + ux * w, e + nx * fs, e + ux * w + nx * fs];
+        const ys = [f, f + uy * w, f + ny * fs, f + uy * w + ny * fs];
+        raw.push({ s, fs, rot: Math.abs(b) > Math.abs(a), up: a > Math.abs(b), x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) });
+    }
+    const hor = raw.filter(t => !t.rot).sort((p, q) => (p.y0 - q.y0) || (p.x0 - q.x0));
+    const merged = [];
+    hor.forEach(t => {
+        const last = merged[merged.length - 1];
+        if (last && Math.abs(last.y0 - t.y0) < last.fs * 0.25 && t.x0 >= last.x0 && t.x0 - last.x1 < last.fs * 0.2) {
+            last.s += (t.x0 - last.x1 > last.fs * 0.12 ? ' ' : '') + t.s;
+            last.x1 = Math.max(last.x1, t.x1);
+            last.y1 = Math.max(last.y1, t.y1);
+        } else merged.push({ ...t });
+    });
+    return merged.concat(raw.filter(t => t.rot)).map(t => ({ ...t, cx: (t.x0 + t.x1) / 2, cy: (t.y0 + t.y1) / 2 }));
+}
+
+/** Valor del rótulo ubicado arriba o abajo de una etiqueta (MATERIAL, ESPESOR, LONGITUD_DES…). */
+function pdfValueNear(items, labelRe, dir) {
+    // Primero una etiqueta sola; si quedó pegada a otra ("LONGITUD_DES ANCHO_DES") se usa su tramo
+    const hits = items.filter(t => !t.rot && labelRe.test(t.s));
+    const src = hits.find(t => { const m = t.s.match(labelRe); return m[0].trim().length >= t.s.trim().length - 1; }) || hits[0];
+    if (!src) return null;
+    const m = src.s.match(labelRe);
+    const k0 = m.index / src.s.length, k1 = (m.index + m[0].length) / src.s.length;
+    const label = { ...src, x0: src.x0 + (src.x1 - src.x0) * k0, x1: src.x0 + (src.x1 - src.x0) * k1 };
+    label.cx = (label.x0 + label.x1) / 2;
+    let best = null;
+    for (const t of items) {
+        if (t === src || t.rot) continue;
+        const dy = dir === 'above' ? label.cy - t.cy : t.cy - label.cy;
+        if (dy < 3 || dy > Math.max(40, label.fs * 4)) continue;
+        if (t.x0 > label.x1 + 25 || t.x1 < label.x0 - 25) continue;
+        const sc = dy + Math.abs(t.cx - label.cx) * 0.3;
+        if (!best || sc < best.sc) best = { t, sc };
+    }
+    return best ? best.t.s : null;
+}
+
+/** Imágenes dibujadas en la página con su caja en coordenadas PDF. */
+async function pdfImageBoxes(page, lib, vpTransform) {
+    const ops = await page.getOperatorList();
+    const O = lib.OPS;
+    const mul = pdfMul;
+    let ctm = vpTransform.slice();
+    const stack = [], boxes = [];
+    ops.fnArray.forEach((fn, i) => {
+        const a = ops.argsArray[i];
+        if (fn === O.save) stack.push(ctm.slice());
+        else if (fn === O.restore) ctm = stack.pop() || ctm;
+        else if (fn === O.transform) ctm = mul(ctm, a);
+        else if (fn === O.paintImageXObject || fn === O.paintInlineImageXObject) {
+            const pts = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v]) => [ctm[0] * u + ctm[2] * v + ctm[4], ctm[1] * u + ctm[3] * v + ctm[5]]);
+            const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+            boxes.push({ x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) });
+        }
+    });
+    return boxes.map(b => ({ ...b, w: b.x1 - b.x0, h: b.y1 - b.y0 }));
+}
+
+/**
+ * Sentido del rombo sobre los píxeles de la textura.
+ * Se miden los bordes oblicuos de la malla: si su gradiente es más horizontal que vertical,
+ * los bordes son empinados y el rombo es alargado en VERTICAL (y al revés).
+ * Las líneas puramente horizontales/verticales (marcos, uniones) no cuentan.
+ */
+function analyzeMeshPixels(img) {
+    const { data, width: w, height: h } = img;
+    const g = new Float32Array(w * h);
+    for (let i = 0, p = 0; i < g.length; i++, p += 4) {
+        const al = data[p + 3] / 255;
+        g[i] = (0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2]) * al + 255 * (1 - al);
+    }
+    const hist = new Uint32Array(1024);
+    let n = 0;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+        const i = y * w + x;
+        const m = Math.hypot(g[i + 1] - g[i - 1], g[i + w] - g[i - w]);
+        hist[Math.min(1023, m | 0)]++;
+        n++;
+    }
+    if (!n) return { ratio: 0.5, density: 0 };
+    let acc = 0, thr = 0;
+    for (let k = 0; k < 1024; k++) { acc += hist[k]; if (acc >= n * 0.8) { thr = k; break; } }
+    const T12 = Math.tan(12 * Math.PI / 180), T78 = Math.tan(78 * Math.PI / 180);
+    let vert = 0, horz = 0, sel = 0;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+        const i = y * w + x;
+        const ax = Math.abs(g[i + 1] - g[i - 1]), ay = Math.abs(g[i + w] - g[i - w]);
+        const m = Math.hypot(ax, ay);
+        if (m <= thr || m <= 8 || ax === 0) continue;
+        const t = ay / ax;
+        if (t <= T12 || t >= T78) continue;
+        sel++;
+        if (ay < ax) vert += m; else horz += m;
+    }
+    return { ratio: vert + horz > 0 ? vert / (vert + horz) : 0.5, density: sel / n };
+}
+
+/** Dibuja la página y recorta la zona de la textura: devuelve análisis + miniatura. */
+async function analyzeMeshRegion(page, box, rotation) {
+    const longest = Math.max(box.w, box.h) || 1;
+    let scale = Math.min(4, Math.max(1, 900 / longest));
+    const base = page.getViewport({ scale: 1, rotation });
+    while (base.width * base.height * scale * scale > 16e6 && scale > 0.5) scale *= 0.8;
+    const vp = page.getViewport({ scale, rotation });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(vp.width);
+    canvas.height = Math.ceil(vp.height);
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+
+    const px0 = box.x0 * scale, py0 = box.y0 * scale;
+    const pw = box.w * scale, ph = box.h * scale;
+    const ix = Math.round(px0 + pw * 0.06), iy = Math.round(py0 + ph * 0.06);
+    const iw = Math.max(4, Math.round(pw * 0.88)), ih = Math.max(4, Math.round(ph * 0.88));
+    const res = analyzeMeshPixels(ctx.getImageData(ix, iy, iw, ih));
+
+    // Miniatura del dibujo plano para que el usuario confirme
+    const tk = Math.min(1, 150 / Math.max(pw, ph));
+    const tc = document.createElement('canvas');
+    tc.width = Math.max(1, Math.round(pw * tk));
+    tc.height = Math.max(1, Math.round(ph * tk));
+    tc.getContext('2d').drawImage(canvas, px0, py0, pw, ph, 0, 0, tc.width, tc.height);
+    res.thumb = tc.toDataURL('image/jpeg', 0.75);
+    canvas.width = canvas.height = 0;
+    return res;
+}
+
+/** Lee una página de plano y devuelve la fila propuesta para el listado. */
+async function parsePdfPage(lib, page, fileName, pageNum, pageCount) {
+    // Se trabaja en la rotación en la que el rótulo se lee derecho (hojas guardadas giradas)
+    const tc = await page.getTextContent();
+    let rotation = page.rotate, vpage = null, items = null, upright = -1;
+    for (const extra of [0, 90, 180, 270]) {
+        const rot = (page.rotate + extra) % 360;
+        const vp = page.getViewport({ scale: 1, rotation: rot });
+        const its = pdfTextItems(tc, vp.transform);
+        const n = its.filter(t => t.up).length;
+        if (n > upright) { upright = n; rotation = rot; vpage = vp; items = its; }
+    }
+    const allText = items.map(t => t.s).join(' | ');
+    const notes = [];
+
+    // --- Rótulo
+    const material = (pdfValueNear(items, /\bMATERIAL\b:?/i, 'above') || '').trim();
+    const espesor = parseMm(pdfValueNear(items, /\bESPESOR\b:?/i, 'above'));
+    const descripcion = (pdfValueNear(items, /\bDESCRIPCI[OÓ]N:/i, 'below') || '').trim();
+    const proyecto = (pdfValueNear(items, /\bPROYECTO\b:?/i, 'above') || '').trim();
+    const rotLong = parseMm(pdfValueNear(items, /LONGITUD_DES/i, 'below'));
+    const rotAncho = parseMm(pdfValueNear(items, /ANCHO_DES/i, 'below'));
+    const cantM = allText.match(/CANT(?:IDAD)?\.?\s*[=:]\s*(\d+)/i);
+    const qty = cantM ? parseInt(cantM[1]) : null;
+    if (!cantM) notes.push({ lv: 'warn', t: 'SIN "CANT=": SE TOMÓ 1' });
+
+    // --- Código y número de pieza (C###)
+    const codeItems = items.filter(t => !t.rot && /^[A-Z0-9]+(?:-[A-Z0-9]+){2,}$/i.test(t.s)).sort((a, b) => b.fs - a.fs);
+    const code = codeItems.length ? codeItems[0].s.toUpperCase() : '';
+    const lastC = s => { const all = [...String(s || '').toUpperCase().matchAll(/C(\d{1,5})/g)]; return all.length ? 'C' + all[all.length - 1][1] : null; };
+    const fromCode = code.match(/(?:^|[-_\s])(C\d{1,5})$/i);
+    let name = fromCode ? fromCode[1].toUpperCase() : (lastC(descripcion.split(/\s/)[0]) || lastC(fileName.replace(/\.pdf$/i, '').split(/[\s_]/)[0]));
+    if (!name) { name = (code || fileName.replace(/\.pdf$/i, '')).toUpperCase(); notes.push({ lv: 'warn', t: 'NO SE ENCONTRÓ EL N.º DE PIEZA C' }); }
+
+    // --- Vista plana: imagen + cotas que la rodean
+    const pageArea = vpage.width * vpage.height;
+    const dims = items.filter(t => /^\d{2,5}(?:[.,]\d+)?$/.test(t.s)).map(t => ({ ...t, v: parseMm(t.s) }));
+    const boxes = (await pdfImageBoxes(page, lib, vpage.transform)).filter(b => b.w * b.h > pageArea * 0.02);
+    let best = null;
+    boxes.forEach(b => {
+        const reach = Math.max(b.w, b.h) * 0.35 + 30;
+        const near = (list, d) => list.sort((p, q) => d(p) - d(q))[0] || null;
+        const hd = near(dims.filter(t => !t.rot && t.cx >= b.x0 - 5 && t.cx <= b.x1 + 5 &&
+            ((t.cy > b.y1 && t.cy - b.y1 < reach) || (t.cy < b.y0 && b.y0 - t.cy < reach))), t => Math.min(Math.abs(t.cy - b.y1), Math.abs(t.cy - b.y0)));
+        const vd = near(dims.filter(t => t.rot && t.cy >= b.y0 - 5 && t.cy <= b.y1 + 5 &&
+            ((t.cx < b.x0 && b.x0 - t.cx < reach) || (t.cx > b.x1 && t.cx - b.x1 < reach))), t => Math.min(Math.abs(t.cx - b.x0), Math.abs(t.cx - b.x1)));
+        let err = Infinity, src = '';
+        if (hd && vd) { err = Math.abs(Math.log((hd.v / vd.v) / (b.w / b.h))); src = 'cotas'; }
+        else if (rotLong && rotAncho) {
+            err = Math.min(Math.abs(Math.log((rotLong / rotAncho) / (b.w / b.h))), Math.abs(Math.log((rotAncho / rotLong) / (b.w / b.h))));
+            src = 'rotulo';
+        }
+        const ok = err < 0.08;
+        const score = (ok ? 0 : 10) + (src === 'cotas' ? 0 : 1) + err - (b.w * b.h) / pageArea * 0.01;
+        if (!best || score < best.score) best = { b, hd, vd, err, ok, src, score };
+    });
+
+    // Medidas en el dibujo (horizontal / vertical de la vista plana)
+    let hDim = null, vDim = null;
+    if (best && best.ok && best.src === 'cotas') { hDim = best.hd.v; vDim = best.vd.v; }
+    else if (best && best.ok && best.src === 'rotulo') {
+        const asp = best.b.w / best.b.h;
+        const a1 = Math.abs(Math.log((rotLong / rotAncho) / asp)), a2 = Math.abs(Math.log((rotAncho / rotLong) / asp));
+        if (a1 <= a2) { hDim = rotLong; vDim = rotAncho; } else { hDim = rotAncho; vDim = rotLong; }
+        if (Math.abs(a1 - a2) < 0.02) notes.push({ lv: 'warn', t: 'PIEZA CASI CUADRADA: CONFIRME ANCHO/ALTO' });
+    }
+
+    // Textura / sentido del rombo
+    let mesh = null;
+    if (best) {
+        try { mesh = await analyzeMeshRegion(page, best.b, rotation); }
+        catch (err) { console.warn('[PDF] análisis de textura:', err); }
+    }
+    const keywordMetal = /MALLA|DESPLEG|METAL\s*DESP/i.test(`${descripcion} ${fileName} ${material}`);
+    const decisive = mesh && (mesh.ratio > 0.65 || mesh.ratio < 0.35);
+    const textureMetal = !!mesh && mesh.density > 0.02 && decisive;
+    const tipo = keywordMetal || textureMetal ? 'metal' : 'chapa';
+    let orientation = null;   // 'vertical' | 'horizontal' (eje largo del rombo en el dibujo)
+    if (decisive) orientation = mesh.ratio > 0.5 ? 'vertical' : 'horizontal';
+
+    let ancho = null, alto = null;
+    if (tipo === 'metal') {
+        if (hDim && vDim && orientation) {
+            const along = orientation === 'vertical' ? vDim : hDim;
+            const across = orientation === 'vertical' ? hDim : vDim;
+            if (DIAMOND_LONG_ALONG === 'ancho') { ancho = along; alto = across; } else { ancho = across; alto = along; }
+            notes.push({ lv: 'ok', t: `ROMBO ${orientation === 'vertical' ? 'VERTICAL' : 'HORIZONTAL'} EN EL PLANO (${Math.round(Math.max(mesh.ratio, 1 - mesh.ratio) * 100)}%) · MEDIDAS DEL DIBUJO` });
+            if (rotAncho && rotLong && !(rotAncho === ancho && rotLong === alto)) {
+                notes.push({ lv: 'warn', t: `EL RÓTULO DICE ANCHO_DES ${rotAncho} / LONGITUD_DES ${rotLong}: SE USÓ EL DIBUJO` });
+            }
+            if (!keywordMetal) notes.push({ lv: 'warn', t: 'METAL DETECTADO POR LA TEXTURA' });
+        } else {
+            ancho = rotAncho; alto = rotLong;
+            if (!best) notes.push({ lv: 'bad', t: 'NO SE ENCONTRÓ LA VISTA CON TEXTURA: MEDIDAS DEL RÓTULO, REVISE EL SENTIDO' });
+            else if (!orientation) notes.push({ lv: 'bad', t: 'NO SE PUDO LEER EL SENTIDO DEL ROMBO: REVISE ANCHO/ALTO' });
+            else notes.push({ lv: 'bad', t: 'NO SE ENCONTRARON LAS COTAS DEL DIBUJO: MEDIDAS DEL RÓTULO, REVISE' });
+        }
+    } else {
+        // Chapa: las piezas giran, alcanza con el desarrollo del rótulo
+        ancho = rotAncho ?? hDim; alto = rotLong ?? vDim;
+        if (rotAncho && rotLong) notes.push({ lv: 'ok', t: 'MEDIDAS DEL DESARROLLO (RÓTULO)' });
+        else if (hDim && vDim) notes.push({ lv: 'warn', t: 'MEDIDAS DE LAS COTAS DEL DIBUJO' });
+        else notes.push({ lv: 'bad', t: 'NO SE ENCONTRARON LAS MEDIDAS: COMPLÉTELAS' });
+    }
+
+    return {
+        id: ++pdfRowSeq, include: true, fileName, page: pageNum, pages: pageCount,
+        thumb: mesh ? mesh.thumb : null, name, code, descripcion, proyecto, tipo,
+        material: material.toUpperCase(), espesor, ancho, alto, qty: qty || 1,
+        dest: 'auto', notes, orientation
+    };
+}
+
+async function parsePdfFile(lib, file) {
+    const data = new Uint8Array(await file.arrayBuffer());
+    const doc = await lib.getDocument({
+        data, isEvalSupported: false,
+        cMapUrl: PDFJS_BASE + 'cmaps/', cMapPacked: true,
+        standardFontDataUrl: PDFJS_BASE + 'standard_fonts/'
+    }).promise;
+    const rows = [];
+    try {
+        for (let n = 1; n <= doc.numPages; n++) {
+            const page = await doc.getPage(n);
+            const row = await parsePdfPage(lib, page, file.name, n, doc.numPages);
+            row.fileKey = `${file.name}|${file.size}|${file.lastModified}|${n}`;
+            rows.push(row);
+            page.cleanup();
+        }
+    } finally {
+        await doc.destroy();
+    }
+    return rows;
+}
+
+async function handlePdfFiles(fileList) {
+    const files = [...fileList].filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
+    if (!files.length) { toast('NO HAY ARCHIVOS PDF EN LA SELECCIÓN.'); return; }
+    if (pdfBusy) { toast('ESPERE A QUE TERMINE LA LECTURA ACTUAL.'); return; }
+    pdfBusy = true;
+    const prog = document.getElementById('pdf-progress');
+    let lib;
+    try {
+        prog.textContent = 'CARGANDO LECTOR DE PDF…';
+        lib = await loadPdfJs();
+    } catch (err) {
+        pdfBusy = false;
+        prog.textContent = '';
+        alert('NO SE PUDO CARGAR EL LECTOR DE PDF (pdf.js). REVISE LA CONEXIÓN A INTERNET.\n' + (err.message || err));
+        return;
+    }
+    const known = new Set(pdfRows.map(r => r.fileKey));
+    let added = 0, skipped = 0, failed = [];
+    for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        prog.textContent = `LEYENDO ${i + 1}/${files.length}: ${f.name.toUpperCase()}`;
+        try {
+            const rows = await parsePdfFile(lib, f);
+            rows.forEach(r => { if (known.has(r.fileKey)) { skipped++; return; } known.add(r.fileKey); pdfRows.push(r); added++; });
+        } catch (err) {
+            console.error('[PDF]', f.name, err);
+            failed.push(f.name);
+        }
+        renderPdfTable();
+    }
+    pdfBusy = false;
+    prog.textContent = `${added} PLANO(S) LEÍDO(S)` + (skipped ? ` · ${skipped} REPETIDO(S) OMITIDO(S)` : '') + (failed.length ? ` · ${failed.length} CON ERROR` : '');
+    if (failed.length) alert('NO SE PUDIERON LEER:\n' + failed.join('\n'));
+}
+
+// ---------------- DESTINO (PESTAÑAS) ----------------
+
+// Abreviaturas de material del rótulo → nombre en la pestaña (agregar las que se usen)
+const MATERIAL_NAMES = {
+    NE: 'NEGRA'
+};
+
+function materialName(code) {
+    const c = (code || '').trim().toUpperCase();
+    return MATERIAL_NAMES[c] || c;
+}
+
+/**
+ * Agrupación en pestañas:
+ *  - CHAPA: por material + espesor (negra 2 mm, galvanizada 1,25 mm, etc.).
+ *  - METAL DESPLEGADO: todo junto; material y espesor del rótulo no se usan.
+ */
+function pdfGroupKey(r) {
+    if (r.tipo === 'metal') return 'metal';
+    return `chapa|${(r.material || '').toUpperCase()}|${r.espesor ?? ''}`;
+}
+
+function pdfAutoTarget(r) {
+    const key = pdfGroupKey(r);
+    const mod = sheetsList.find(m => m.importKey === key);
+    if (mod) return { existing: mod, desc: mod.desc, width: mod.width, height: mod.height };
+    const espTxt = r.espesor !== null && r.espesor !== undefined ? ` ${fmtEsp(r.espesor)} mm` : '';
+    if (r.tipo === 'metal') {
+        // Sin material/espesor no se puede elegir del listado: solo si tiene un único ítem
+        const cat = metalCatalog.length === 1 ? metalCatalog[0] : null;
+        if (cat) return { catalog: cat, desc: catalogLabel(cat), width: cat.ancho, height: cat.alto };
+        return { desc: 'Metal desplegado', width: METAL_MIN_W, height: METAL_MIN_H };
+    }
+    return { desc: `Chapa ${materialName(r.material)}${espTxt}`.replace(/\s+/g, ' ').trim(), width: PDF_CHAPA_DEFAULT.width, height: PDF_CHAPA_DEFAULT.height };
+}
+
+function pdfTargetDims(r) {
+    if (r.dest !== 'auto') {
+        const m = getModule(Number(r.dest));
+        if (m) return { width: m.width, height: m.height, metal: isMetal(m), desc: m.desc };
+    }
+    const t = pdfAutoTarget(r);
+    return { width: t.width, height: t.height, metal: r.tipo === 'metal', desc: t.desc };
+}
+
+/** Estado de la fila: notas de lectura + validaciones con los valores actuales. */
+function pdfRowStatus(r) {
+    const msgs = r.notes.slice();
+    if (!r.name) msgs.push({ lv: 'bad', t: 'FALTA EL NOMBRE DE PIEZA' });
+    if (!(r.ancho > 0) || !(r.alto > 0)) msgs.push({ lv: 'bad', t: 'FALTAN MEDIDAS' });
+    if (!(r.qty > 0)) msgs.push({ lv: 'bad', t: 'CANTIDAD INVÁLIDA' });
+    if (r.tipo === 'chapa' && !r.material) msgs.push({ lv: 'warn', t: 'SIN MATERIAL: SE AGRUPA APARTE' });
+    if (r.tipo === 'chapa' && (r.espesor === null || r.espesor === undefined)) msgs.push({ lv: 'warn', t: 'SIN ESPESOR: SE AGRUPA APARTE' });
+    if (r.ancho > 0 && r.alto > 0) {
+        const t = pdfTargetDims(r);
+        const straight = r.ancho <= t.width && r.alto <= t.height;
+        const rotated = r.alto <= t.width && r.ancho <= t.height;
+        if (t.metal && !straight) msgs.push({ lv: 'bad', t: `NO ENTRA SIN GIRAR EN ${t.width} x ${t.height} mm` });
+        else if (!t.metal && !straight && !rotated) msgs.push({ lv: 'bad', t: `NO ENTRA EN ${t.width} x ${t.height} mm` });
+        if (r.dest !== 'auto' && t.metal !== (r.tipo === 'metal')) msgs.push({ lv: 'warn', t: 'EL DESTINO ES DE OTRO MATERIAL' });
+    }
+    const level = msgs.some(m => m.lv === 'bad') ? 'bad' : msgs.some(m => m.lv === 'warn') ? 'warn' : 'ok';
+    return { level, msgs };
+}
+
+function pdfStatusHtml(r) {
+    const st = pdfRowStatus(r);
+    return st.msgs.map(m => `<div class="pdf-flag ${m.lv}">${m.lv === 'ok' ? '✓' : m.lv === 'warn' ? '!' : '✕'} ${esc(m.t)}</div>`).join('') || '<div class="pdf-flag ok">✓ OK</div>';
+}
+
+function pdfDestOptions(r) {
+    const t = pdfAutoTarget(r);
+    let html = `<option value="auto">${t.existing ? 'AUTO → ' : 'AUTO → NUEVA: '}${esc(t.desc.toUpperCase())}</option>`;
+    html += sheetsList.map(m => `<option value="${m.id}">${isMetal(m) ? '◆ ' : ''}${esc(m.desc.toUpperCase())} (${m.width} x ${m.height})</option>`).join('');
+    return html;
+}
+
+function renderPdfTable() {
+    const table = document.getElementById('pdf-table');
+    const tbody = document.getElementById('pdf-rows');
+    table.style.display = pdfRows.length ? '' : 'none';
+    tbody.innerHTML = pdfRows.map(r => `
+        <tr data-id="${r.id}" class="${r.include ? '' : 'excluded'}">
+            <td><input type="checkbox" data-f="include" ${r.include ? 'checked' : ''} title="Incluir este plano"></td>
+            <td>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    ${r.thumb ? `<img class="pdf-thumb" src="${r.thumb}" alt="">` : '<div class="pdf-thumb"></div>'}
+                    <div>
+                        <div class="pdf-file" title="${esc(r.fileName)}">${esc(r.fileName)}${r.pages > 1 ? ` · HOJA ${r.page}/${r.pages}` : ''}</div>
+                        <div style="font-size: 10px; color: #c2c2d0; font-weight: 700; margin-top: 3px;">${esc(r.code || r.descripcion || '')}</div>
+                    </div>
+                </div>
+            </td>
+            <td><input type="text" class="form-control" data-f="name" value="${esc(r.name)}"></td>
+            <td><select class="form-control" data-f="tipo">
+                <option value="chapa" ${r.tipo === 'chapa' ? 'selected' : ''}>CHAPA</option>
+                <option value="metal" ${r.tipo === 'metal' ? 'selected' : ''}>METAL DESPL.</option>
+            </select></td>
+            <td><input type="text" class="form-control${r.tipo === 'metal' ? ' field-locked' : ''}" data-f="material" value="${esc(r.material)}" ${r.tipo === 'metal' ? 'disabled title="En metal desplegado no se usa"' : `title="${esc(materialName(r.material))}"`}></td>
+            <td><input type="text" class="form-control${r.tipo === 'metal' ? ' field-locked' : ''}" data-f="espesor" value="${esc(fmtEsp(r.espesor))}" ${r.tipo === 'metal' ? 'disabled title="En metal desplegado no se usa"' : ''}></td>
+            <td><input type="number" class="form-control" data-f="ancho" value="${r.ancho ?? ''}" min="1"></td>
+            <td><input type="number" class="form-control" data-f="alto" value="${r.alto ?? ''}" min="1"></td>
+            <td><button type="button" class="icon-btn icon-btn-outline pdf-swap" title="Intercambiar ancho y alto">
+                <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            </button></td>
+            <td><input type="number" class="form-control" data-f="qty" value="${r.qty ?? ''}" min="1"></td>
+            <td><select class="form-control" data-f="dest">${pdfDestOptions(r)}</select></td>
+            <td class="pdf-status">${pdfStatusHtml(r)}</td>
+        </tr>`).join('');
+    tbody.querySelectorAll('select[data-f="dest"]').forEach(sel => {
+        const r = pdfRows.find(x => x.id === Number(sel.closest('tr').dataset.id));
+        sel.value = r && sheetsList.some(m => String(m.id) === String(r.dest)) ? String(r.dest) : 'auto';
+        if (r && sel.value === 'auto') r.dest = 'auto';
+    });
+    document.querySelectorAll('#pdf-table .dir-icon').forEach(el => { el.innerHTML = DIAMOND_ICON; });
+    updatePdfSummary();
+}
+
+function updatePdfSummary() {
+    const inc = pdfRows.filter(r => r.include);
+    const bad = inc.filter(r => pdfRowStatus(r).level === 'bad').length;
+    const groups = new Set(inc.filter(r => r.dest === 'auto').map(pdfGroupKey)).size;
+    document.getElementById('pdf-summary').textContent = pdfRows.length
+        ? `${inc.length} DE ${pdfRows.length} PLANO(S) SELECCIONADO(S) · ${inc.reduce((a, r) => a + (r.qty || 0), 0)} PIEZA(S)` +
+          (groups ? ` · ${groups} GRUPO(S)` : '') + (bad ? ` · ${bad} CON ERROR` : '')
+        : 'TODAVÍA NO HAY PLANOS LEÍDOS.';
+    document.getElementById('btn-pdf-load').disabled = inc.length === 0;
+}
+
+function pdfRowFromEvent(e) {
+    const tr = e.target.closest('tr[data-id]');
+    return tr ? { tr, r: pdfRows.find(x => x.id === Number(tr.dataset.id)) } : {};
+}
+
+document.getElementById('pdf-rows').addEventListener('input', (e) => {
+    const { tr, r } = pdfRowFromEvent(e);
+    const f = e.target.dataset.f;
+    if (!r || !f || f === 'include' || f === 'tipo' || f === 'dest') return;
+    const v = e.target.value;
+    if (f === 'name') r.name = v.trim();
+    else if (f === 'material') r.material = v.trim().toUpperCase();
+    else if (f === 'espesor') r.espesor = parseMm(v);
+    else if (f === 'ancho' || f === 'alto') r[f] = parseFloat(v) || null;
+    else if (f === 'qty') r.qty = parseInt(v) || null;
+    tr.querySelector('.pdf-status').innerHTML = pdfStatusHtml(r);
+    updatePdfSummary();
+});
+
+document.getElementById('pdf-rows').addEventListener('change', (e) => {
+    const { r } = pdfRowFromEvent(e);
+    const f = e.target.dataset.f;
+    if (!r || !f) return;
+    if (f === 'include') r.include = e.target.checked;
+    else if (f === 'tipo') r.tipo = e.target.value;
+    else if (f === 'dest') r.dest = e.target.value;
+    // material / espesor / tipo / destino cambian el grupo: se redibuja la tabla
+    if (['include', 'tipo', 'dest', 'material', 'espesor'].includes(f)) renderPdfTable();
+});
+
+document.getElementById('pdf-rows').addEventListener('click', (e) => {
+    if (!e.target.closest('.pdf-swap')) return;
+    const { tr, r } = pdfRowFromEvent(e);
+    if (!r) return;
+    [r.ancho, r.alto] = [r.alto, r.ancho];
+    r.notes = r.notes.filter(n => !/^ANCHO\/ALTO INTERCAMBIADOS/.test(n.t));
+    r.swapCount = (r.swapCount || 0) + 1;
+    if (r.swapCount % 2) r.notes.push({ lv: 'warn', t: 'ANCHO/ALTO INTERCAMBIADOS A MANO' });
+    tr.querySelector('[data-f="ancho"]').value = r.ancho ?? '';
+    tr.querySelector('[data-f="alto"]').value = r.alto ?? '';
+    tr.querySelector('.pdf-status').innerHTML = pdfStatusHtml(r);
+    updatePdfSummary();
+});
+
+// ---------------- CARGA AL LISTADO ----------------
+
+function moduleForPdfRow(r, created) {
+    if (r.dest !== 'auto') {
+        const m = getModule(Number(r.dest));
+        if (m) return m;
+    }
+    const key = pdfGroupKey(r);
+    let mod = sheetsList.find(m => m.importKey === key);
+    if (mod) return mod;
+    const t = pdfAutoTarget(r);
+    // Se reutiliza una pestaña vacía sin nombre propio (p. ej. la "Chapa 1" inicial)
+    mod = sheetsList.find(m => !m.importKey && m.partsList.length === 0 && /^(chapa|metal desplegado)\s+\d+$/i.test((m.desc || '').trim()) && programsOfModule(m.id).length === 0);
+    if (!mod) {
+        mod = newModule(Date.now() + Math.floor(Math.random() * 1000) + sheetsList.length, sheetsList.length + 1);
+        sheetsList.push(mod);
+    }
+    mod.material = r.tipo === 'metal' ? 'metal' : 'chapa';
+    mod.desc = t.desc;
+    mod.width = t.width;
+    mod.height = t.height;
+    mod.catalogCode = t.catalog ? t.catalog.codigo : null;
+    mod.importKey = key;
+    mod.materialCode = r.material || '';
+    mod.espesor = r.espesor ?? null;
+    created.add(mod.id);
+    return mod;
+}
+
+document.getElementById('btn-pdf-load').addEventListener('click', () => {
+    const rows = pdfRows.filter(r => r.include);
+    if (!rows.length) return;
+    const bad = rows.filter(r => !r.name || !(r.ancho > 0) || !(r.alto > 0) || !(r.qty > 0));
+    if (bad.length) {
+        alert(`HAY ${bad.length} PLANO(S) SIN NOMBRE, MEDIDAS O CANTIDAD. COMPLÉTELOS O DESTÍLDELOS.`);
+        return;
+    }
+    const noFit = rows.filter(r => pdfRowStatus(r).msgs.some(m => /^NO ENTRA/.test(m.t)));
+    if (noFit.length && !window.confirm(`${noFit.length} PIEZA(S) NO ENTRAN EN SU CHAPA DESTINO (${noFit.map(r => r.name).join(', ')}).\nSE CARGAN IGUAL Y QUEDARÁN EN LA BANDEJA AL CALCULAR. ¿CONTINUAR?`)) return;
+
+    const created = new Set(), touched = [];
+    let renamed = 0, summed = 0;
+    rows.forEach(r => {
+        const mod = moduleForPdfRow(r, created);
+        if (!touched.includes(mod.id)) touched.push(mod.id);
+        const sameName = mod.partsList.find(p => p.name.toUpperCase() === r.name.toUpperCase());
+        let name = r.name;
+        if (sameName && sameName.width === r.ancho && sameName.height === r.alto) {
+            sameName.qty += r.qty;
+            summed++;
+            return;
+        }
+        if (sameName) {
+            // Mismo C en otro conjunto con otra medida: se usa el código completo
+            name = r.code || `${r.name}-${r.fileName.replace(/\.pdf$/i, '')}`;
+            if (mod.partsList.some(p => p.name.toUpperCase() === name.toUpperCase())) name = `${name}-${r.id}`;
+            renamed++;
+        }
+        mod.partsList.push({ name, width: r.ancho, height: r.alto, qty: r.qty, code: r.code || '' });
+    });
+
+    // Nombre del proyecto desde el rótulo si está vacío
+    const pn = document.getElementById('project-name');
+    if (!pn.value.trim()) {
+        const proj = rows.map(r => r.proyecto).find(Boolean);
+        if (proj) pn.value = proj;
+    }
+
+    const loaded = rows.length;
+    // Los PDF y su lectura se descartan: no se guardan en ningún lado
+    pdfRows = pdfRows.filter(r => !r.include);
+    renderPdfTable();
+    document.getElementById('pdf-progress').textContent = '';
+    if (!pdfRows.length) closeModal('pdf-modal');
+
+    activeSheetId = touched[0];
+    editingPartIndex = null;
+    selectedItemsMap = {};
+    renderTabs();
+    loadActiveSheetForm();
+    updateButtonStates();
+    renderFinalResults();
+    toast(`${loaded} PLANO(S) CARGADO(S) EN ${touched.length} CHAPA(S)` +
+        (created.size ? ` (${created.size} NUEVA(S))` : '') +
+        (summed ? ` · ${summed} SUMADO(S) A PIEZA EXISTENTE` : '') +
+        (renamed ? ` · ${renamed} CON CÓDIGO COMPLETO POR NOMBRE REPETIDO` : '') + '.', 5500);
+});
+
+// ---------------- VENTANA ----------------
+
+function openPdfImport() {
+    renderPdfTable();
+    openModal('pdf-modal');
+    loadPdfJs().catch(() => {});   // se precarga el lector mientras el usuario elige archivos
+}
+
+document.getElementById('btn-import-pdf').addEventListener('click', openPdfImport);
+document.getElementById('btn-pdf-close').addEventListener('click', () => closeModal('pdf-modal'));
+document.getElementById('btn-pdf-clear').addEventListener('click', () => {
+    if (pdfBusy) return;
+    pdfRows = [];
+    document.getElementById('pdf-progress').textContent = '';
+    renderPdfTable();
+});
+(function initPdfDrop() {
+    const drop = document.getElementById('pdf-drop');
+    const input = document.getElementById('pdf-file-input');
+    drop.addEventListener('click', () => input.click());
+    input.addEventListener('change', () => { if (input.files.length) handlePdfFiles(input.files); input.value = ''; });
+    ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+    drop.addEventListener('drop', e => { if (e.dataTransfer?.files?.length) handlePdfFiles(e.dataTransfer.files); });
+    // Soltar PDF en cualquier parte de la página abre el importador
+    window.addEventListener('dragover', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
+    window.addEventListener('drop', e => {
+        if (e.target.closest && e.target.closest('#pdf-drop')) return;
+        const files = e.dataTransfer?.files;
+        if (!files || !files.length) return;
+        e.preventDefault();
+        if (![...files].some(f => /\.pdf$/i.test(f.name))) return;
+        if (!isModalOpen('pdf-modal')) openPdfImport();
+        handlePdfFiles(files);
+    });
+})();
 
 window.addEventListener('beforeunload', (e) => {
     if (manualEditsSet.size > 0) { e.preventDefault(); e.returnValue = ''; }
