@@ -646,6 +646,10 @@
                 <div style="width: 1px; background-color: #3a3d43; height: 100%; min-height: 110px;"></div>
 
                 <div>
+                    <div style="display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-bottom: 10px;">
+                        <label for="active-sheet-mult" style="font-size: 10px; color: #8f8fa1; font-weight: 700; letter-spacing: 0.5px;">MULTIPLICADOR DEL LISTADO ×</label>
+                        <input type="number" id="active-sheet-mult" class="form-control" min="1" step="1" value="1" style="width: 80px; height: 32px; text-align: center; font-weight: 700;" title="Todas las cantidades de esta chapa se multiplican por este número al calcular (×1 por defecto)">
+                    </div>
                     <table class="parts-table" style="width: 100%; border-collapse: separate; border-spacing: 0;">
                         <thead>
                             <tr style="color: #c2c2d0;">
@@ -674,9 +678,9 @@
 <script>
 // =========================================================
 // DATAWAVES GUILLOTINE OPTIMIZER 2D
-// v5 · Importación de piezas desde planos PDF (chapa agrupada por material/espesor; metal desplegado sin agrupar)
+// v6 · Multiplicador del listado por pestaña · Importación de piezas desde planos PDF (chapa agrupada por material/espesor; metal desplegado sin agrupar)
 // =========================================================
-const APP_VERSION = 'v5';
+const APP_VERSION = 'v6';
 
 const SUPABASE_URL = 'https://sksanvauywgjxmxujicl.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_2fuRdNLrO24nN5HA6e8lmw_v6IYVleX';
@@ -695,7 +699,18 @@ function requireDb() {
 
 // ---------------- ESTADO ----------------
 function newModule(id, num) {
-    return { id, desc: `Chapa ${num}`, material: 'chapa', width: 1220, height: 2440, partsList: [] };
+    return { id, desc: `Chapa ${num}`, material: 'chapa', width: 1220, height: 2440, multiplier: 1, partsList: [] };
+}
+
+/** Multiplicador del listado de una pestaña (×1 por defecto). */
+function getMult(mod) {
+    const m = parseInt(mod?.multiplier);
+    return m > 0 ? m : 1;
+}
+
+/** Cantidad a cortar de una pieza = cantidad cargada × multiplicador de su pestaña. */
+function totalQty(mod, part) {
+    return (parseInt(part.qty) || 0) * getMult(mod);
 }
 let sheetsList = [newModule(1, 1)];
 let activeSheetId = 1;
@@ -780,7 +795,7 @@ function rotationAllowedFor(moduleId) {
 }
 
 function normalizeModules(list) {
-    list.forEach(m => { if (m.material !== 'metal') m.material = 'chapa'; if (!Array.isArray(m.partsList)) m.partsList = []; });
+    list.forEach(m => { if (m.material !== 'metal') m.material = 'chapa'; if (!Array.isArray(m.partsList)) m.partsList = []; m.multiplier = getMult(m); });
     return list;
 }
 
@@ -916,7 +931,7 @@ function renderTabs() {
         div.className = `sheet-tab ${sheet.id === activeSheetId ? 'active' : ''}`;
         div.innerHTML = `
             ${isMetal(sheet) ? `<span class="tab-icon" title="Metal desplegado">${DIAMOND_ICON}</span>` : ''}
-            <span>${esc(sheet.desc.toUpperCase())} (${sheet.width} x ${sheet.height} mm)</span>
+            <span>${esc(sheet.desc.toUpperCase())} (${sheet.width} x ${sheet.height} mm)${getMult(sheet) > 1 ? ` · ×${getMult(sheet)}` : ''}</span>
             ${sheetsList.length > 1 ? `<span class="close-tab" data-id="${sheet.id}">&times;</span>` : ''}
         `;
         div.addEventListener('click', (e) => {
@@ -942,6 +957,7 @@ function loadActiveSheetForm() {
     document.getElementById('active-sheet-desc').value = sheet.desc;
     document.getElementById('active-sheet-width').value = sheet.width;
     document.getElementById('active-sheet-height').value = sheet.height;
+    document.getElementById('active-sheet-mult').value = getMult(sheet);
     updateMaterialUI();
     renderPartsTable();
 }
@@ -1006,6 +1022,17 @@ function onSheetDimChange(key, input) {
     if (isMetal(mod)) renderCatalogSelect();
 }
 document.getElementById('active-sheet-width').addEventListener('change', (e) => onSheetDimChange('width', e.target));
+document.getElementById('active-sheet-mult').addEventListener('change', (e) => {
+    const mod = getActiveSheet();
+    const v = Math.max(1, Math.round(parseFloat(e.target.value) || 1));
+    e.target.value = v;
+    if (v === getMult(mod)) return;
+    mod.multiplier = v;
+    renderTabs();
+    renderPartsTable();
+    updateButtonStates();
+    toast(v > 1 ? `LISTADO ×${v}: PRESIONE "CALCULAR GUILLOTINA" PARA APLICARLO.` : 'LISTADO ×1 (SIN MULTIPLICAR).');
+});
 document.getElementById('active-sheet-height').addEventListener('change', (e) => onSheetDimChange('height', e.target));
 
 // =========================================================
@@ -1094,7 +1121,8 @@ document.getElementById('saved-projects-select').addEventListener('change', asyn
 /** Firma de una pestaña (material, medidas y piezas): si cambia, su acomodamiento ya no corresponde. */
 function moduleSignature(m) {
     return `${m.id}:${m.material || 'chapa'}:${m.width}x${m.height}[` +
-        (m.partsList || []).map(p => `${p.name}|${p.width}|${p.height}|${p.qty}`).join(';') + ']';
+        (m.partsList || []).map(p => `${p.name}|${p.width}|${p.height}|${p.qty}`).join(';') + ']' +
+        (getMult(m) !== 1 ? `x${getMult(m)}` : '');
 }
 
 /** Formato de firma de la versión 1 (todas las chapas juntas, sin material). */
@@ -1186,7 +1214,7 @@ function updateStaleBanner() {
         el.style.display = 'block';
         el.style.borderColor = '#a33';
         el.style.color = '#ff8080';
-        el.textContent = 'EL MATERIAL, LAS MEDIDAS O LAS PIEZAS DE ESTA CHAPA CAMBIARON DESDE EL ÚLTIMO CÁLCULO: PRESIONE "CALCULAR GUILLOTINA". SU ACOMODAMIENTO ACTUAL NO SE GUARDARÁ.';
+        el.textContent = 'EL MATERIAL, LAS MEDIDAS, LAS PIEZAS O EL MULTIPLICADOR DE ESTA CHAPA CAMBIARON DESDE EL ÚLTIMO CÁLCULO: PRESIONE "CALCULAR GUILLOTINA". SU ACOMODAMIENTO ACTUAL NO SE GUARDARÁ.';
     } else if (manualEditsSet.size > 0) {
         const names = sheetsList.filter(m => manualEditsSet.has(m.id)).map(m => m.desc.toUpperCase()).join(', ');
         el.style.display = 'block';
@@ -1494,7 +1522,7 @@ function renderPartsTable() {
         tr.innerHTML = `
             <td style="padding: 11px 12px; font-size: 12px;"><span class="piece-link" data-name="${esc(part.name)}" data-mod="${sheet.id}" title="Ver esta pieza en las chapas" style="${rowStyle}">${esc(part.name.toUpperCase())}</span></td>
             <td style="padding: 11px 12px; font-size: 12px;"><span style="${rowStyle}">${part.width} x ${part.height} mm</span></td>
-            <td style="padding: 11px 12px; font-size: 12px; text-align: center;"><span style="${rowStyle}">${part.qty}</span></td>
+            <td style="padding: 11px 12px; font-size: 12px; text-align: center;"><span style="${rowStyle}">${getMult(sheet) > 1 ? `${part.qty} × ${getMult(sheet)} = <strong style="color: ${isEditing ? '#ffffff' : '#8fc75a'};">${totalQty(sheet, part)}</strong>` : part.qty}</span></td>
             <td style="padding: 7px 12px; text-align: center;">
                 <div style="display: inline-flex; gap: 6px; justify-content: center; align-items: center;">
                     <button class="icon-btn btn-action-edit" data-index="${index}" title="${isEditing ? 'Cancelar' : 'Editar'}">
@@ -1644,7 +1672,7 @@ function runOptimizer(moduleId, opts = {}) {
         name: p.name,
         w: swapped ? p.height : p.width,
         h: swapped ? p.width : p.height,
-        qty: p.qty
+        qty: totalQty(mod, p)
     }));
 
     queue.forEach(p => {
@@ -2468,7 +2496,7 @@ function renderFinalResults(opts = {}) {
         const progs = currentProgramsState.map((p, idx) => ({ p, idx })).filter(({ p }) => p.sheet.moduleId === mod.id);
         if (opts.all) {
             if (progs.length === 0) return;
-            html += `<div class="module-section-title" style="font-size: 12px; font-weight: 700; color: #d0d0dc; margin: 6px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #78b242;">${esc(mod.desc.toUpperCase())} · ${isMetal(mod) ? 'METAL DESPLEGADO' : 'CHAPA'} · ${mod.width} x ${mod.height} mm</div>`;
+            html += `<div class="module-section-title" style="font-size: 12px; font-weight: 700; color: #d0d0dc; margin: 6px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #78b242;">${esc(mod.desc.toUpperCase())} · ${isMetal(mod) ? 'METAL DESPLEGADO' : 'CHAPA'} · ${mod.width} x ${mod.height} mm${getMult(mod) > 1 ? ` · LISTADO ×${getMult(mod)}` : ''}</div>`;
         }
         progs.forEach(({ p, idx }, k) => { html += renderProgramCard(p, idx, k + 1, projectName); });
     });
@@ -3310,13 +3338,13 @@ function buildReportHtml() {
             const rows = [
                 ['Medidas (ancho × alto)', `${part.width} × ${part.height} mm`],
                 ['Material', metal ? 'Metal desplegado (sin giro)' : 'Chapa'],
-                ['Cantidad pedida', part.qty],
+                ['Cantidad pedida', getMult(mod) > 1 ? `${part.qty} × ${getMult(mod)} = ${totalQty(mod, part)}` : part.qty],
                 ['Ubicadas en chapas', progs.length ? placed : '—'],
                 ['Sin ubicar', progs.length ? (tray || 0) : '—', tray > 0],
                 ['Área unitaria', `${fmtM2(area)} m²`],
-                ['Área total', `${fmtM2(area * part.qty)} m²`],
+                ['Área total', `${fmtM2(area * totalQty(mod, part))} m²`],
                 ['Perímetro unitario', `${fmtM(per)} m`],
-                ['Perímetro total', `${fmtM(per * part.qty)} m`],
+                ['Perímetro total', `${fmtM(per * totalQty(mod, part))} m`],
                 ['Programas', where.length ? where.join(' · ') : '—']
             ];
             html += `
