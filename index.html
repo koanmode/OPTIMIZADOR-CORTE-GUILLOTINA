@@ -671,9 +671,9 @@
 <script>
 // =========================================================
 // DATAWAVES GUILLOTINE OPTIMIZER 2D
-// v3 · Importación de piezas desde planos PDF (chapa agrupada por material/espesor; metal desplegado sin agrupar)
+// v4 · Importación de piezas desde planos PDF (chapa agrupada por material/espesor; metal desplegado sin agrupar)
 // =========================================================
-const APP_VERSION = 'v3';
+const APP_VERSION = 'v4';
 
 const SUPABASE_URL = 'https://sksanvauywgjxmxujicl.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_2fuRdNLrO24nN5HA6e8lmw_v6IYVleX';
@@ -3822,15 +3822,22 @@ async function parsePdfPage(lib, page, fileName, pageNum, pageCount) {
     const boxes = (await pdfImageBoxes(page, lib, vpage.transform)).filter(b => b.w * b.h > pageArea * 0.02);
     let best = null;
     boxes.forEach(b => {
+        // Cotas alrededor de la vista: horizontales arriba/abajo, verticales a izquierda/derecha
         const reach = Math.max(b.w, b.h) * 0.35 + 30;
-        const near = (list, d) => list.sort((p, q) => d(p) - d(q))[0] || null;
-        const hd = near(dims.filter(t => !t.rot && t.cx >= b.x0 - 5 && t.cx <= b.x1 + 5 &&
-            ((t.cy > b.y1 && t.cy - b.y1 < reach) || (t.cy < b.y0 && b.y0 - t.cy < reach))), t => Math.min(Math.abs(t.cy - b.y1), Math.abs(t.cy - b.y0)));
-        const vd = near(dims.filter(t => t.rot && t.cy >= b.y0 - 5 && t.cy <= b.y1 + 5 &&
-            ((t.cx < b.x0 && b.x0 - t.cx < reach) || (t.cx > b.x1 && t.cx - b.x1 < reach))), t => Math.min(Math.abs(t.cx - b.x0), Math.abs(t.cx - b.x1)));
-        let err = Infinity, src = '';
-        if (hd && vd) { err = Math.abs(Math.log((hd.v / vd.v) / (b.w / b.h))); src = 'cotas'; }
-        else if (rotLong && rotAncho) {
+        const H = dims.filter(t => !t.rot && t.cx >= b.x0 - 5 && t.cx <= b.x1 + 5 &&
+            ((t.cy < b.y0 && b.y0 - t.cy < reach) || (t.cy > b.y1 && t.cy - b.y1 < reach)));
+        const V = dims.filter(t => t.rot && t.cy >= b.y0 - 5 && t.cy <= b.y1 + 5 &&
+            ((t.cx < b.x0 && b.x0 - t.cx < reach) || (t.cx > b.x1 && t.cx - b.x1 < reach)));
+        // Cotas válidas = la MÁS ANCHA y la MÁS LARGA que respetan la proporción del dibujo
+        // (las parciales, recortes y cotas de detalle quedan afuera)
+        let hd = null, vd = null, err = Infinity;
+        H.forEach(h => V.forEach(v => {
+            const e = Math.abs(Math.log((h.v / v.v) / (b.w / b.h)));
+            if (e >= 0.06) return;
+            if (!hd || h.v + v.v > hd.v + vd.v || (h.v + v.v === hd.v + vd.v && e < err)) { hd = h; vd = v; err = e; }
+        }));
+        let src = hd ? 'cotas' : '';
+        if (!hd && rotLong && rotAncho) {
             err = Math.min(Math.abs(Math.log((rotLong / rotAncho) / (b.w / b.h))), Math.abs(Math.log((rotAncho / rotLong) / (b.w / b.h))));
             src = 'rotulo';
         }
@@ -3868,10 +3875,7 @@ async function parsePdfPage(lib, page, fileName, pageNum, pageCount) {
             const along = orientation === 'vertical' ? vDim : hDim;
             const across = orientation === 'vertical' ? hDim : vDim;
             if (DIAMOND_LONG_ALONG === 'ancho') { ancho = along; alto = across; } else { ancho = across; alto = along; }
-            notes.push({ lv: 'ok', t: `ROMBO ${orientation === 'vertical' ? 'VERTICAL' : 'HORIZONTAL'} EN EL PLANO (${Math.round(Math.max(mesh.ratio, 1 - mesh.ratio) * 100)}%) · MEDIDAS DEL DIBUJO` });
-            if (rotAncho && rotLong && !(rotAncho === ancho && rotLong === alto)) {
-                notes.push({ lv: 'warn', t: `EL RÓTULO DICE ANCHO_DES ${rotAncho} / LONGITUD_DES ${rotLong}: SE USÓ EL DIBUJO` });
-            }
+            notes.push({ lv: 'ok', t: `ROMBO ${orientation === 'vertical' ? 'VERTICAL' : 'HORIZONTAL'} EN EL PLANO (${Math.round(Math.max(mesh.ratio, 1 - mesh.ratio) * 100)}%) → ANCHO◆ = COTA ${orientation === 'vertical' ? 'VERTICAL' : 'HORIZONTAL'} ${along}` });
             if (!keywordMetal) notes.push({ lv: 'warn', t: 'METAL DETECTADO POR LA TEXTURA' });
         } else {
             ancho = rotAncho; alto = rotLong;
