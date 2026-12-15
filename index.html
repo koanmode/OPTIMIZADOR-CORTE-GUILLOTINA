@@ -303,6 +303,52 @@
         .pdf-flag.bad { color: #ff7b7b; }
         .pdf-swap { width: 30px !important; height: 30px !important; }
 
+        /* v8: VARIAS CHAPAS POR MÓDULO */
+        .stock-row { display: grid; grid-template-columns: 1.3fr 2fr 1fr 1fr 0.9fr; gap: 12px; align-items: end; grid-column: 1 / -1; padding-top: 12px; border-top: 1px dashed #3a3d43; }
+        .stock-mat { height: 36px; display: flex; align-items: center; font-size: 10px; font-weight: 700; color: #8fc75a; letter-spacing: 0.4px; }
+        #extra-stocks { display: contents; }
+        .stock-add-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+
+        /* v8: INGRESO LECTOR / EDITOR */
+        #login-screen {
+            position: fixed; inset: 0; z-index: 10003; display: none; align-items: center; justify-content: center;
+            background: radial-gradient(circle at 50% 30%, #262a2f 0%, #16181b 70%); padding: 24px; box-sizing: border-box;
+        }
+        .login-box { width: 100%; max-width: 560px; background: #2b2e33; border: 1px solid #3a3d43; border-radius: 16px; padding: 34px 34px 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.55); }
+        .login-title { font-size: 22px; font-weight: 700; color: #d0d0dc; letter-spacing: 0.4px; text-align: center; }
+        .login-title span { color: #78b242; }
+        .login-sub { text-align: center; font-size: 11px; font-weight: 700; color: #8f8fa1; letter-spacing: 0.6px; margin: 10px 0 24px; }
+        #login-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .login-choice {
+            background: #26292d; border: 1px solid #3a3d43; border-radius: 12px; padding: 22px 16px; cursor: pointer; color: #c2c2d0;
+            display: flex; flex-direction: column; align-items: center; gap: 10px; transition: border-color 0.15s, background-color 0.15s;
+        }
+        .login-choice:hover { border-color: #78b242; background: #2f3338; }
+        .login-choice svg { width: 34px; height: 34px; stroke: #78b242; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+        .login-choice b { font-size: 15px; letter-spacing: 1px; color: #ffffff; }
+        .login-choice small { font-size: 10px; font-weight: 600; color: #8f8fa1; letter-spacing: 0.3px; text-align: center; line-height: 1.5; }
+        #editor-login-form label { display: block; margin: 12px 0 5px; font-size: 10px; color: #8f8fa1; font-weight: 700; letter-spacing: 0.5px; }
+        #editor-login-form input { height: 40px; }
+        #login-error { display: none; color: #ff7b7b; font-size: 11px; font-weight: 700; margin-top: 10px; text-align: center; }
+        .login-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 22px; font-size: 10px; font-weight: 700; color: #8f8fa1; letter-spacing: 0.3px; }
+        #login-admin { color: #8f8fa1; cursor: pointer; text-decoration: underline dotted; }
+        #login-admin:hover { color: #8fc75a; }
+        #session-chip { display: flex; align-items: center; gap: 8px; background: #26292d; border: 1px solid #3a3d43; border-radius: 8px; padding: 0 6px 0 12px; height: 34px; }
+        #session-chip.is-editor { border-color: #4f7a2a; }
+        #session-name { font-size: 11px; font-weight: 700; letter-spacing: 0.4px; color: #a9a9b9; white-space: nowrap; }
+        #session-chip.is-editor #session-name { color: #8fc75a; }
+        #btn-logout { width: 26px; height: 26px; }
+        #btn-logout svg { width: 13px; height: 13px; }
+        body.ro .edit-only, body.ro .close-tab, body.ro .sheet-lock-btn, body.ro .tray-place { display: none !important; }
+        body.ro .draggable-part { cursor: default; }
+        body.ro .draggable-part:hover rect:not(.mesh) { stroke: none !important; }
+        body.db-saving #btn-save-project, body.db-saving #btn-update-project, body.db-saving #btn-delete-project { opacity: 0.4; pointer-events: none; }
+        .usr-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 12px; }
+        .usr-table th { text-align: left; font-size: 10px; color: #8f8fa1; font-weight: 700; letter-spacing: 0.5px; padding: 0 6px; }
+        .usr-table td { padding: 0 6px; }
+        .usr-table input[type=text] { height: 34px; }
+        .usr-table input.invalid { border-color: #e05a5a !important; }
+
         /* =========================================================
            IMPRESIÓN A4
            ========================================================= */
@@ -344,7 +390,7 @@
             #results-card { margin-top: 0 !important; }
             body > div:not(#report-modal):not(#part-context-menu) > div:not(.card) { display: none !important; }   /* fila de pestañas */
             .results-head, #layout-status { display: none !important; }
-            #hl-bar, #report-modal { display: none !important; }
+            #hl-bar, #report-modal, #login-screen, #session-chip { display: none !important; }
 
             /* Impresión del REPORTE DE PIEZAS (solo la ventana emergente) */
             body.printing-report > *:not(#report-modal) { display: none !important; }
@@ -405,6 +451,66 @@
 
     <div id="toast"></div>
 
+    <!-- v8: INGRESO LECTOR / EDITOR -->
+    <div id="login-screen">
+        <div class="login-box">
+            <div class="login-title">DATAWAVES - <span>GUILLOTINA</span></div>
+            <div class="login-sub">¿CÓMO QUERÉS INGRESAR?</div>
+            <div id="login-choices">
+                <button type="button" class="login-choice" id="btn-login-lector">
+                    <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <b>LECTOR</b>
+                    <small>SOLO ABRIR Y VER PROYECTOS.<br>NO SE MODIFICA NADA.</small>
+                </button>
+                <button type="button" class="login-choice" id="btn-login-editor">
+                    <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    <b>EDITOR</b>
+                    <small>USUARIO Y CONTRASEÑA<br>OTORGADOS POR EL ADMINISTRADOR.</small>
+                </button>
+            </div>
+            <form id="editor-login-form" autocomplete="off" style="display: none;">
+                <label for="login-user">USUARIO</label>
+                <input type="text" id="login-user" class="form-control" autocomplete="username">
+                <label for="login-pass">CONTRASEÑA</label>
+                <input type="password" id="login-pass" class="form-control" autocomplete="current-password">
+                <div id="login-error"></div>
+                <div style="display: flex; gap: 8px; margin-top: 16px;">
+                    <button type="button" class="btn-app" id="btn-login-back" style="flex: 1; background: #4a4e56; color: #fff; height: 38px;">VOLVER</button>
+                    <button type="submit" class="btn-app" id="btn-login-go" style="flex: 1; background: #78b242; color: #fff; height: 38px;">INGRESAR</button>
+                </div>
+            </form>
+            <div class="login-foot">
+                <span id="login-users-note">LA SESIÓN QUEDA ABIERTA EN ESTE NAVEGADOR HASTA QUE LA CIERRE.</span>
+                <span id="login-admin" title="Administrador: listado de metal desplegado y usuarios editores">ADMIN</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- v8: ADMIN · USUARIOS EDITORES -->
+    <div id="users-modal" class="dw-modal">
+        <div class="modal-box" style="max-width: 860px;">
+            <div class="modal-head"><span>USUARIOS EDITORES</span></div>
+            <div class="modal-body">
+                <div class="catalog-note" style="background: rgba(120,178,66,0.10); border: 1px solid #4f7a2a; color: #8fc75a;">
+                    LOS EDITORES PUEDEN MODIFICAR, GUARDAR Y ELIMINAR PROYECTOS. EL MODO LECTOR NO NECESITA USUARIO.
+                    PARA CAMBIAR UNA CONTRASEÑA, ESCRIBILA EN SU CASILLA; SI LA DEJÁS VACÍA, QUEDA LA ACTUAL.
+                </div>
+                <table class="usr-table">
+                    <thead><tr><th style="width: 20%;">USUARIO</th><th>NOMBRE</th><th style="width: 26%;">CONTRASEÑA</th><th style="width: 60px; text-align: center;">ACTIVO</th><th style="width: 44px;"></th></tr></thead>
+                    <tbody id="users-rows"></tbody>
+                </table>
+                <button type="button" class="btn-app" id="btn-users-add" style="background: #33363c; color: #8fc75a; border: 1px solid #44474e !important; margin-top: 6px;">+ AGREGAR USUARIO</button>
+            </div>
+            <div class="modal-foot">
+                <span style="font-size: 10px; color: #8f8fa1; align-self: center;">USUARIO: MINÚSCULAS, NÚMEROS, PUNTO O GUION. LA CONTRASEÑA DISTINGUE MAYÚSCULAS.</span>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn-app" id="btn-users-cancel" style="background: #4a4e56; color: #fff;">CANCELAR</button>
+                    <button type="button" class="btn-app" id="btn-users-save" style="background: #78b242; color: #fff;">GUARDAR USUARIOS</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- PIEZA RESALTADA EN LAS CHAPAS -->
     <div id="hl-bar" class="no-print"><span id="hl-bar-text"></span><button type="button" id="hl-bar-close" title="Quitar resaltado (Esc)">✕</button></div>
 
@@ -428,7 +534,10 @@
         <div class="modal-box" style="max-width: 860px;">
             <div class="modal-head">
                 <span>LISTADO DE METAL DESPLEGADO</span>
-                <button type="button" class="btn-app" id="btn-admin-logout" style="background: #4a4e56; color: #fff;" title="Bloquear el modo administrador">CERRAR SESIÓN ADMIN</button>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn-app" id="btn-open-users" style="background: #78b242; color: #fff;" title="Crear y administrar usuarios editores">USUARIOS EDITORES</button>
+                    <button type="button" class="btn-app" id="btn-admin-logout" style="background: #4a4e56; color: #fff;" title="Bloquear el modo administrador">CERRAR SESIÓN ADMIN</button>
+                </div>
             </div>
             <div class="modal-body">
                 <div id="catalog-mode-note" class="catalog-note" style="display: none;"></div>
@@ -516,22 +625,28 @@
         </div>
 
         <div style="display: flex; align-items: center; gap: 14px;">
+            <div id="session-chip" title="Sesión de este navegador">
+                <span id="session-name">SIN SESIÓN</span>
+                <button type="button" id="btn-logout" class="icon-btn icon-btn-neutral" title="Cerrar sesión (vuelve a la pantalla LECTOR / EDITOR)">
+                    <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                </button>
+            </div>
             <select id="saved-projects-select" class="form-control" style="width: 240px; height: 34px; font-size: 12px; padding: 0 10px;">
                 <option value="">-- SELECCIONAR --</option>
             </select>
 
             <div style="display: flex; align-items: center; gap: 6px; border-left: 1px solid #3a3d43; padding-left: 12px;">
-                <button id="btn-update-project" class="icon-btn" title="Actualizar" disabled>
+                <button id="btn-update-project" class="icon-btn edit-only" title="Actualizar" disabled>
                     <svg viewBox="0 0 24 24"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.73-5.73"/></svg>
                 </button>
-                <button id="btn-save-project" class="icon-btn" title="Registrar" disabled>
+                <button id="btn-save-project" class="icon-btn edit-only" title="Registrar" disabled>
                     <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
                 </button>
-                <button id="btn-delete-project" class="icon-btn" title="Eliminar" disabled>
+                <button id="btn-delete-project" class="icon-btn edit-only" title="Eliminar" disabled>
                     <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
                 <input type="file" id="import-file-input" accept=".json" style="display: none;">
-                <button id="btn-import-project" class="icon-btn" title="Importar">
+                <button id="btn-import-project" class="icon-btn edit-only" title="Importar">
                     <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
                 </button>
                 <button id="btn-export-project" class="icon-btn" title="Exportar" disabled>
@@ -575,15 +690,15 @@
         <!-- PESTAÑAS DE CHAPAS -->
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
             <div id="sheets-tabs-container" style="display: flex; gap: 6px; overflow-x: auto;"></div>
-            <button id="btn-add-sheet" class="btn-app" style="background-color: #8cc456; color: #ffffff; height: 34px;">
-                + AGREGAR OTRA CHAPA
+            <button id="btn-add-sheet" class="btn-app edit-only" style="background-color: #8cc456; color: #ffffff; height: 34px;" title="Crea un módulo nuevo (otra optimización, en otra pestaña)">
+                + NUEVO MÓDULO
             </button>
         </div>
 
         <!-- CHAPA ACTIVA -->
         <div class="card" style="padding: 22px 24px; border-radius: 12px; margin-bottom: 24px;">
 
-            <div style="display: grid; grid-template-columns: 1.3fr 2fr 1fr 1fr; gap: 12px; margin-bottom: 20px; background: #26292d; padding: 16px; border-radius: 10px;">
+            <div style="display: grid; grid-template-columns: 1.3fr 2fr 1fr 1fr 0.9fr; gap: 12px; margin-bottom: 20px; background: #26292d; padding: 16px; border-radius: 10px;">
                 <div>
                     <label style="display: block; margin-bottom: 5px; font-size: 10px; color: #8f8fa1; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;">MATERIAL</label>
                     <select id="active-sheet-material" class="form-control">
@@ -604,15 +719,24 @@
                     <label style="display: block; margin-bottom: 5px; font-size: 10px; color: #8f8fa1; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;" id="lbl-sheet-height">ALTO CHAPA (mm)</label>
                     <input type="number" id="active-sheet-height" class="form-control" min="100">
                 </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; font-size: 10px; color: #8f8fa1; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;" title="Cantidad de chapas de esta medida que hay disponibles (vacío = sin límite)">DISPONIBLES</label>
+                    <input type="number" id="active-sheet-limit" class="form-control" min="1" placeholder="SIN LÍMITE" title="Cantidad de chapas de esta medida que hay disponibles (vacío = sin límite)">
+                </div>
                 <div class="material-hint">
                     <span class="dir-icon"></span>
                     METAL DESPLEGADO: EL ROMBO MARCA EL SENTIDO DEL ENTRAMADO. LAS PIEZAS NO SE GIRAN. ELIJA EL MATERIAL DEL LISTADO; ANCHO Y ALTO SE PUEDEN CAMBIAR PARA UN RECORTE.
+                </div>
+                <div id="extra-stocks"></div>
+                <div class="stock-add-row edit-only">
+                    <button type="button" id="btn-add-stock" class="btn-app" style="background: #33363c; color: #8fc75a; border: 1px solid #4f7a2a !important; height: 32px;" title="Agrega otra medida de chapa a esta misma optimización">+ AGREGAR CHAPA A ESTE MÓDULO</button>
+                    <span style="font-size: 10px; font-weight: 600; color: #6f6f82; letter-spacing: 0.3px;">LAS PIEZAS DEL MÓDULO SE REPARTEN ENTRE TODAS SUS CHAPAS, ELIGIENDO LA QUE MEJOR SE APROVECHA.</span>
                 </div>
             </div>
 
             <div style="display: grid; grid-template-columns: 1fr auto 1.3fr; gap: 20px; align-items: start;">
                 <div style="display: flex; flex-direction: column; gap: 14px;">
-                    <div style="display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr auto; gap: 8px; align-items: end;">
+                    <div class="edit-only" style="display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr auto; gap: 8px; align-items: end;">
                         <div>
                             <label style="display: block; margin-bottom: 5px; font-size: 10px; color: #8f8fa1; font-weight: 700;">PIEZA</label>
                             <input type="text" id="part-name" class="form-control" style="height: 36px;" placeholder="Ej: C1">
@@ -637,9 +761,9 @@
                     </div>
 
                     <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px;">
-                        <button id="btn-optimize" class="btn-app" style="background-color: #78b242; color: #ffffff; height: 40px; padding: 0 22px !important; width: 100%; border-radius: 8px !important; font-size: 12px !important;">CALCULAR GUILLOTINA (ESTA CHAPA)</button>
+                        <button id="btn-optimize" class="btn-app edit-only" style="background-color: #78b242; color: #ffffff; height: 40px; padding: 0 22px !important; width: 100%; border-radius: 8px !important; font-size: 12px !important;">CALCULAR GUILLOTINA (ESTE MÓDULO)</button>
                         <button id="btn-report" class="btn-app" style="background-color: #4a4e56; color: #ffffff; height: 36px; padding: 0 22px !important; width: 100%; border-radius: 8px !important;">REPORTE DE PIEZAS</button>
-                        <button id="btn-import-pdf" class="btn-app" style="background-color: #33363c; color: #8fc75a; border: 1px solid #4f7a2a !important; height: 36px; padding: 0 22px !important; width: 100%; border-radius: 8px !important;" title="Leer piezas desde planos PDF (uno o varios)">IMPORTAR PLANOS PDF</button>
+                        <button id="btn-import-pdf" class="btn-app edit-only" style="background-color: #33363c; color: #8fc75a; border: 1px solid #4f7a2a !important; height: 36px; padding: 0 22px !important; width: 100%; border-radius: 8px !important;" title="Leer piezas desde planos PDF (uno o varios)">IMPORTAR PLANOS PDF</button>
                     </div>
                 </div>
 
@@ -656,7 +780,7 @@
                                 <th style="padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 700;">PIEZA</th>
                                 <th style="padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 700;">ANCHO<span class="dir-icon"></span> X LARGO</th>
                                 <th style="padding: 10px 12px; text-align: center; font-size: 11px; font-weight: 700;">CANT.</th>
-                                <th style="padding: 10px 12px; text-align: center; font-size: 11px; font-weight: 700;">ACCIONES</th>
+                                <th class="edit-only" style="padding: 10px 12px; text-align: center; font-size: 11px; font-weight: 700;">ACCIONES</th>
                             </tr>
                         </thead>
                         <tbody id="parts-table-body"></tbody>
@@ -678,9 +802,10 @@
 <script>
 // =========================================================
 // DATAWAVES GUILLOTINE OPTIMIZER 2D
+// v8 · Guardado verificado · Varias chapas por módulo · Acceso LECTOR / EDITOR
 // v7 · Aviso al recargar con cambios sin guardar · Multiplicador del listado por pestaña · Importación de piezas desde planos PDF (chapa agrupada por material/espesor; metal desplegado sin agrupar)
 // =========================================================
-const APP_VERSION = 'v7';
+const APP_VERSION = 'v8';
 
 const SUPABASE_URL = 'https://sksanvauywgjxmxujicl.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_2fuRdNLrO24nN5HA6e8lmw_v6IYVleX';
@@ -795,7 +920,15 @@ function rotationAllowedFor(moduleId) {
 }
 
 function normalizeModules(list) {
-    list.forEach(m => { if (m.material !== 'metal') m.material = 'chapa'; if (!Array.isArray(m.partsList)) m.partsList = []; m.multiplier = getMult(m); });
+    list.forEach(m => {
+        if (m.material !== 'metal') m.material = 'chapa';
+        if (!Array.isArray(m.partsList)) m.partsList = [];
+        m.multiplier = getMult(m);
+        m.extraStocks = (Array.isArray(m.extraStocks) ? m.extraStocks : [])
+            .filter(s => s && Number(s.width) > 0 && Number(s.height) > 0)
+            .map((s, i) => ({ id: String(s.id || ('s' + i)), desc: String(s.desc || `Chapa ${i + 2}`), width: Number(s.width), height: Number(s.height), catalogCode: s.catalogCode || null, limit: posInt(s.limit) }));
+        m.stockLimit = posInt(m.stockLimit);
+    });
     return list;
 }
 
@@ -812,6 +945,7 @@ function updateMaterialUI() {
     document.getElementById('active-sheet-desc').style.display = metal ? 'none' : '';
     document.getElementById('active-sheet-catalog').style.display = metal ? '' : 'none';
     if (metal) renderCatalogSelect();
+    renderStocksUI();
 }
 
 /** Nombre por defecto según material ("Chapa 2" ↔ "Metal desplegado 2"); los nombres personalizados no se tocan. */
@@ -913,7 +1047,11 @@ function updateButtonStates() {
     document.getElementById('btn-update-project').disabled = !(currentLoadedId && valid);
 
     const hasSel = !!(select && select.value !== '');
-    document.getElementById('btn-delete-project').disabled = !hasSel;
+    if (savingNow || isReadOnly()) {
+        document.getElementById('btn-save-project').disabled = true;
+        document.getElementById('btn-update-project').disabled = true;
+    }
+    document.getElementById('btn-delete-project').disabled = !hasSel || savingNow || isReadOnly();
     document.getElementById('btn-export-project').disabled = !hasSel;
 }
 
@@ -931,7 +1069,7 @@ function renderTabs() {
         div.className = `sheet-tab ${sheet.id === activeSheetId ? 'active' : ''}`;
         div.innerHTML = `
             ${isMetal(sheet) ? `<span class="tab-icon" title="Metal desplegado">${DIAMOND_ICON}</span>` : ''}
-            <span>${esc(sheet.desc.toUpperCase())} (${sheet.width} x ${sheet.height} mm)${getMult(sheet) > 1 ? ` · ×${getMult(sheet)}` : ''}</span>
+            <span>${esc(sheet.desc.toUpperCase())} (${sheet.width} x ${sheet.height} mm${(sheet.extraStocks || []).length ? ` +${sheet.extraStocks.length} CHAPA${sheet.extraStocks.length > 1 ? 'S' : ''}` : ''})${getMult(sheet) > 1 ? ` · ×${getMult(sheet)}` : ''}</span>
             ${sheetsList.length > 1 ? `<span class="close-tab" data-id="${sheet.id}">&times;</span>` : ''}
         `;
         div.addEventListener('click', (e) => {
@@ -963,6 +1101,7 @@ function loadActiveSheetForm() {
 }
 
 document.getElementById('btn-add-sheet').addEventListener('click', () => {
+    if (editGuard()) return;
     const newId = Date.now();
     sheetsList.push(newModule(newId, sheetsList.length + 1));
     activeSheetId = newId;
@@ -975,8 +1114,8 @@ document.getElementById('btn-add-sheet').addEventListener('click', () => {
 });
 
 function removeSheet(id) {
-    if (sheetsList.length <= 1) return;
-    if (!window.confirm('¿ESTÁ SEGURO DE ELIMINAR ESTA CHAPA Y TODAS SUS PIEZAS?')) return;
+    if (sheetsList.length <= 1 || editGuard()) return;
+    if (!window.confirm('¿ESTÁ SEGURO DE ELIMINAR ESTE MÓDULO Y TODAS SUS PIEZAS?')) return;
     sheetsList = sheetsList.filter(s => s.id !== id);
     currentProgramsState = currentProgramsState.filter(p => p.sheet.moduleId !== id);
     unplacedTray = unplacedTray.filter(t => t.moduleId !== id);
@@ -1001,7 +1140,7 @@ document.getElementById('active-sheet-material').addEventListener('change', (e) 
     document.getElementById('active-sheet-width').value = mod.width;
     document.getElementById('active-sheet-height').value = mod.height;
     if (isMetal(mod)) {
-        const onlyRotated = mod.partsList.filter(p => !(p.width <= mod.width && p.height <= mod.height));
+        const onlyRotated = mod.partsList.filter(p => !fitsModule(mod, p.width, p.height).straight);
         if (onlyRotated.length) {
             toast(`ATENCIÓN: ${onlyRotated.map(p => p.name.toUpperCase()).join(', ')} SOLO ENTRA(N) GIRADA(S). EN METAL DESPLEGADO NO SE GIRAN: REVISE ANCHO/ALTO.`, 5000);
         }
@@ -1044,13 +1183,18 @@ async function populateSavedProjectsDropdown(keepSelected = true) {
     if (!select || !supabaseClient) { updateButtonStates(); return; }
 
     const previousValue = select.value;
-    const { data, error } = await supabaseClient
-        .from('guillotine_projects')
-        .select('doc_name')
-        .order('updated_at', { ascending: false });
+    let data, error;
+    try {
+        ({ data, error } = await withTimeout(supabaseClient
+            .from('guillotine_projects')
+            .select('doc_name')
+            .order('updated_at', { ascending: false }), 15000));
+    } catch (err) { error = err; }
 
-    if (error) { console.error('Error al cargar proyectos de Supabase:', error); return; }
+    if (error) { console.error('Error al cargar proyectos de Supabase:', error); toast('NO SE PUDO LEER LA LISTA DE PROYECTOS: ' + dbErrText(error), 4500); return; }
 
+    const seenNames = new Set();
+    data = (data || []).filter(row => row.doc_name && !isSysDoc(row.doc_name) && !seenNames.has(row.doc_name) && seenNames.add(row.doc_name));
     select.innerHTML = '<option value="">-- SELECCIONAR --</option>';
     data.forEach(row => {
         const option = document.createElement('option');
@@ -1069,8 +1213,17 @@ function initRealtimeSync() {
     if (!supabaseClient) return;
     supabaseClient
         .channel('public:guillotine_projects')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'guillotine_projects' }, () => {
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'guillotine_projects' }, (payload) => {
+            const rowNew = payload && payload.new, rowOld = payload && payload.old;
+            const name = (rowNew && rowNew.doc_name) || (rowOld && rowOld.doc_name);
+            if (name === USERS_DOC) { loadUsers().then(validateSession); return; }
             populateSavedProjectsDropdown(true);
+            // El registro abierto cambió desde otra PC
+            if (name && name === currentLoadedId && rowNew && rowNew.updated_at && !savingNow &&
+                !(loadedUpdatedAt && sameTime(rowNew.updated_at, loadedUpdatedAt))) {
+                if (isReadOnly()) { loadProjectData(name); toast('EL PROYECTO SE ACTUALIZÓ DESDE OTRA PC: SE RECARGÓ.', 3500); }
+                else toast('ATENCIÓN: OTRO USUARIO GUARDÓ CAMBIOS EN ESTE PROYECTO. SI ACTUALIZA, SE LE PREGUNTARÁ ANTES DE REEMPLAZARLOS.', 6000);
+            }
         })
         .subscribe();
 }
@@ -1082,7 +1235,7 @@ document.getElementById('btn-colorblind-mode').addEventListener('click', () => {
     const btn = document.getElementById('btn-colorblind-mode');
     btn.classList.toggle('active-mode', isColorBlindMode);
 
-    if (programsOfModule(activeSheetId).length > 0 || getActiveSheet().partsList.length === 0) renderFinalResults();
+    if (isReadOnly() || programsOfModule(activeSheetId).length > 0 || getActiveSheet().partsList.length === 0) renderFinalResults();
     else runOptimizer(activeSheetId);
 });
 
@@ -1090,7 +1243,8 @@ let lastSelectedValue = '';
 
 document.getElementById('saved-projects-select').addEventListener('change', async function () {
     const selectedDoc = this.value;
-    const hasProgress = document.getElementById('project-name').value.trim().length > 0 || hasAnyParts();
+    // En modo lector no se modifica nada: se cambia de proyecto sin preguntar
+    const hasProgress = isEditor() && (document.getElementById('project-name').value.trim().length > 0 || hasAnyParts());
 
     if (selectedDoc === '') {
         if (hasProgress && !window.confirm('¿CREAR UN NUEVO PROYECTO? SE PERDERÁ EL PROGRESO NO GUARDADO.')) {
@@ -1122,7 +1276,8 @@ document.getElementById('saved-projects-select').addEventListener('change', asyn
 function moduleSignature(m) {
     return `${m.id}:${m.material || 'chapa'}:${m.width}x${m.height}[` +
         (m.partsList || []).map(p => `${p.name}|${p.width}|${p.height}|${p.qty}`).join(';') + ']' +
-        (getMult(m) !== 1 ? `x${getMult(m)}` : '');
+        (getMult(m) !== 1 ? `x${getMult(m)}` : '') +
+        ((m.extraStocks || []).length || posInt(m.stockLimit) ? '{' + moduleStocks(m).map(s => `${s.id}=${s.width}x${s.height}#${s.limit || ''}`).join(',') + '}' : '');
 }
 
 /** Formato de firma de la versión 1 (todas las chapas juntas, sin material). */
@@ -1174,7 +1329,8 @@ function staleModuleNames() {
 function normalizeProgram(p) {
     const mod = getModule(p.sheet.moduleId);
     if (!mod) return;
-    p.sheet.desc = mod.desc;
+    const st = stockOf(mod, p.sheet.stockId);
+    p.sheet.desc = st ? st.desc : mod.desc;
     p.sheet.material = mod.material;
     if (typeof p.sheet.swapped !== 'boolean') p.sheet.swapped = mod.height > mod.width;
     if (typeof p.sheet.lockExit !== 'boolean') p.sheet.lockExit = true;
@@ -1209,6 +1365,7 @@ function restoreLayout(layout) {
 function updateStaleBanner() {
     const el = document.getElementById('layout-status');
     if (!el) return;
+    if (isReadOnly()) { el.style.display = 'none'; return; }   // el lector no calcula ni guarda
     const activeStale = isModuleStale(activeSheetId);
     if (activeStale) {
         el.style.display = 'block';
@@ -1224,21 +1381,6 @@ function updateStaleBanner() {
     } else {
         el.style.display = 'none';
     }
-}
-
-/**
- * Inserta/actualiza el registro. Si la columna "layout" todavía no existe en Supabase,
- * guarda igual el resto y avisa (el acomodamiento queda sin guardar).
- */
-async function writeProjectRow(method, row) {
-    let { error } = await supabaseClient.from('guillotine_projects')[method]([row]);
-    let layoutColumnMissing = false;
-    if (error && /layout/i.test(error.message || '') && 'layout' in row) {
-        layoutColumnMissing = true;
-        const { layout, ...rest } = row;
-        ({ error } = await supabaseClient.from('guillotine_projects')[method]([rest]));
-    }
-    return { error, layoutColumnMissing };
 }
 
 function layoutSaveNote(layout, layoutColumnMissing) {
@@ -1284,15 +1426,22 @@ function applyLoadedProject(docName, sheets, orderData, layout) {
 
 async function loadProjectData(selectedDoc) {
     if (!requireDb()) return;
-    const { data, error } = await supabaseClient
-        .from('guillotine_projects').select('*').eq('doc_name', selectedDoc).single();
+    let rows, error;
+    try {
+        ({ data: rows, error } = await withTimeout(supabaseClient
+            .from('guillotine_projects').select('*').eq('doc_name', selectedDoc).order('updated_at', { ascending: false })));
+    } catch (err) { error = err; }
 
-    if (error || !data) { alert('NO SE PUDO OBTENER EL DOCUMENTO DESDE LA NUBE.'); return; }
+    if (error || !rows || !rows.length) { alert('NO SE PUDO OBTENER EL DOCUMENTO DESDE LA NUBE.' + (error ? '\n' + dbErrText(error) : '')); return; }
+    const data = rows[0];
     applyLoadedProject(data.doc_name, data.sheets_list, data.order_data, data.layout);
+    loadedUpdatedAt = data.updated_at || null;
+    if (rows.length > 1) toast(`ATENCIÓN: HAY ${rows.length} COPIAS DE ESTE REGISTRO EN LA BASE. SE ABRIÓ LA MÁS RECIENTE; AL ACTUALIZAR QUEDAN TODAS IGUALES.`, 6500);
 }
 
 function executeNewProjectReset() {
     currentLoadedId = null;
+    loadedUpdatedAt = null;
     currentProgramsState = [];
     unplacedTray = [];
     programsBasisMap = {};
@@ -1314,95 +1463,21 @@ function executeNewProjectReset() {
     markProjectSaved();
 }
 
-document.getElementById('btn-save-project').addEventListener('click', async () => {
-    if (!requireDb()) return;
-    const ofVal = document.getElementById('doc-of').value.trim();
-    const docName = formatDocNameWithOF(document.getElementById('project-name').value.trim(), ofVal).toUpperCase();
-    document.getElementById('project-name').value = docName;
-
-    if (!docName || !hasAnyParts()) { alert('DEBE INGRESAR UN NOMBRE Y AL MENOS UNA PIEZA EN ALGUNA CHAPA.'); return; }
-
-    const { data: existing } = await supabaseClient
-        .from('guillotine_projects').select('doc_name').eq('doc_name', docName).maybeSingle();
-    if (existing) { alert('YA EXISTE UN REGISTRO CON ESTE NOMBRE EN LA NUBE.'); return; }
-
-    const layout = buildLayoutPayload();
-    const { error, layoutColumnMissing } = await writeProjectRow('insert', {
-        doc_name: docName, sheets_list: sheetsList, order_data: getOrderData(),
-        layout, updated_at: new Date().toISOString()
-    });
-    if (error) { alert('ERROR AL GUARDAR EN LA NUBE: ' + error.message); return; }
-
-    currentLoadedId = docName;
-    if (layout && !layoutColumnMissing) clearSavedManualEdits();
-    markProjectSaved();
-    currentProjectNameState = docName;
-    renderFinalResults();
-    await populateSavedProjectsDropdown(false);
-    document.getElementById('saved-projects-select').value = docName;
-    lastSelectedValue = docName;
-    updateButtonStates();
-    alert(`EL REGISTRO "${docName}" HA SIDO GUARDADO EN LA NUBE EXITOSAMENTE.` + layoutSaveNote(layout, layoutColumnMissing));
-});
-
-document.getElementById('btn-update-project').addEventListener('click', async () => {
-    if (!requireDb()) return;
-    const ofVal = document.getElementById('doc-of').value.trim();
-    const docName = formatDocNameWithOF(document.getElementById('project-name').value.trim(), ofVal).toUpperCase();
-    document.getElementById('project-name').value = docName;
-
-    if (!docName || !hasAnyParts() || !currentLoadedId) { alert('NO HAY UN REGISTRO CARGADO PARA ACTUALIZAR.'); return; }
-    if (!window.confirm('¿ACTUALIZAR ESTE REGISTRO EN LA NUBE?')) return;
-
-    // Primero se escribe el nuevo; recién si sale bien se borra el nombre viejo (evita perder datos)
-    const layout = buildLayoutPayload();
-    const { error, layoutColumnMissing } = await writeProjectRow('upsert', {
-        doc_name: docName, sheets_list: sheetsList, order_data: getOrderData(),
-        layout, updated_at: new Date().toISOString()
-    });
-    if (error) { alert('ERROR AL ACTUALIZAR: ' + error.message); return; }
-
-    if (currentLoadedId !== docName) {
-        await supabaseClient.from('guillotine_projects').delete().eq('doc_name', currentLoadedId);
-    }
-
-    currentLoadedId = docName;
-    if (layout && !layoutColumnMissing) clearSavedManualEdits();
-    markProjectSaved();
-    currentProjectNameState = docName;
-    renderFinalResults();
-    await populateSavedProjectsDropdown(false);
-    document.getElementById('saved-projects-select').value = docName;
-    lastSelectedValue = docName;
-    updateButtonStates();
-    alert(`EL REGISTRO "${docName}" FUE ACTUALIZADO CON ÉXITO.` + layoutSaveNote(layout, layoutColumnMissing));
-});
-
-document.getElementById('btn-delete-project').addEventListener('click', async () => {
-    if (!requireDb()) return;
-    const selectedDoc = document.getElementById('saved-projects-select').value;
-    if (!selectedDoc) return;
-    if (!window.confirm(`¿ELIMINAR "${selectedDoc}" DE LA NUBE PARA TODOS?`)) return;
-
-    const { error } = await supabaseClient.from('guillotine_projects').delete().eq('doc_name', selectedDoc);
-    if (error) { alert('ERROR AL ELIMINAR: ' + error.message); return; }
-
-    if (currentLoadedId === selectedDoc) { currentLoadedId = null; clearOrderDataFields(); }
-
-    await populateSavedProjectsDropdown(false);
-    document.getElementById('saved-projects-select').value = '';
-    lastSelectedValue = '';
-    updateButtonStates();
-    alert(`EL REGISTRO "${selectedDoc}" FUE ELIMINADO CON ÉXITO.`);
-});
+document.getElementById('btn-save-project').addEventListener('click', () => saveProjectFlow('insert'));
+document.getElementById('btn-update-project').addEventListener('click', () => saveProjectFlow('update'));
+document.getElementById('btn-delete-project').addEventListener('click', deleteProjectFlow);
 
 document.getElementById('btn-export-project').addEventListener('click', async () => {
     if (!requireDb()) return;
     const selectedDoc = document.getElementById('saved-projects-select').value;
     if (!selectedDoc) return;
 
-    const { data, error } = await supabaseClient.from('guillotine_projects').select('*').eq('doc_name', selectedDoc).single();
-    if (error || !data) return;
+    let rows, error;
+    try {
+        ({ data: rows, error } = await withTimeout(supabaseClient.from('guillotine_projects').select('*').eq('doc_name', selectedDoc).order('updated_at', { ascending: false }).limit(1)));
+    } catch (err) { error = err; }
+    const data = rows && rows[0];
+    if (error || !data) { alert('NO SE PUDO LEER EL REGISTRO PARA EXPORTAR.' + (error ? '\n' + dbErrText(error) : '')); return; }
 
     const exportObject = {
         docName: data.doc_name, sheetsList: data.sheets_list,
@@ -1420,6 +1495,7 @@ document.getElementById('btn-export-project').addEventListener('click', async ()
 });
 
 document.getElementById('btn-import-project').addEventListener('click', () => {
+    if (editGuard()) return;
     document.getElementById('import-file-input').click();
 });
 
@@ -1429,33 +1505,11 @@ document.getElementById('import-file-input').addEventListener('change', function
 
     const reader = new FileReader();
     reader.onload = async function (evt) {
-        try {
-            const project = JSON.parse(evt.target.result);
-            if (!project.docName || !Array.isArray(project.sheetsList)) { alert('ARCHIVO INVÁLIDO.'); return; }
-            if (!requireDb()) return;
-
-            const docName = project.docName.toUpperCase();
-            const layout = project.layout || null;
-            const { error, layoutColumnMissing } = await writeProjectRow('upsert', {
-                doc_name: docName, sheets_list: project.sheetsList, order_data: project.orderData || {},
-                layout, updated_at: new Date().toISOString()
-            });
-            if (error) { alert('ERROR AL SUBIR: ' + error.message); return; }
-            if (layout && layoutColumnMissing) alert('ATENCIÓN: EL ACOMODAMIENTO DEL ARCHIVO NO SE SUBIÓ PORQUE FALTA LA COLUMNA "layout" EN SUPABASE.');
-
-            await populateSavedProjectsDropdown(false);
-            document.getElementById('saved-projects-select').value = docName;
-            lastSelectedValue = docName;
-            updateButtonStates();
-
-            if (window.confirm(`REGISTRO "${docName}" IMPORTADO. ¿CARGAR AHORA?`)) {
-                applyLoadedProject(docName, project.sheetsList, project.orderData, layout);
-            }
-        } catch (err) {
-            alert('ERROR: ' + err.message);
-        } finally {
-            e.target.value = '';
-        }
+        let project = null;
+        try { project = JSON.parse(evt.target.result); }
+        catch (err) { alert('ARCHIVO INVÁLIDO: ' + err.message); }
+        finally { e.target.value = ''; }
+        if (project) await importProjectFlow(project);
     };
     reader.readAsText(file);
 });
@@ -1480,14 +1534,14 @@ document.getElementById('btn-add-part').addEventListener('click', () => {
         return;
     }
 
-    const fitsStraight = width <= sheet.width && height <= sheet.height;
-    const fitsRotated = height <= sheet.width && width <= sheet.height;
-    if (!fitsStraight && !fitsRotated) {
-        alert(`LA PIEZA EXCEDE LAS DIMENSIONES DE ESTA CHAPA (${sheet.width} x ${sheet.height} mm).`);
+    if (editGuard()) return;
+    const fit = fitsModule(sheet, width, height);
+    if (!fit.straight && !fit.rotated) {
+        alert(`LA PIEZA EXCEDE LAS DIMENSIONES DE LAS CHAPAS DE ESTE MÓDULO (${stocksDimsText(sheet)} mm).`);
         return;
     }
-    if (!fitsStraight && isMetal(sheet)) {
-        alert(`EN METAL DESPLEGADO LAS PIEZAS NO GIRAN Y ESTA SOLO ENTRA GIRADA (CHAPA ${sheet.width} x ${sheet.height} mm). REVISE ANCHO/ALTO RESPECTO DEL SENTIDO DEL ROMBO.`);
+    if (!fit.straight && isMetal(sheet)) {
+        alert(`EN METAL DESPLEGADO LAS PIEZAS NO GIRAN Y ESTA SOLO ENTRA GIRADA (CHAPAS ${stocksDimsText(sheet)} mm). REVISE ANCHO/ALTO RESPECTO DEL SENTIDO DEL ROMBO.`);
         return;
     }
 
@@ -1527,7 +1581,7 @@ function renderPartsTable() {
             <td style="padding: 11px 12px; font-size: 12px;"><span class="piece-link" data-name="${esc(part.name)}" data-mod="${sheet.id}" title="Ver esta pieza en las chapas" style="${rowStyle}">${esc(part.name.toUpperCase())}</span></td>
             <td style="padding: 11px 12px; font-size: 12px;"><span style="${rowStyle}">${part.width} x ${part.height} mm</span></td>
             <td style="padding: 11px 12px; font-size: 12px; text-align: center;"><span style="${rowStyle}">${getMult(sheet) > 1 ? `${part.qty} × ${getMult(sheet)} = <strong style="color: ${isEditing ? '#ffffff' : '#8fc75a'};">${totalQty(sheet, part)}</strong>` : part.qty}</span></td>
-            <td style="padding: 7px 12px; text-align: center;">
+            <td class="edit-only" style="padding: 7px 12px; text-align: center;">
                 <div style="display: inline-flex; gap: 6px; justify-content: center; align-items: center;">
                     <button class="icon-btn btn-action-edit" data-index="${index}" title="${isEditing ? 'Cancelar' : 'Editar'}">
                         <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
@@ -1551,6 +1605,7 @@ function renderPartsTable() {
 }
 
 function editPart(index) {
+    if (editGuard()) return;
     const sheet = getActiveSheet();
     const addBtn = document.getElementById('btn-add-part');
 
@@ -1574,6 +1629,7 @@ function editPart(index) {
 }
 
 function confirmRemovePart(index) {
+    if (editGuard()) return;
     const sheet = getActiveSheet();
     const part = sheet.partsList[index];
     if (!window.confirm(`¿ELIMINAR LA PIEZA "${part.name.toUpperCase()}" DE ESTA CHAPA?`)) return;
@@ -1601,33 +1657,37 @@ function getPartColor(name) {
 // BANDEJA DE PIEZAS SIN UBICAR
 // =========================================================
 
-function addToTray(part, qty, moduleId, noFit = false) {
+/** part: { name, uw, uh } (medidas cargadas). Entradas viejas sin uw/uh siguen funcionando con w/h. */
+function addToTray(part, qty, moduleId, noFit = false, reason = '') {
     if (qty <= 0) return;
+    const uw = part.uw ?? part.w, uh = part.uh ?? part.h;
     const found = unplacedTray.find(t =>
         t.name === part.name && t.moduleId === moduleId && t.noFit === noFit &&
-        t.w === part.w && t.h === part.h && !!t.rot === !!part.rot
+        (t.uw ?? t.w) === uw && (t.uh ?? t.h) === uh && (t.reason || '') === reason
     );
     if (found) found.qty += qty;
-    else unplacedTray.push({ name: part.name, w: part.w, h: part.h, qty, moduleId, noFit, rot: !!part.rot });
+    else unplacedTray.push({ name: part.name, uw, uh, w: uw, h: uh, qty, moduleId, noFit, reason, rot: false });
 }
 
 function placeFromTray(trayIdx) {
+    if (editGuard()) return;
     const entry = unplacedTray[trayIdx];
     if (!entry) return;
-
-    const oris = [{ w: entry.w, h: entry.h }];
-    if (rotationAllowedFor(entry.moduleId) && entry.w !== entry.h) oris.push({ w: entry.h, h: entry.w });
+    const hasUser = entry.uw !== undefined && entry.uh !== undefined;
 
     for (let p = 0; p < currentProgramsState.length; p++) {
         const prog = currentProgramsState[p];
         if (prog.count !== 1 || prog.sheet.moduleId !== entry.moduleId) continue;
         const sheet = prog.sheet;
+        // Orientación en el dibujo de esa chapa (la chapa se dibuja apaisada)
+        const base = hasUser ? (sheet.swapped ? { w: entry.uh, h: entry.uw } : { w: entry.uw, h: entry.uh }) : { w: entry.w, h: entry.h };
+        const oris = [{ ...base, rot: hasUser ? false : !!entry.rot }];
+        if (rotationAllowedFor(entry.moduleId) && base.w !== base.h) oris.push({ w: base.h, h: base.w, rot: hasUser ? true : !entry.rot });
         for (const ori of oris) {
             if (ori.w > sheet.width || ori.h > sheet.height) continue;
-            const rotFromTray = ori !== oris[0] ? !entry.rot : !!entry.rot;
             const pos = nearestValidPos([{ rx: 0, ry: 0, w: ori.w, h: ori.h }], { x: 0, y: 0 }, sheet.width, sheet.height, sheet.placedItems);
             if (pos) {
-                sheet.placedItems.push({ name: entry.name, w: ori.w, h: ori.h, x: pos.x, y: pos.y, rot: rotFromTray });
+                sheet.placedItems.push({ name: entry.name, w: ori.w, h: ori.h, x: pos.x, y: pos.y, rot: ori.rot });
                 entry.qty--;
                 if (entry.qty <= 0) unplacedTray.splice(trayIdx, 1);
                 selectedItemsMap = { [`${p}-${sheet.placedItems.length - 1}`]: true };
@@ -1638,7 +1698,7 @@ function placeFromTray(trayIdx) {
             }
         }
     }
-    toast('NO HAY HUECO LIBRE PARA ESTA PIEZA EN LOS PROGRAMAS INDIVIDUALES DE ESTA CHAPA (LOS AGRUPADOS ×N NO RECIBEN PIEZAS SUELTAS).', 4200);
+    toast('NO HAY HUECO LIBRE PARA ESTA PIEZA EN LOS PROGRAMAS INDIVIDUALES DE ESTE MÓDULO (LOS AGRUPADOS ×N NO RECIBEN PIEZAS SUELTAS).', 4200);
 }
 
 // =========================================================
@@ -1646,6 +1706,7 @@ function placeFromTray(trayIdx) {
 // =========================================================
 
 document.getElementById('btn-optimize').addEventListener('click', () => {
+    if (editGuard()) return;
     const mod = getActiveSheet();
     if (mod.partsList.length === 0) { alert('DEBE AGREGAR AL MENOS UNA PIEZA EN ESTA CHAPA PARA CALCULAR.'); return; }
     if (manualEditsSet.has(mod.id) && programsOfModule(mod.id).length > 0 &&
@@ -1666,35 +1727,45 @@ function runOptimizer(moduleId, opts = {}) {
     currentProgramsState = currentProgramsState.filter(p => p.sheet.moduleId !== moduleId);
     unplacedTray = unplacedTray.filter(t => t.moduleId !== moduleId);
 
-    // La chapa se dibuja siempre apaisada. Si se giró, se giran también las piezas
-    // para que la orientación (y el sentido del rombo) siga siendo relativa a la chapa.
-    const swapped = mod.height > mod.width;
-    const W = Math.max(mod.width, mod.height);
-    const H = Math.min(mod.width, mod.height);
-
-    const queue = mod.partsList.map(p => ({
-        name: p.name,
-        w: swapped ? p.height : p.width,
-        h: swapped ? p.width : p.height,
-        qty: totalQty(mod, p)
-    }));
-
-    queue.forEach(p => {
-        const fits = (p.w <= W && p.h <= H) || (allowRotation && p.h <= W && p.w <= H);
-        if (!fits) { addToTray(p, p.qty, mod.id, true); p.qty = 0; }
+    // Piezas en medidas cargadas; las que no entran en ninguna chapa del módulo van a la bandeja
+    const queueU = mod.partsList.map(p => ({ name: p.name, uw: p.width, uh: p.height, qty: totalQty(mod, p) }));
+    queueU.forEach(p => {
+        if (!fitsModule(mod, p.uw, p.uh).any) { addToTray(p, p.qty, mod.id, true); p.qty = 0; }
     });
+    const stocks = moduleStocks(mod).filter(st => st.width > 0 && st.height > 0);
+    let generated = [];
+    let stockShort = 0;
 
-    // Corte guillotina real: cada corte atraviesa de punta a punta la zona que divide
-    const result = guillotineOptimize(W, H, queue.filter(p => p.qty > 0), allowRotation);
-    const generated = result.sheets.map(items => ({
-        width: W, height: H, desc: mod.desc, moduleId: mod.id, material: mod.material, swapped,
-        lockExit: true, placedItems: items.map(it => ({ name: it.name, w: it.w, h: it.h, x: it.x, y: it.y, rot: !!it.rot }))
-    }));
-    result.unplaced.forEach(p => addToTray(p, 1, mod.id, true));
+    if (stocks.length === 1 && !stocks[0].limit) {
+        // UNA SOLA CHAPA: motor de siempre (prueba todas las estrategias y elige la mejor solución completa).
+        // La chapa se dibuja siempre apaisada. Si se giró, se giran también las piezas
+        // para que la orientación (y el sentido del rombo) siga siendo relativa a la chapa.
+        const st = stocks[0];
+        const swapped = st.height > st.width;
+        const W = Math.max(st.width, st.height);
+        const H = Math.min(st.width, st.height);
+        const queue = queueU.filter(p => p.qty > 0).map(p => ({ name: p.name, w: swapped ? p.uh : p.uw, h: swapped ? p.uw : p.uh, qty: p.qty }));
+        // Corte guillotina real: cada corte atraviesa de punta a punta la zona que divide
+        const result = guillotineOptimize(W, H, queue, allowRotation);
+        generated = result.sheets.map(items => ({
+            width: W, height: H, desc: st.desc, moduleId: mod.id, material: mod.material, swapped, stockId: st.id,
+            lockExit: true, placedItems: items.map(it => ({ name: it.name, w: it.w, h: it.h, x: it.x, y: it.y, rot: !!it.rot }))
+        }));
+        result.unplaced.forEach(p => addToTray({ name: p.name, uw: swapped ? p.h : p.w, uh: swapped ? p.w : p.h }, 1, mod.id, true));
+    } else {
+        // VARIAS CHAPAS (o cantidad limitada): chapa por chapa se elige la medida que mejor se aprovecha
+        const result = multiStockOptimize(stocks, queueU.filter(p => p.qty > 0), allowRotation);
+        generated = result.sheets.map(r => ({
+            width: r.W, height: r.H, desc: r.st.desc, moduleId: mod.id, material: mod.material, swapped: r.swapped, stockId: r.st.id,
+            lockExit: true, placedItems: r.placed.map(it => ({ name: it.name, w: it.w, h: it.h, x: it.x, y: it.y, rot: !!it.rot }))
+        }));
+        result.unplaced.forEach(p => addToTray({ name: p.name, uw: p.uw, uh: p.uh }, 1, mod.id, false, 'stock'));
+        stockShort = result.unplaced.length;
+    }
 
     const grouped = [];
     generated.forEach(sheet => {
-        const signature = `${sheet.moduleId}_${sheet.width}x${sheet.height}_` +
+        const signature = `${sheet.moduleId}_${sheet.stockId || 'main'}_${sheet.width}x${sheet.height}_` +
             sheet.placedItems.map(it => `${it.name}-${it.w}x${it.h}-${it.x},${it.y}`).sort().join('|');
         const found = grouped.find(g => g.signature === signature);
         if (found) found.count++;
@@ -1713,7 +1784,8 @@ function runOptimizer(moduleId, opts = {}) {
     if (!opts.silent) {
         renderFinalResults();
         const noFit = unplacedTray.filter(t => t.noFit && t.moduleId === moduleId).reduce((a, t) => a + t.qty, 0);
-        if (noFit > 0) toast(`ATENCIÓN: ${noFit} PIEZA(S) NO ENTRAN EN ESTA CHAPA${metal ? ' SIN GIRAR' : ''}. VER BANDEJA.`, 4500);
+        if (noFit > 0) toast(`ATENCIÓN: ${noFit} PIEZA(S) NO ENTRAN EN LAS CHAPAS DE ESTE MÓDULO${metal ? ' SIN GIRAR' : ''}. VER BANDEJA.`, 4500);
+        else if (stockShort > 0) toast(`ATENCIÓN: NO ALCANZAN LAS CHAPAS DISPONIBLES: ${stockShort} PIEZA(S) QUEDARON EN LA BANDEJA.`, 5000);
     }
 }
 
@@ -1793,7 +1865,7 @@ function gPackOneSheet(W, H, pieces, allowRotation, rectChoice, splitRule) {
 
         const F = free[best.i];
         const { w, h } = best.o;
-        placed.push({ name: p.name, w, h, x: F.x, y: F.y, rot: best.o.rot });
+        placed.push({ name: p.name, w, h, x: F.x, y: F.y, rot: best.o.rot, uid: p.uid });
 
         const horiz = gSplitHorizontal(splitRule, F, w, h);
         const bottom = horiz ? { x: F.x, y: F.y + h, w: F.w, h: F.h - h } : { x: F.x, y: F.y + h, w: w, h: F.h - h };
@@ -2133,12 +2205,12 @@ function renderTrayHtml(moduleIds) {
                 ${rows.map(({ t, i }) => `
                     <tr>
                         <td style="padding: 4px 14px 4px 0; font-weight: bold; color: #d0d0dc;"><span class="piece-link" data-name="${esc(t.name)}" data-mod="${t.moduleId}" title="Ver esta pieza en las chapas">${esc(t.name.toUpperCase())}</span></td>
-                        <td style="padding: 4px 14px 4px 0; color: #c2c2d0;">${t.w} x ${t.h} mm</td>
+                        <td style="padding: 4px 14px 4px 0; color: #c2c2d0;">${t.uw ?? t.w} x ${t.uh ?? t.h} mm</td>
                         <td style="padding: 4px 14px 4px 0; color: #c2c2d0;">× ${t.qty}</td>
                         <td style="padding: 4px 0;">
                             ${t.noFit
-                                ? `<span style="color: #ff6b6b; font-weight: 700;">NO ENTRA EN LA CHAPA${isMetal(getModule(t.moduleId)) ? ' (SIN GIRAR)' : ''}</span>`
-                                : `<button class="btn-app tray-place" data-idx="${i}" style="background: #78b242; color: #ffffff;">UBICAR EN HUECO LIBRE</button>`}
+                                ? `<span style="color: #ff6b6b; font-weight: 700;">NO ENTRA EN LAS CHAPAS DEL MÓDULO${isMetal(getModule(t.moduleId)) ? ' (SIN GIRAR)' : ''}</span>`
+                                : `${t.reason === 'stock' ? '<span style="color: #f0c060; font-weight: 700; margin-right: 10px;">NO ALCANZAN LAS CHAPAS DISPONIBLES</span>' : ''}<button class="btn-app tray-place" data-idx="${i}" style="background: #78b242; color: #ffffff;">UBICAR EN HUECO LIBRE</button>`}
                         </td>
                     </tr>`).join('')}
             </table>
@@ -2500,7 +2572,7 @@ function renderFinalResults(opts = {}) {
         const progs = currentProgramsState.map((p, idx) => ({ p, idx })).filter(({ p }) => p.sheet.moduleId === mod.id);
         if (opts.all) {
             if (progs.length === 0) return;
-            html += `<div class="module-section-title" style="font-size: 12px; font-weight: 700; color: #d0d0dc; margin: 6px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #78b242;">${esc(mod.desc.toUpperCase())} · ${isMetal(mod) ? 'METAL DESPLEGADO' : 'CHAPA'} · ${mod.width} x ${mod.height} mm${getMult(mod) > 1 ? ` · LISTADO ×${getMult(mod)}` : ''}</div>`;
+            html += `<div class="module-section-title" style="font-size: 12px; font-weight: 700; color: #d0d0dc; margin: 6px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #78b242;">${esc(mod.desc.toUpperCase())} · ${isMetal(mod) ? 'METAL DESPLEGADO' : 'CHAPA'} · ${stocksDimsText(mod)} mm${getMult(mod) > 1 ? ` · LISTADO ×${getMult(mod)}` : ''}</div>`;
         }
         progs.forEach(({ p, idx }, k) => { html += renderProgramCard(p, idx, k + 1, projectName); });
     });
@@ -2548,6 +2620,7 @@ function applySelectionStyles() {
 
 /** Al abrir el candado de un programa ×N, se separa en N chapas individuales para poder mover piezas entre ellas. */
 function toggleLock(pIdx) {
+    if (editGuard()) return;
     const prog = currentProgramsState[pIdx];
     if (!prog) return;
 
@@ -2734,6 +2807,7 @@ function setOriginsFaded(ds, faded) {
 // =========================================================
 
 function startPartDrag(e, partGroup) {
+    if (isReadOnly()) return;
     const progIdx = parseInt(partGroup.dataset.progIdx);
     const itemIdx = parseInt(partGroup.dataset.itemIdx);
     const key = `${progIdx}-${itemIdx}`;
@@ -2829,7 +2903,9 @@ function processDragMove(p) {
     const raw = clampPos({ x: Math.round(m.x - ds.grab.x), y: Math.round(m.y - ds.grab.y) }, ds.bw, ds.bh, W, H);
 
     const sameModule = prog.sheet.moduleId === src.sheet.moduleId;
-    const receivable = progIdx === ds.sourceProgIdx || (prog.count === 1 && sameModule);
+    // Metal desplegado: solo entre chapas dibujadas con el mismo sentido (si no, se perdería el rombo)
+    const sameDir = !isMetal(prog.sheet) || !!prog.sheet.swapped === !!src.sheet.swapped;
+    const receivable = progIdx === ds.sourceProgIdx || (prog.count === 1 && sameModule && sameDir);
     const fits = ds.bw <= W + EPS && ds.bh <= H + EPS;
 
     if (!receivable || !fits) {
@@ -3108,7 +3184,7 @@ window.addEventListener('click', (e) => {
 // =========================================================
 
 function rotateContextPart() {
-    if (!contextTarget) return;
+    if (!contextTarget || editGuard()) return;
     const { progIdx, itemIdx } = contextTarget;
     const sheet = currentProgramsState[progIdx]?.sheet;
     const item = sheet?.placedItems[itemIdx];
@@ -3147,7 +3223,7 @@ document.getElementById('ctx-rotate').addEventListener('click', () => {
 
 document.getElementById('ctx-delete-part').addEventListener('click', () => {
     hideContextMenu();
-    if (!contextTarget) return;
+    if (!contextTarget || editGuard()) return;
     const { progIdx, itemIdx } = contextTarget;
     const prog = currentProgramsState[progIdx];
     if (!prog) return;
@@ -3161,7 +3237,7 @@ document.getElementById('ctx-delete-part').addEventListener('click', () => {
     }
     idxs.sort((a, b) => b - a).forEach(i => {
         const [it] = prog.sheet.placedItems.splice(i, 1);
-        if (it) addToTray(it, prog.count, prog.sheet.moduleId, false);
+        if (it) { const u = loadedDims(prog.sheet, it); addToTray({ name: it.name, uw: u.w, uh: u.h }, prog.count, prog.sheet.moduleId, false); }
     });
 
     selectedItemsMap = {};
@@ -3322,7 +3398,7 @@ function buildReportHtml() {
         const metal = isMetal(mod);
         const grays = printGrayMap({ moduleId: mod.id, placedItems: [] });
         const stale = isModuleStale(mod.id);
-        html += `<div class="report-section-title">${esc(mod.desc.toUpperCase())} · ${metal ? 'METAL DESPLEGADO' : 'CHAPA'} · ${mod.width} x ${mod.height} mm</div>`;
+        html += `<div class="report-section-title">${esc(mod.desc.toUpperCase())} · ${metal ? 'METAL DESPLEGADO' : 'CHAPA'} · ${stocksDimsText(mod)} mm</div>`;
         if (!progs.length) html += `<div class="report-note">SIN CALCULAR: LAS CANTIDADES UBICADAS SE COMPLETAN AL PRESIONAR "CALCULAR GUILLOTINA".</div>`;
         else if (stale) html += `<div class="report-note" style="color:#ff8080;">LAS PIEZAS CAMBIARON DESDE EL ÚLTIMO CÁLCULO: LAS UBICACIONES PUEDEN NO COINCIDIR.</div>`;
         html += `<div class="report-grid">`;
@@ -3998,6 +4074,7 @@ async function parsePdfFile(lib, file) {
 
 async function handlePdfFiles(fileList) {
     const files = [...fileList].filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
+    if (editGuard()) return;
     if (!files.length) { toast('NO HAY ARCHIVOS PDF EN LA SELECCIÓN.'); return; }
     if (pdfBusy) { toast('ESPERE A QUE TERMINE LA LECTURA ACTUAL.'); return; }
     pdfBusy = true;
@@ -4068,12 +4145,14 @@ function pdfAutoTarget(r) {
 }
 
 function pdfTargetDims(r) {
+    const fromMod = m => ({ stocks: moduleStocks(m).map(s => ({ width: s.width, height: s.height })), metal: isMetal(m), desc: m.desc, text: stocksDimsText(m) });
     if (r.dest !== 'auto') {
         const m = getModule(Number(r.dest));
-        if (m) return { width: m.width, height: m.height, metal: isMetal(m), desc: m.desc };
+        if (m) return fromMod(m);
     }
     const t = pdfAutoTarget(r);
-    return { width: t.width, height: t.height, metal: r.tipo === 'metal', desc: t.desc };
+    if (t.existing) return { ...fromMod(t.existing), metal: r.tipo === 'metal' };
+    return { stocks: [{ width: t.width, height: t.height }], metal: r.tipo === 'metal', desc: t.desc, text: `${t.width} x ${t.height}` };
 }
 
 /** Estado de la fila: notas de lectura + validaciones con los valores actuales. */
@@ -4086,10 +4165,10 @@ function pdfRowStatus(r) {
     if (r.tipo === 'chapa' && (r.espesor === null || r.espesor === undefined)) msgs.push({ lv: 'warn', t: 'SIN ESPESOR: SE AGRUPA APARTE' });
     if (r.ancho > 0 && r.alto > 0) {
         const t = pdfTargetDims(r);
-        const straight = r.ancho <= t.width && r.alto <= t.height;
-        const rotated = r.alto <= t.width && r.ancho <= t.height;
-        if (t.metal && !straight) msgs.push({ lv: 'bad', t: `NO ENTRA SIN GIRAR EN ${t.width} x ${t.height} mm` });
-        else if (!t.metal && !straight && !rotated) msgs.push({ lv: 'bad', t: `NO ENTRA EN ${t.width} x ${t.height} mm` });
+        const straight = t.stocks.some(st => r.ancho <= st.width && r.alto <= st.height);
+        const rotated = t.stocks.some(st => r.alto <= st.width && r.ancho <= st.height);
+        if (t.metal && !straight) msgs.push({ lv: 'bad', t: `NO ENTRA SIN GIRAR EN ${t.text} mm` });
+        else if (!t.metal && !straight && !rotated) msgs.push({ lv: 'bad', t: `NO ENTRA EN ${t.text} mm` });
         if (r.dest !== 'auto' && t.metal !== (r.tipo === 'metal')) msgs.push({ lv: 'warn', t: 'EL DESTINO ES DE OTRO MATERIAL' });
     }
     const level = msgs.some(m => m.lv === 'bad') ? 'bad' : msgs.some(m => m.lv === 'warn') ? 'warn' : 'ok';
@@ -4237,6 +4316,7 @@ function moduleForPdfRow(r, created) {
 }
 
 document.getElementById('btn-pdf-load').addEventListener('click', () => {
+    if (editGuard()) return;
     const rows = pdfRows.filter(r => r.include);
     if (!rows.length) return;
     const bad = rows.filter(r => !r.name || !(r.ancho > 0) || !(r.alto > 0) || !(r.qty > 0));
@@ -4298,6 +4378,7 @@ document.getElementById('btn-pdf-load').addEventListener('click', () => {
 // ---------------- VENTANA ----------------
 
 function openPdfImport() {
+    if (editGuard()) return;
     renderPdfTable();
     openModal('pdf-modal');
     loadPdfJs().catch(() => {});   // se precarga el lector mientras el usuario elige archivos
@@ -4355,6 +4436,7 @@ function markProjectSaved() {
 }
 
 function hasUnsavedWork() {
+    if (isReadOnly()) return false;   // el lector no modifica nada
     const empty = !hasAnyParts() && !document.getElementById('project-name').value.trim();
     if (pdfBusy || pdfRows.length > 0) return true;
     if (manualEditsSet.size > 0) return true;
@@ -4369,16 +4451,780 @@ window.addEventListener('beforeunload', (e) => {
     return '';
 });
 
+// =========================================================
+// v8 · BASE DE DATOS REFORZADA
+// Cada guardado: se fija si el registro existe, escribe con UPDATE o INSERT (nunca upsert a ciegas),
+// exige que la base devuelva la fila escrita, vuelve a leerla y compara. Si algo falla:
+// avisa "NO SE GUARDÓ" y deja una copia de respaldo en este navegador.
+// =========================================================
+
+const DB_TABLE = 'guillotine_projects';
+const DB_TIMEOUT_MS = 25000;
+const BACKUP_KEY = 'dw_guillotina_respaldo';
+const SYS_PREFIX = '__DW_';                       // registros internos (no son proyectos)
+const USERS_DOC = '__DW_GUILLOTINA_USUARIOS__';   // lista de editores
+let loadedUpdatedAt = null;                       // fecha del registro abierto (para detectar cambios de otro usuario)
+let savingNow = false;
+
+function withTimeout(promise, ms = DB_TIMEOUT_MS) {
+    let t;
+    return Promise.race([
+        Promise.resolve(promise).finally(() => clearTimeout(t)),
+        new Promise((_, rej) => { t = setTimeout(() => rej(new Error('LA BASE DE DATOS NO RESPONDIÓ A TIEMPO (REVISE LA CONEXIÓN).')), ms); })
+    ]);
+}
+
+/** JSON con claves ordenadas: Supabase (jsonb) reordena las claves, así se compara el contenido real. */
+function stableStringify(v) {
+    if (v === null || typeof v !== 'object') return JSON.stringify(v);
+    if (Array.isArray(v)) return '[' + v.map(x => stableStringify(x === undefined ? null : x)).join(',') + ']';
+    return '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + stableStringify(v[k])).join(',') + '}';
+}
+function sameJson(a, b) {
+    const norm = x => stableStringify(JSON.parse(JSON.stringify(x === undefined ? null : x)));
+    return norm(a) === norm(b);
+}
+function sameTime(a, b) {
+    const ta = new Date(a).getTime(), tb = new Date(b).getTime();
+    return isFinite(ta) && isFinite(tb) && Math.abs(ta - tb) < 1;
+}
+function fmtDateTime(v) {
+    const d = new Date(v);
+    return isFinite(d) ? d.toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) : String(v || '');
+}
+function isSysDoc(name) { return String(name || '').toUpperCase().startsWith(SYS_PREFIX); }
+function dbErrText(err) { return String((err && (err.message || err.details || err.hint)) || err || 'ERROR DESCONOCIDO'); }
+function isPermissionError(err) { return /permission|rls|row-level|violates|denied|42501|0 FILAS/i.test(dbErrText(err)); }
+
+/** Cuántas filas hay con ese nombre y cuál es la más reciente. */
+async function getDocState(docName) {
+    const { data, error } = await withTimeout(supabaseClient.from(DB_TABLE).select('doc_name, updated_at').eq('doc_name', docName));
+    if (error) throw error;
+    const rows = data || [];
+    const latest = rows.map(r => r.updated_at).filter(Boolean).sort((a, b) => new Date(a) - new Date(b)).pop() || null;
+    return { count: rows.length, latest };
+}
+
+/** Escribe y verifica. exists=true → UPDATE (todas las copias con ese nombre); false → INSERT. */
+async function writeDocVerified(docName, fields, exists) {
+    const row = { doc_name: docName, ...JSON.parse(JSON.stringify(fields)), updated_at: new Date().toISOString() };
+    let layoutColumnMissing = false;
+    const doWrite = r => exists
+        ? withTimeout(supabaseClient.from(DB_TABLE).update(r).eq('doc_name', docName).select('doc_name, updated_at'))
+        : withTimeout(supabaseClient.from(DB_TABLE).insert([r]).select('doc_name, updated_at'));
+    let { data, error } = await doWrite(row);
+    if (error && 'layout' in row && /layout/i.test(dbErrText(error))) {
+        layoutColumnMissing = true;
+        delete row.layout;
+        ({ data, error } = await doWrite(row));
+    }
+    if (error) throw error;
+    if (!data || data.length === 0) throw new Error('LA BASE DE DATOS NO ACEPTÓ EL CAMBIO (0 FILAS AFECTADAS). PUEDE SER UN PERMISO (RLS) DE SUPABASE.');
+
+    // Verificación: se vuelve a leer lo guardado y se compara con lo enviado
+    const cols = Object.keys(row).filter(k => k !== 'doc_name' && k !== 'updated_at');
+    const { data: back, error: e2 } = await withTimeout(supabaseClient.from(DB_TABLE)
+        .select(cols.concat('updated_at').join(', ')).eq('doc_name', docName).order('updated_at', { ascending: false }).limit(1));
+    if (e2) throw e2;
+    const b = back && back[0];
+    const bad = !b ? cols : cols.filter(c => !sameJson(b[c], row[c]));
+    if (bad.length) throw new Error(`SE ENVIÓ EL REGISTRO PERO AL VOLVER A LEERLO NO COINCIDE (${bad.join(', ')}).`);
+    return { layoutColumnMissing, updatedAt: b.updated_at, copies: data.length };
+}
+
+/** Un reintento automático ante cortes o datos que no coinciden (no ante permisos). */
+async function writeDocWithRetry(docName, fields, exists) {
+    try {
+        return await writeDocVerified(docName, fields, exists);
+    } catch (err) {
+        if (isPermissionError(err)) throw err;
+        await new Promise(r => setTimeout(r, 1200));
+        const st = await getDocState(docName);
+        return await writeDocVerified(docName, fields, st.count > 0);
+    }
+}
+
+async function deleteDocVerified(docName) {
+    const { data, error } = await withTimeout(supabaseClient.from(DB_TABLE).delete().eq('doc_name', docName).select('doc_name'));
+    if (error) throw error;
+    const st = await getDocState(docName);
+    if (st.count > 0) throw new Error(`EL REGISTRO SIGUE EN LA BASE (${(data || []).length} FILAS BORRADAS). PUEDE SER UN PERMISO (RLS) DE SUPABASE.`);
+}
+
+// ---------------- RESPALDO LOCAL ----------------
+
+function saveLocalBackup(docName, payload, existed) {
+    try {
+        localStorage.setItem(BACKUP_KEY, JSON.stringify({ docName, existed, at: new Date().toISOString(), ...payload }));
+        return true;
+    } catch (_) { return false; }
+}
+function readLocalBackup() {
+    try { return JSON.parse(localStorage.getItem(BACKUP_KEY) || 'null'); } catch (_) { return null; }
+}
+function clearLocalBackup() {
+    try { localStorage.removeItem(BACKUP_KEY); } catch (_) { }
+}
+
+function offerBackupRestore() {
+    const bk = readLocalBackup();
+    if (!bk || !Array.isArray(bk.sheets_list)) return;
+    if (window.confirm(`HAY UNA COPIA DE RESPALDO DE "${bk.docName}" QUE NO SE PUDO GUARDAR EN LA NUBE (${fmtDateTime(bk.at)}).\n\n¿ABRIRLA AHORA PARA VOLVER A GUARDARLA?`)) {
+        applyLoadedProject(bk.docName, bk.sheets_list, bk.order_data, bk.layout || null);
+        currentLoadedId = bk.existed ? bk.docName : null;
+        loadedUpdatedAt = null;
+        savedSnapshot = '';          // queda marcado como "sin guardar"
+        document.getElementById('saved-projects-select').value = bk.existed ? bk.docName : '';
+        updateButtonStates();
+        toast(`RESPALDO ABIERTO: PRESIONE ${bk.existed ? 'ACTUALIZAR' : 'REGISTRAR'} PARA GUARDARLO EN LA NUBE.`, 6000);
+    } else if (window.confirm('¿DESCARTAR ESA COPIA DE RESPALDO?')) {
+        clearLocalBackup();
+    }
+}
+
+function setSaving(on) {
+    savingNow = on;
+    document.body.classList.toggle('db-saving', on);
+    if (on) toast('GUARDANDO EN LA NUBE…', 30000);
+    updateButtonStates();
+}
+
+// ---------------- GUARDAR / ACTUALIZAR ----------------
+
+async function saveProjectFlow(mode) {   // 'insert' (Registrar) | 'update' (Actualizar)
+    if (editGuard() || savingNow || !requireDb()) return;
+    const ofVal = document.getElementById('doc-of').value.trim();
+    const docName = formatDocNameWithOF(document.getElementById('project-name').value.trim(), ofVal).toUpperCase();
+    document.getElementById('project-name').value = docName;
+
+    if (!docName || !hasAnyParts()) { alert('DEBE INGRESAR UN NOMBRE Y AL MENOS UNA PIEZA EN ALGUNA CHAPA.'); return; }
+    if (isSysDoc(docName)) { alert(`EL NOMBRE NO PUEDE EMPEZAR CON "${SYS_PREFIX}".`); return; }
+    if (mode === 'update' && !currentLoadedId) { alert('NO HAY UN REGISTRO CARGADO PARA ACTUALIZAR.'); return; }
+    if (mode === 'update' && !window.confirm('¿ACTUALIZAR ESTE REGISTRO EN LA NUBE?')) return;
+
+    // Foto de lo que se guarda (si el usuario sigue editando durante el guardado, eso queda como cambio pendiente)
+    const snap = projectSnapshot();
+    const layout = buildLayoutPayload();
+    const payload = JSON.parse(JSON.stringify({ sheets_list: sheetsList, order_data: getOrderData(), layout }));
+    const oldName = currentLoadedId;
+    let existed = false;
+
+    setSaving(true);
+    try {
+        const st = await getDocState(docName);
+        existed = st.count > 0;
+        if (mode === 'insert' && existed) { alert('YA EXISTE UN REGISTRO CON ESTE NOMBRE EN LA NUBE.'); return; }
+        if (mode === 'update') {
+            if (oldName === docName && existed && loadedUpdatedAt && st.latest && !sameTime(st.latest, loadedUpdatedAt) &&
+                !window.confirm(`ESTE REGISTRO SE MODIFICÓ EN LA NUBE DESPUÉS DE QUE LO ABRISTE (${fmtDateTime(st.latest)}), PROBABLEMENTE DESDE OTRA PC.\n\n¿REEMPLAZARLO CON TU VERSIÓN?`)) return;
+            if (oldName !== docName && existed &&
+                !window.confirm(`YA EXISTE OTRO REGISTRO LLAMADO "${docName}". ¿REEMPLAZARLO CON ESTE?`)) return;
+        }
+
+        const res = await writeDocWithRetry(docName, payload, existed);
+
+        let renameNote = '';
+        if (mode === 'update' && oldName && oldName !== docName) {
+            try { await deleteDocVerified(oldName); }
+            catch (err) { renameNote = `\n\nATENCIÓN: NO SE PUDO BORRAR EL NOMBRE ANTERIOR "${oldName}" (${dbErrText(err)}). QUEDARON LOS DOS.`; }
+        }
+
+        currentLoadedId = docName;
+        loadedUpdatedAt = res.updatedAt;
+        if (layout && !res.layoutColumnMissing) clearSavedManualEdits();
+        savedSnapshot = snap;
+        clearLocalBackup();
+        currentProjectNameState = docName;
+        renderFinalResults();
+        await populateSavedProjectsDropdown(false);
+        document.getElementById('saved-projects-select').value = docName;
+        lastSelectedValue = docName;
+        const copiesNote = res.copies > 1 ? `\n\nHABÍA ${res.copies} COPIAS CON ESTE NOMBRE EN LA BASE: TODAS QUEDARON IGUALES.` : '';
+        alert(`✓ EL REGISTRO "${docName}" ${mode === 'insert' ? 'HA SIDO GUARDADO' : 'FUE ACTUALIZADO'} Y VERIFICADO EN LA NUBE.` +
+            layoutSaveNote(layout, res.layoutColumnMissing) + copiesNote + renameNote);
+    } catch (err) {
+        console.error('[Guardar]', err);
+        const kept = saveLocalBackup(docName, payload, existed || mode === 'update');
+        alert(`✕ NO SE GUARDÓ EN LA NUBE.\n\n${dbErrText(err)}` +
+            (kept ? '\n\nSE GUARDÓ UNA COPIA DE RESPALDO EN ESTE NAVEGADOR: NO CIERRE LA PÁGINA Y VUELVA A INTENTAR. SI LA CIERRA, AL VOLVER A ABRIR SE LE OFRECERÁ RECUPERARLA.' : ''));
+    } finally {
+        setSaving(false);
+        updateButtonStates();
+    }
+}
+
+async function deleteProjectFlow() {
+    if (editGuard() || savingNow || !requireDb()) return;
+    const selectedDoc = document.getElementById('saved-projects-select').value;
+    if (!selectedDoc) return;
+    if (!window.confirm(`¿ELIMINAR "${selectedDoc}" DE LA NUBE PARA TODOS?`)) return;
+    setSaving(true);
+    try {
+        await deleteDocVerified(selectedDoc);
+        if (currentLoadedId === selectedDoc) { currentLoadedId = null; loadedUpdatedAt = null; clearOrderDataFields(); }
+        await populateSavedProjectsDropdown(false);
+        document.getElementById('saved-projects-select').value = '';
+        lastSelectedValue = '';
+        alert(`✓ EL REGISTRO "${selectedDoc}" FUE ELIMINADO (VERIFICADO).`);
+    } catch (err) {
+        alert('✕ NO SE PUDO ELIMINAR: ' + dbErrText(err));
+    } finally {
+        setSaving(false);
+    }
+}
+
+async function importProjectFlow(project) {
+    if (editGuard() || savingNow || !requireDb()) return;
+    if (!project.docName || !Array.isArray(project.sheetsList)) { alert('ARCHIVO INVÁLIDO.'); return; }
+    const docName = String(project.docName).toUpperCase();
+    if (isSysDoc(docName)) { alert('ARCHIVO INVÁLIDO.'); return; }
+    const layout = project.layout || null;
+    const payload = { sheets_list: project.sheetsList, order_data: project.orderData || {}, layout };
+    setSaving(true);
+    let ok = false;
+    try {
+        const st = await getDocState(docName);
+        if (st.count > 0 && !window.confirm(`YA EXISTE "${docName}" EN LA NUBE. ¿REEMPLAZARLO CON EL ARCHIVO?`)) return;
+        const res = await writeDocWithRetry(docName, payload, st.count > 0);
+        if (layout && res.layoutColumnMissing) alert('ATENCIÓN: EL ACOMODAMIENTO DEL ARCHIVO NO SE SUBIÓ PORQUE FALTA LA COLUMNA "layout" EN SUPABASE.');
+        await populateSavedProjectsDropdown(false);
+        ok = true;
+    } catch (err) {
+        alert('✕ NO SE PUDO SUBIR EL ARCHIVO: ' + dbErrText(err));
+    } finally {
+        setSaving(false);
+    }
+    if (!ok) return;
+    if (window.confirm(`✓ REGISTRO "${docName}" IMPORTADO Y VERIFICADO. ¿CARGAR AHORA?`)) {
+        await loadProjectData(docName);
+        document.getElementById('saved-projects-select').value = docName;
+        lastSelectedValue = docName;
+    }
+}
+
+// =========================================================
+// v8 · VARIAS CHAPAS EN UN MISMO MÓDULO
+// La chapa 1 son los campos de siempre del módulo (desc, width, height, catalogCode) + stockLimit.
+// Las demás van en mod.extraStocks = [{ id, desc, width, height, catalogCode, limit }].
+// Todas comparten el material del módulo. "limit" = cantidad disponible (vacío = sin límite).
+// =========================================================
+
+function posInt(v) { const n = parseInt(v); return n > 0 ? n : null; }
+
+function moduleStocks(mod) {
+    if (!mod) return [];
+    const main = { id: 'main', desc: mod.desc, width: mod.width, height: mod.height, catalogCode: mod.catalogCode || null, limit: posInt(mod.stockLimit) };
+    return [main].concat((mod.extraStocks || []).map(s => ({ ...s, limit: posInt(s.limit) })));
+}
+
+function stockOf(mod, stockId) {
+    return moduleStocks(mod).find(s => s.id === (stockId || 'main')) || null;
+}
+
+/** ¿La pieza (medidas cargadas) entra en alguna chapa del módulo? En metal desplegado solo sin girar. */
+function fitsModule(mod, w, h) {
+    let straight = false, rotated = false;
+    moduleStocks(mod).forEach(s => {
+        if (w <= s.width && h <= s.height) straight = true;
+        if (h <= s.width && w <= s.height) rotated = true;
+    });
+    return { straight, rotated, any: straight || (!isMetal(mod) && rotated) };
+}
+
+function stocksDimsText(mod) {
+    return moduleStocks(mod).map(s => `${s.width} x ${s.height}${s.limit ? ` (×${s.limit})` : ''}`).join(' / ');
+}
+
+/** Medidas en la orientación cargada, deshaciendo el giro del dibujo y el giro de la pieza. */
+function loadedDims(sheet, it) {
+    let u = userDims(sheet, it.w, it.h);
+    if (it.rot) u = { w: u.h, h: u.w };
+    return u;
+}
+
+/**
+ * Optimización con varias chapas: arma chapa por chapa eligiendo, para cada una, el tamaño
+ * que mejor se aprovecha (o el que termina todas las piezas restantes con menos material).
+ * queueU: [{ name, uw, uh, qty }] en medidas cargadas. Devuelve { sheets: [...], unplaced: [{name, uw, uh}] }.
+ */
+function multiStockOptimize(stocks, queueU, allowRotation) {
+    let remaining = [];
+    let uid = 0;
+    queueU.forEach(p => { for (let i = 0; i < p.qty; i++) remaining.push({ name: p.name, uw: p.uw, uh: p.uh, uid: uid++ }); });
+    const heavy = remaining.length > 300;
+    const orders = heavy ? ['area', 'longest'] : ['area', 'longest', 'width', 'height'];
+    const rects = heavy ? ['BAF', 'TL'] : ['BAF', 'BSSF', 'TL', 'LT'];
+    const splits = heavy ? ['H', 'SLA'] : ['H', 'V', 'SLA', 'MINA'];
+    const used = {};
+    const sheets = [];
+    let guard = 0;
+    while (remaining.length && guard++ < 2000) {
+        let best = null;
+        for (const st of stocks) {
+            if (st.limit && (used[st.id] || 0) >= st.limit) continue;
+            const swapped = st.height > st.width;
+            const W = Math.max(st.width, st.height), H = Math.min(st.width, st.height);
+            const conv = remaining.map(p => ({ name: p.name, w: swapped ? p.uh : p.uw, h: swapped ? p.uw : p.uh, rot: false, uid: p.uid }))
+                .filter(p => (p.w <= W && p.h <= H) || (allowRotation && p.h <= W && p.w <= H));
+            if (!conv.length) continue;
+            let bestSheet = null;
+            for (const ord of orders) {
+                const sorted = [...conv].sort(G_ORDERS[ord]);
+                for (const rc of rects) for (const sr of splits) {
+                    const r = gPackOneSheet(W, H, sorted, allowRotation, rc, sr);
+                    const area = r.placed.reduce((t, p) => t + p.w * p.h, 0);
+                    const bigFree = r.free.reduce((m, f) => Math.max(m, f.w * f.h), 0);
+                    if (!bestSheet || area > bestSheet.area + 1e-6 || (Math.abs(area - bestSheet.area) < 1e-6 && bigFree > bestSheet.bigFree)) {
+                        bestSheet = { placed: r.placed, area, bigFree };
+                    }
+                }
+            }
+            if (!bestSheet || !bestSheet.placed.length) continue;
+            const cand = {
+                st, W, H, swapped, placed: bestSheet.placed, area: bestSheet.area,
+                util: bestSheet.area / (W * H), completes: bestSheet.placed.length === remaining.length, stockArea: W * H
+            };
+            const better = !best ||
+                (cand.completes !== best.completes ? cand.completes :
+                    (Math.abs(cand.util - best.util) > 1e-9 ? cand.util > best.util : cand.area > best.area));
+            if (better) best = cand;
+        }
+        if (!best) break;
+        used[best.st.id] = (used[best.st.id] || 0) + 1;
+        sheets.push(best);
+        const placedIds = new Set(best.placed.map(p => p.uid));
+        remaining = remaining.filter(p => !placedIds.has(p.uid));
+    }
+    return { sheets, unplaced: remaining };
+}
+
+// ---------------- INTERFAZ DE CHAPAS DEL MÓDULO ----------------
+
+function stockCatalogOptions(s) {
+    const code = s.catalogCode || '';
+    const item = metalCatalog.find(it => it.codigo === code);
+    let html = `<option value="">${metalCatalog.length ? '— ELEGIR DEL LISTADO —' : '— LISTADO VACÍO (CARGAR DESDE ADMIN) —'}</option>`;
+    if (code && !item) html += `<option value="${esc(code)}" selected>${esc(s.desc)} (ya no está en el listado)</option>`;
+    html += metalCatalog.map(it => `<option value="${esc(it.codigo)}" ${it.codigo === code ? 'selected' : ''}>${esc(catalogLabel(it))} · ${it.ancho} x ${it.alto} mm</option>`).join('');
+    return html;
+}
+
+function renderStocksUI() {
+    const box = document.getElementById('extra-stocks');
+    if (!box) return;
+    const mod = getActiveSheet();
+    const metal = isMetal(mod);
+    document.getElementById('active-sheet-limit').value = posInt(mod.stockLimit) || '';
+    const lbl = 'display: block; margin-bottom: 5px; font-size: 10px; color: #8f8fa1; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;';
+    box.innerHTML = (mod.extraStocks || []).map((s, i) => `
+        <div class="stock-row" data-sid="${esc(s.id)}">
+            <div>
+                <label style="${lbl}">CHAPA ${i + 2}</label>
+                <div class="stock-mat">${metal ? 'METAL DESPLEGADO' : 'CHAPA'} · MISMO MÓDULO</div>
+            </div>
+            <div>
+                <label style="${lbl}">${metal ? 'MATERIAL DEL LISTADO' : 'DESCRIPCIÓN'}</label>
+                ${metal
+                    ? `<select class="form-control stock-input" data-sf="catalog">${stockCatalogOptions(s)}</select>`
+                    : `<input type="text" class="form-control stock-input" data-sf="desc" value="${esc(s.desc || '')}" placeholder="Ej: Chapa 1500 x 3000">`}
+            </div>
+            <div>
+                <label style="${lbl}">ANCHO (mm)${metal ? `<span class="dir-icon" style="display:inline-block">${DIAMOND_ICON}</span>` : ''}</label>
+                <input type="number" class="form-control stock-input" data-sf="width" value="${s.width || ''}" min="1">
+            </div>
+            <div>
+                <label style="${lbl}">ALTO (mm)</label>
+                <input type="number" class="form-control stock-input" data-sf="height" value="${s.height || ''}" min="1">
+            </div>
+            <div>
+                <label style="${lbl}">DISPONIBLES</label>
+                <div style="display: flex; gap: 6px;">
+                    <input type="number" class="form-control stock-input" data-sf="limit" value="${posInt(s.limit) || ''}" min="1" placeholder="SIN LÍMITE">
+                    <button type="button" class="icon-btn icon-btn-neutral stock-del edit-only" title="Quitar esta chapa del módulo" style="flex: 0 0 34px; height: 36px;">
+                        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>`).join('');
+    applyRole();
+}
+
+function stocksChanged() {
+    renderTabs();
+    updateStaleBanner();
+    updateButtonStates();
+}
+
+document.getElementById('btn-add-stock').addEventListener('click', () => {
+    if (editGuard()) return;
+    const mod = getActiveSheet();
+    if (!Array.isArray(mod.extraStocks)) mod.extraStocks = [];
+    const n = mod.extraStocks.length + 2;
+    mod.extraStocks.push({
+        id: 's' + Date.now().toString(36) + Math.floor(Math.random() * 1000),
+        desc: isMetal(mod) ? `Metal desplegado (chapa ${n})` : `Chapa ${n}`,
+        width: mod.width, height: mod.height, catalogCode: null, limit: null
+    });
+    renderStocksUI();
+    stocksChanged();
+    toast(`CHAPA ${n} AGREGADA AL MÓDULO: CARGUE SUS MEDIDAS Y VUELVA A CALCULAR.`, 3500);
+});
+
+document.getElementById('active-sheet-limit').addEventListener('change', (e) => {
+    const mod = getActiveSheet();
+    mod.stockLimit = posInt(e.target.value);
+    e.target.value = mod.stockLimit || '';
+    stocksChanged();
+});
+
+document.getElementById('extra-stocks').addEventListener('change', (e) => {
+    const row = e.target.closest('.stock-row');
+    const f = e.target.dataset.sf;
+    if (!row || !f) return;
+    const mod = getActiveSheet();
+    const s = (mod.extraStocks || []).find(x => x.id === row.dataset.sid);
+    if (!s) return;
+    if (f === 'desc') s.desc = e.target.value.trim() || 'Chapa sin nombre';
+    else if (f === 'width' || f === 'height') s[f] = Math.max(1, parseFloat(e.target.value) || 0) || s[f];
+    else if (f === 'limit') s.limit = posInt(e.target.value);
+    else if (f === 'catalog') {
+        const item = metalCatalog.find(it => it.codigo === e.target.value);
+        if (item) { s.catalogCode = item.codigo; s.desc = catalogLabel(item); s.width = item.ancho; s.height = item.alto; }
+        renderStocksUI();
+    }
+    if (f !== 'catalog' && f !== 'desc') e.target.value = f === 'limit' ? (s.limit || '') : s[f];
+    stocksChanged();
+});
+
+document.getElementById('extra-stocks').addEventListener('click', (e) => {
+    const del = e.target.closest('.stock-del');
+    if (!del || editGuard()) return;
+    const mod = getActiveSheet();
+    const sid = del.closest('.stock-row').dataset.sid;
+    if (!window.confirm('¿QUITAR ESTA CHAPA DEL MÓDULO? (LAS PIEZAS SE VUELVEN A REPARTIR AL CALCULAR)')) return;
+    mod.extraStocks = (mod.extraStocks || []).filter(x => x.id !== sid);
+    renderStocksUI();
+    stocksChanged();
+});
+
+// =========================================================
+// v8 · ACCESO LECTOR / EDITOR (mismo esquema que PLANIFICACION - LASER)
+// - LECTOR: solo abre y mira proyectos. No modifica nada ni recibe avisos de "progreso sin guardar".
+// - EDITOR: usuario y contraseña creados por el administrador (botón Admin → USUARIOS EDITORES).
+// - Contraseña guardada como SHA-256 de "usuario:contraseña". La sesión queda abierta en este
+//   navegador hasta "CERRAR SESIÓN"; si el admin cambia la clave o desactiva al usuario, se vuelve a pedir.
+// =========================================================
+
+const SESSION_KEY = 'dw_guillotina_sesion';
+let appUsers = [];          // [{ u, n, h, active }]
+let usersLoaded = false;
+let usersUpdatedAt = null;
+let session = null;         // { mode: 'lector' } | { mode: 'editor', u, n, h }
+
+/** SHA-256 en JS puro (funciona también abriendo el archivo local, sin https). */
+function sha256Hex(str) {
+    const bytes = new TextEncoder().encode(str);
+    const K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,
+        0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13,
+        0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
+        0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+    const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    const l = bytes.length, nBlocks = ((l + 9 + 63) >> 6);
+    const m = new Uint8Array(nBlocks * 64);
+    m.set(bytes); m[l] = 0x80;
+    const bits = l * 8;
+    m[m.length - 4] = (bits >>> 24) & 255; m[m.length - 3] = (bits >>> 16) & 255; m[m.length - 2] = (bits >>> 8) & 255; m[m.length - 1] = bits & 255;
+    m[m.length - 5] = Math.floor(bits / 4294967296) & 255;
+    const w = new Uint32Array(64);
+    const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let b = 0; b < nBlocks; b++) {
+        for (let i = 0; i < 16; i++) { const o = b * 64 + i * 4; w[i] = (m[o] << 24) | (m[o + 1] << 16) | (m[o + 2] << 8) | m[o + 3]; }
+        for (let i = 16; i < 64; i++) {
+            const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+            const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+            w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+        }
+        let [a, bb, c, d, e, f, g, h] = H;
+        for (let i = 0; i < 64; i++) {
+            const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+            const t1 = (h + S1 + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+            const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+            const t2 = (S0 + ((a & bb) ^ (a & c) ^ (bb & c))) | 0;
+            h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+        }
+        H[0] = (H[0] + a) | 0; H[1] = (H[1] + bb) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+        H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+
+function userHash(u, pass) { return sha256Hex(`${String(u).trim().toLowerCase()}:${pass}`); }
+
+function isEditor() { return !!session && session.mode === 'editor'; }
+function isReadOnly() { return !isEditor(); }
+
+/** Devuelve true (y avisa) si la acción no está permitida en modo lector. */
+function editGuard() {
+    if (isEditor()) return false;
+    toast('MODO LECTOR: SOLO SE PUEDE VER. CIERRE SESIÓN E INGRESE COMO EDITOR PARA MODIFICAR.', 3500);
+    return true;
+}
+
+function storeSession() {
+    try {
+        if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        else localStorage.removeItem(SESSION_KEY);
+    } catch (_) { }
+}
+function readStoredSession() {
+    try {
+        const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+        if (s && (s.mode === 'lector' || (s.mode === 'editor' && s.u && s.h))) return s;
+    } catch (_) { }
+    return null;
+}
+
+function normUser(x) {
+    return { u: String(x.u || '').trim().toLowerCase(), n: String(x.n || x.u || '').trim(), h: String(x.h || ''), active: x.active !== false };
+}
+
+async function loadUsers() {
+    if (!supabaseClient) return false;
+    try {
+        const { data, error } = await withTimeout(supabaseClient.from(DB_TABLE).select('order_data, updated_at')
+            .eq('doc_name', USERS_DOC).order('updated_at', { ascending: false }).limit(1), 15000);
+        if (error) throw error;
+        const row = data && data[0];
+        appUsers = ((row && row.order_data && row.order_data.users) || []).map(normUser).filter(u => u.u);
+        usersUpdatedAt = row ? row.updated_at : null;
+        usersLoaded = true;
+        return true;
+    } catch (err) {
+        console.warn('[Usuarios]', dbErrText(err));
+        return false;
+    }
+}
+
+/** Si el admin cambió la clave, desactivó o borró al usuario, la sesión se cierra. */
+function validateSession() {
+    if (!isEditor() || !usersLoaded) return;
+    const u = appUsers.find(x => x.u === session.u);
+    if (!u || !u.active || u.h !== session.h) {
+        session = null;
+        storeSession();
+        applyRole();
+        showLogin();
+        toast('SU USUARIO DE EDITOR CAMBIÓ O FUE DESACTIVADO: INGRESE DE NUEVO.', 5000);
+    } else if (u.n !== session.n) {
+        session.n = u.n;
+        storeSession();
+        applyRole();
+    }
+}
+
+// ---------------- PANTALLA DE INGRESO ----------------
+
+function showLogin() {
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('login-choices').style.display = '';
+    document.getElementById('editor-login-form').style.display = 'none';
+    document.getElementById('login-error').style.display = 'none';
+    const note = document.getElementById('login-users-note');
+    note.textContent = usersLoaded && appUsers.filter(u => u.active).length === 0
+        ? 'TODAVÍA NO HAY EDITORES: EL ADMINISTRADOR LOS CREA DESDE "ADMIN".' : '';
+}
+function hideLogin() { document.getElementById('login-screen').style.display = 'none'; }
+
+document.getElementById('btn-login-lector').addEventListener('click', () => {
+    session = { mode: 'lector' };
+    storeSession();
+    hideLogin();
+    applyRole();
+    toast('MODO LECTOR: PUEDE ABRIR Y VER PROYECTOS.', 3000);
+});
+
+document.getElementById('btn-login-editor').addEventListener('click', () => {
+    document.getElementById('login-choices').style.display = 'none';
+    document.getElementById('editor-login-form').style.display = '';
+    document.getElementById('login-error').style.display = 'none';
+    setTimeout(() => document.getElementById('login-user').focus(), 30);
+});
+
+document.getElementById('btn-login-back').addEventListener('click', showLogin);
+
+document.getElementById('editor-login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = document.getElementById('login-error');
+    const u = document.getElementById('login-user').value.trim().toLowerCase();
+    const pass = document.getElementById('login-pass').value;
+    if (!u || !pass) { err.textContent = 'COMPLETE USUARIO Y CONTRASEÑA.'; err.style.display = 'block'; return; }
+    const btn = document.getElementById('btn-login-go');
+    btn.disabled = true;
+    const ok = await loadUsers();
+    btn.disabled = false;
+    if (!ok) { err.textContent = 'NO SE PUDO LEER LA LISTA DE USUARIOS (SIN CONEXIÓN CON LA BASE).'; err.style.display = 'block'; return; }
+    const user = appUsers.find(x => x.u === u);
+    if (!user || !user.active || user.h !== userHash(u, pass)) {
+        err.textContent = 'USUARIO O CONTRASEÑA INCORRECTOS.';
+        err.style.display = 'block';
+        return;
+    }
+    session = { mode: 'editor', u: user.u, n: user.n, h: user.h };
+    storeSession();
+    document.getElementById('login-pass').value = '';
+    hideLogin();
+    applyRole();
+    toast(`BIENVENIDO, ${user.n.toUpperCase()}: MODO EDITOR.`, 3000);
+    offerBackupRestore();
+});
+
+document.getElementById('login-admin').addEventListener('click', () => document.getElementById('btn-admin').click());
+
+document.getElementById('btn-logout').addEventListener('click', () => {
+    if (isEditor() && hasUnsavedWork() && !window.confirm('HAY CAMBIOS SIN GUARDAR. SI CIERRA LA SESIÓN SE PERDERÁN. ¿CERRAR IGUAL?')) return;
+    session = null;
+    storeSession();
+    // Se descartan los cambios no guardados para que el próximo usuario arranque limpio
+    if (currentLoadedId) loadProjectData(currentLoadedId);
+    else executeNewProjectReset();
+    applyRole();
+    showLogin();
+});
+
+// ---------------- APLICAR EL ROL A LA INTERFAZ ----------------
+
+const RO_INPUT_IDS = ['project-name', 'doc-of', 'active-sheet-material', 'active-sheet-desc', 'active-sheet-catalog',
+    'active-sheet-width', 'active-sheet-height', 'active-sheet-limit', 'active-sheet-mult', 'part-name', 'part-width', 'part-height', 'part-qty'];
+
+function applyRole() {
+    const ro = isReadOnly();
+    document.body.classList.toggle('ro', ro);
+    RO_INPUT_IDS.concat([...document.querySelectorAll('.stock-input')]).forEach(x => {
+        const el = typeof x === 'string' ? document.getElementById(x) : x;
+        if (!el) return;
+        if (el.dataset.roBase === undefined) el.dataset.roBase = (el.disabled ? '1' : '0') + (el.classList.contains('field-locked') ? '1' : '0');
+        const base = el.dataset.roBase;
+        el.disabled = ro || base[0] === '1';
+        el.classList.toggle('field-locked', ro || base[1] === '1');
+    });
+    const chip = document.getElementById('session-name');
+    if (chip) {
+        chip.textContent = !session ? 'SIN SESIÓN' : isEditor() ? `EDITOR: ${session.n.toUpperCase()}` : 'MODO LECTOR';
+        chip.parentElement.classList.toggle('is-editor', isEditor());
+    }
+    updateButtonStates();
+}
+
+// Red de seguridad: en modo lector se frena cualquier interacción que modifique datos
+(function initReadOnlyGuard() {
+    const BLOCK = '.edit-only, .draggable-part, .sheet-svg-canvas, .sheet-lock-btn, .tray-place, .close-tab, .btn-action-edit, .btn-action-delete, .stock-input, .stock-del, #pdf-modal .modal-body, #btn-pdf-load';
+    const handler = ev => (e) => {
+        if (!isReadOnly() || !e.target || !e.target.closest) return;
+        if (e.target.closest('#login-screen, .dw-modal:not(#pdf-modal), #report-modal')) return;
+        const hit = ev === 'drop' || e.target.closest(BLOCK);
+        if (!hit) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (ev === 'click' || ev === 'contextmenu' || ev === 'drop') editGuard();
+    };
+    ['mousedown', 'click', 'contextmenu', 'change', 'input', 'paste', 'drop'].forEach(ev => document.addEventListener(ev, handler(ev), true));
+})();
+
+// ---------------- ADMIN: USUARIOS EDITORES ----------------
+
+function userRowHtml(u, isNew) {
+    return `
+        <tr data-orig="${esc(u.u || '')}">
+            <td><input type="text" class="form-control usr-u" value="${esc(u.u || '')}" placeholder="usuario"></td>
+            <td><input type="text" class="form-control usr-n" value="${esc(u.n || '')}" placeholder="Nombre a mostrar"></td>
+            <td><input type="text" class="form-control usr-p" value="" placeholder="${isNew ? 'Contraseña (obligatoria)' : 'Sin cambios'}" autocomplete="off"></td>
+            <td style="text-align: center;"><input type="checkbox" class="usr-a" ${u.active !== false ? 'checked' : ''} style="width: 16px; height: 16px; accent-color: #78b242;"></td>
+            <td><button type="button" class="icon-btn icon-btn-neutral usr-del" title="Quitar usuario"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></td>
+        </tr>`;
+}
+
+async function openUsersEditor() {
+    if (!requireDb()) return;
+    const ok = await loadUsers();
+    if (!ok) { alert('NO SE PUDO LEER LA LISTA DE USUARIOS DESDE LA BASE.'); return; }
+    const rows = appUsers.length ? appUsers.map(u => userRowHtml(u, false)) : [userRowHtml({}, true)];
+    document.getElementById('users-rows').innerHTML = rows.join('');
+    closeModal('catalog-modal');
+    openModal('users-modal');
+}
+
+document.getElementById('btn-open-users').addEventListener('click', openUsersEditor);
+document.getElementById('btn-users-add').addEventListener('click', () => {
+    const tb = document.getElementById('users-rows');
+    tb.insertAdjacentHTML('beforeend', userRowHtml({}, true));
+    tb.lastElementChild.querySelector('.usr-u').focus();
+});
+document.getElementById('users-rows').addEventListener('click', (e) => {
+    const del = e.target.closest('.usr-del');
+    if (del) del.closest('tr').remove();
+});
+document.getElementById('btn-users-cancel').addEventListener('click', () => closeModal('users-modal'));
+
+document.getElementById('btn-users-save').addEventListener('click', async () => {
+    const list = [], seen = new Set();
+    let errors = 0;
+    document.querySelectorAll('#users-rows tr').forEach(tr => {
+        const q = c => tr.querySelector(c);
+        tr.querySelectorAll('input').forEach(i => i.classList.remove('invalid'));
+        const u = q('.usr-u').value.trim().toLowerCase();
+        const n = q('.usr-n').value.trim();
+        const p = q('.usr-p').value;
+        const active = q('.usr-a').checked;
+        if (!u && !n && !p) return;   // fila vacía
+        const prev = appUsers.find(x => x.u === tr.dataset.orig);
+        let bad = false;
+        if (!u || !/^[a-z0-9._-]+$/.test(u) || seen.has(u)) { q('.usr-u').classList.add('invalid'); bad = true; }
+        // Si cambia el nombre de usuario hace falta clave nueva (el hash incluye el usuario)
+        const needPass = !prev || prev.u !== u;
+        if (needPass && !p) { q('.usr-p').classList.add('invalid'); bad = true; }
+        if (bad) { errors++; return; }
+        seen.add(u);
+        list.push({ u, n: n || u.toUpperCase(), h: p ? userHash(u, p) : prev.h, active });
+    });
+    if (errors) { toast('REVISE LAS FILAS EN ROJO: USUARIO VACÍO, REPETIDO O CON CARACTERES NO VÁLIDOS, O FALTA LA CONTRASEÑA.', 5000); return; }
+    const btn = document.getElementById('btn-users-save');
+    btn.disabled = true;
+    try {
+        const st = await getDocState(USERS_DOC);
+        const res = await writeDocWithRetry(USERS_DOC, { sheets_list: [], order_data: { kind: 'usuarios', users: list } }, st.count > 0);
+        appUsers = list.map(normUser);
+        usersUpdatedAt = res.updatedAt;
+        usersLoaded = true;
+        closeModal('users-modal');
+        toast(`✓ USUARIOS GUARDADOS Y VERIFICADOS (${list.length}).`);
+        validateSession();
+    } catch (err) {
+        alert('✕ NO SE GUARDARON LOS USUARIOS: ' + dbErrText(err));
+    } finally {
+        btn.disabled = false;
+    }
+});
+
 (async function init() {
     markProjectSaved();
+    // Sesión guardada en este navegador: no se vuelve a mostrar la pantalla LECTOR / EDITOR
+    session = readStoredSession();
+    applyRole();
+    if (!session) showLogin();
     loadMetalCatalog();
     updateMaterialUI();
     renderTabs();
     loadActiveSheetForm();
     updateButtonStates();
+    await loadUsers();
+    validateSession();
+    if (!session) showLogin();
     await populateSavedProjectsDropdown();
     initRealtimeSync();
     lastSelectedValue = document.getElementById('saved-projects-select').value;
+    if (isEditor()) offerBackupRestore();
 })();
 </script>
 </body>
