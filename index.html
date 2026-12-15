@@ -4,7 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DATAWAVES - GUILLOTINA</title>
-    <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABDElEQVR4Xu3asQ4BQRSF4SVKtWdQewEhGr1W6LdWiFoUatESrV4j8QZqb0OUVHLuRHbP/F8/i//eTIGiAADkq6F+9Ol29VTPvt1254/j9+M88rii019Kn6UZelUDBDAYYggBQvkMEMBgiCGt0OmEerNDwqf9LvsNIMDvy+KpMnfAo5yECrcXa+l89htAAGlvjBDAaJgSAkjZjBDAaJgSAkjZjBDAaJgSAkjZjBDAaJgSAkjZjMjfCX7/vl9X2W8AAeq6uqnId8DmMgq9h+X4GjqfSvYbQIBUq1RX8h2QWvfrf4P/kv0GEOBfq1ZVlbkDBuU+1Oi0GErns98AAkh7Y4QARsOUEEDKBgCAhRckAxRIElDgIAAAAABJRU5ErkJggg==">
+    <link rel="icon" type="image/png" sizes="16x16" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAa0lEQVR4XmNgoBAwIuuP7a7+j8xfXNrK+OpgO4qYmH0lih4mCh3AwELIAHQb0QFBA76geYuntJW6XqA4DAbeAJRABMU7oVjBGwuLr2ejJJpYzakEDSQYjejRhtcF2EBs9z605O1E3XQw8AAAOVQXmsemyAoAAAAASUVORK5CYII=">
+    <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAjElEQVR4XmNgGAUDDBjx2R/bXf0fn/zi0law/lcH2/GqE7OvxGkP0wAHwKgDGFioEQX44pgQGPA0QJUQ+EIgt/BAcws2MOAhMOqA0RAYDYHREMBbEsLqe1qCAY8C/CFwPRtvSydWcyreFhUxYHCHALEAX21HCAyPEIjt3keg9ew02irGCQY8DYyCAQcAYtAXtAntNpgAAAAASUVORK5CYII=">
+    <link rel="icon" type="image/png" sizes="48x48" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAv0lEQVR4Xu3YsQ2CQBjFcTSU1u7gFCbscRNQUxhrQ0HtBOxB4hTuQG2vsTF0fi8k9yD8fzVc7vJe7uCKAti2XXT5qbu+o89+9c3tN/b4aKV3j+dLeF57ZVJLxALcSMCtzDEBZVdRUSG3LBV6iYfgYXII/kOF3EjAjQTcSMCNBNxIwI0E3MKf09N7niWhQm7xCj1r6Xowne7h68E5qJBbuEJzKD/pKirklqVCqRukHaxvqvAORoXcSMBt9QkAWLkPLSAXzln9iBgAAAAASUVORK5CYII=">
+    <link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABCUlEQVR4Xu2asQ3CQAxFAVFSswNTILFHJqBOgagRRWomyB5ITMEO1PQgSlJZ/lfE9nv9JbrnH+cuucUCAADqsvROvRvOH+/YH2N/+bv363GVrrfdn1xzWSmTyAACMlRRAQGKvQwgIEMVFdbK4JZ43+Mq5ROAADVC0ZlND3iLe4vNZG9hpXwCEGCNSlYQkLWyVhBgNZUVBGStrBUEWE1lBQFZK2sFAVZTWUFA1spaQYDVVFbc3wSn//ejUj4BCIga3Vb4e8DzKJ3p6XY315me1pRPAAJaRyoa7h7QGu+/PZXyCUCAGqHozKYHdMNdWleM/cG1riifAAREf4ZVEKAajA4ColcQAADAzxcpohfoDNYHIgAAAABJRU5ErkJggg==">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -803,12 +806,13 @@
 <script>
 // =========================================================
 // DATAWAVES GUILLOTINE OPTIMIZER 2D
+// v9.2 · Ícono de la pestaña en 16/32/48/64 px (nítido en cualquier pantalla)
 // v9.1 · Ícono propio en la pestaña del navegador
 // v9 · Cantidad de chapas por medida con reparto inteligente · Lector de PDF para chapa lisa (cotas del dibujo, sin rombo)
 // v8 · Guardado verificado · Varias chapas por módulo · Acceso LECTOR / EDITOR
 // v7 · Aviso al recargar con cambios sin guardar · Multiplicador del listado por pestaña · Importación de piezas desde planos PDF (chapa agrupada por material/espesor; metal desplegado sin agrupar)
 // =========================================================
-const APP_VERSION = 'v9.1';
+const APP_VERSION = 'v9.2';
 
 const SUPABASE_URL = 'https://sksanvauywgjxmxujicl.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_2fuRdNLrO24nN5HA6e8lmw_v6IYVleX';
