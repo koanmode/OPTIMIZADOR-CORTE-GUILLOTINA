@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DATAWAVES - GUILLOTINA</title>
+    <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABDElEQVR4Xu3asQ4BQRSF4SVKtWdQewEhGr1W6LdWiFoUatESrV4j8QZqb0OUVHLuRHbP/F8/i//eTIGiAADkq6F+9Ol29VTPvt1254/j9+M88rii019Kn6UZelUDBDAYYggBQvkMEMBgiCGt0OmEerNDwqf9LvsNIMDvy+KpMnfAo5yECrcXa+l89htAAGlvjBDAaJgSAkjZjBDAaJgSAkjZjBDAaJgSAkjZjBDAaJgSAkjZjMjfCX7/vl9X2W8AAeq6uqnId8DmMgq9h+X4GjqfSvYbQIBUq1RX8h2QWvfrf4P/kv0GEOBfq1ZVlbkDBuU+1Oi0GErns98AAkh7Y4QARsOUEEDKBgCAhRckAxRIElDgIAAAAABJRU5ErkJggg==">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -720,8 +721,8 @@
                     <input type="number" id="active-sheet-height" class="form-control" min="100">
                 </div>
                 <div>
-                    <label style="display: block; margin-bottom: 5px; font-size: 10px; color: #8f8fa1; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;" title="Cantidad de chapas de esta medida que hay disponibles (vacío = sin límite)">DISPONIBLES</label>
-                    <input type="number" id="active-sheet-limit" class="form-control" min="1" placeholder="SIN LÍMITE" title="Cantidad de chapas de esta medida que hay disponibles (vacío = sin límite)">
+                    <label style="display: block; margin-bottom: 5px; font-size: 10px; color: #8f8fa1; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;" title="Cantidad de chapas de esta medida que hay disponibles (vacío = sin límite)">CANT. DE CHAPAS</label>
+                    <input type="number" id="active-sheet-limit" class="form-control" min="1" placeholder="∞ SIN LÍMITE" title="Cantidad de chapas de esta medida que hay disponibles (vacío = sin límite)">
                 </div>
                 <div class="material-hint">
                     <span class="dir-icon"></span>
@@ -730,7 +731,7 @@
                 <div id="extra-stocks"></div>
                 <div class="stock-add-row edit-only">
                     <button type="button" id="btn-add-stock" class="btn-app" style="background: #33363c; color: #8fc75a; border: 1px solid #4f7a2a !important; height: 32px;" title="Agrega otra medida de chapa a esta misma optimización">+ AGREGAR CHAPA A ESTE MÓDULO</button>
-                    <span style="font-size: 10px; font-weight: 600; color: #6f6f82; letter-spacing: 0.3px;">LAS PIEZAS DEL MÓDULO SE REPARTEN ENTRE TODAS SUS CHAPAS, ELIGIENDO LA QUE MEJOR SE APROVECHA.</span>
+                    <span style="font-size: 10px; font-weight: 600; color: #6f6f82; letter-spacing: 0.3px;">LAS PIEZAS SE REPARTEN ENTRE TODAS LAS CHAPAS DEL MÓDULO RESPETANDO LA CANTIDAD DE CADA UNA (VACÍO = SIN LÍMITE).</span>
                 </div>
             </div>
 
@@ -802,10 +803,12 @@
 <script>
 // =========================================================
 // DATAWAVES GUILLOTINE OPTIMIZER 2D
+// v9.1 · Ícono propio en la pestaña del navegador
+// v9 · Cantidad de chapas por medida con reparto inteligente · Lector de PDF para chapa lisa (cotas del dibujo, sin rombo)
 // v8 · Guardado verificado · Varias chapas por módulo · Acceso LECTOR / EDITOR
 // v7 · Aviso al recargar con cambios sin guardar · Multiplicador del listado por pestaña · Importación de piezas desde planos PDF (chapa agrupada por material/espesor; metal desplegado sin agrupar)
 // =========================================================
-const APP_VERSION = 'v8';
+const APP_VERSION = 'v9.1';
 
 const SUPABASE_URL = 'https://sksanvauywgjxmxujicl.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_2fuRdNLrO24nN5HA6e8lmw_v6IYVleX';
@@ -1785,7 +1788,7 @@ function runOptimizer(moduleId, opts = {}) {
         renderFinalResults();
         const noFit = unplacedTray.filter(t => t.noFit && t.moduleId === moduleId).reduce((a, t) => a + t.qty, 0);
         if (noFit > 0) toast(`ATENCIÓN: ${noFit} PIEZA(S) NO ENTRAN EN LAS CHAPAS DE ESTE MÓDULO${metal ? ' SIN GIRAR' : ''}. VER BANDEJA.`, 4500);
-        else if (stockShort > 0) toast(`ATENCIÓN: NO ALCANZAN LAS CHAPAS DISPONIBLES: ${stockShort} PIEZA(S) QUEDARON EN LA BANDEJA.`, 5000);
+        else if (stockShort > 0) toast(`ATENCIÓN: NO ALCANZAN LAS CHAPAS CARGADAS (${stocksDimsText(mod)}): ${stockShort} PIEZA(S) QUEDARON EN LA BANDEJA. AGREGUE CHAPAS O AUMENTE LA CANTIDAD.`, 6000);
     }
 }
 
@@ -2217,6 +2220,19 @@ function renderTrayHtml(moduleIds) {
         </div>`;
 }
 
+/** Barra "CHAPAS USADAS: 4 DE 5 · 3 DE 3" del módulo activo. */
+function renderStockUsageHtml(mod) {
+    if (!mod || !programsOfModule(mod.id).length) return '';
+    const u = stockUsage(mod);
+    if (u.length < 2 && !u[0].st.limit) return '';
+    const items = u.map(x => {
+        const full = x.st.limit && x.used >= x.st.limit;
+        return `<span style="white-space: nowrap; color: ${full ? '#f0c060' : '#c2c2d0'};">CHAPA ${x.n} (${x.st.width} x ${x.st.height}): <strong style="color: ${full ? '#f0c060' : '#8fc75a'};">${x.used}</strong>${x.st.limit ? ` DE ${x.st.limit}${full ? ' · TODAS' : ''}` : ' · SIN LÍMITE'}</span>`;
+    }).join('<span style="color: #4a4e56;">|</span>');
+    return `<div class="no-print" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; padding: 10px 14px; background: #26292d; border: 1px solid #3a3d43; border-radius: 10px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.3px;">
+        <span style="color: #8f8fa1;">CHAPAS USADAS:</span>${items}</div>`;
+}
+
 /**
  * Patrones de entramado de rombos para metal desplegado.
  * - mesh-sheet: sentido de la chapa según su ANCHO/ALTO cargado (gris).
@@ -2566,6 +2582,7 @@ function renderFinalResults(opts = {}) {
             <button id="btn-print-report" class="btn-app" style="background-color: #78b242; color: #ffffff;" title="Imprime los planos de todas las pestañas">IMPRIMIR PLANOS NESTING (A4)</button>
         </div>
         ${renderTrayHtml(moduleIds)}
+        ${opts.all ? '' : renderStockUsageHtml(getActiveSheet())}
     `;
 
     modules.forEach(mod => {
@@ -3801,25 +3818,114 @@ function pdfValueNear(items, labelRe, dir) {
     return best ? best.t.s : null;
 }
 
-/** Imágenes dibujadas en la página con su caja en coordenadas PDF. */
-async function pdfImageBoxes(page, lib, vpTransform) {
+/**
+ * Gráficos de la página en coordenadas de pantalla (escala 1):
+ *  - images: cajas de las imágenes (vistas sombreadas / textura del metal desplegado)
+ *  - paths:  caja de cada trazo vectorial (líneas del dibujo)
+ *  - segs:   segmentos horizontales y verticales (para verificar cotas contra la escala)
+ */
+async function pdfGraphics(page, lib, vpTransform) {
     const ops = await page.getOperatorList();
     const O = lib.OPS;
-    const mul = pdfMul;
     let ctm = vpTransform.slice();
-    const stack = [], boxes = [];
+    const stack = [], images = [], paths = [], segs = [];
+    const tp = (x, y) => [ctm[0] * x + ctm[2] * y + ctm[4], ctm[1] * x + ctm[3] * y + ctm[5]];
+    const addSeg = (p, q) => {
+        const dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy);
+        if (len < 2) return;
+        if (Math.abs(dy) < 0.35) segs.push({ horiz: true, len, cx: (p[0] + q[0]) / 2, cy: (p[1] + q[1]) / 2 });
+        else if (Math.abs(dx) < 0.35) segs.push({ horiz: false, len, cx: (p[0] + q[0]) / 2, cy: (p[1] + q[1]) / 2 });
+    };
     ops.fnArray.forEach((fn, i) => {
         const a = ops.argsArray[i];
         if (fn === O.save) stack.push(ctm.slice());
         else if (fn === O.restore) ctm = stack.pop() || ctm;
-        else if (fn === O.transform) ctm = mul(ctm, a);
+        else if (fn === O.transform) ctm = pdfMul(ctm, a);
         else if (fn === O.paintImageXObject || fn === O.paintInlineImageXObject) {
-            const pts = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v]) => [ctm[0] * u + ctm[2] * v + ctm[4], ctm[1] * u + ctm[3] * v + ctm[5]]);
+            const pts = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v]) => tp(u, v));
             const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-            boxes.push({ x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) });
+            images.push({ x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) });
+        } else if (fn === O.constructPath && a) {
+            const [opList, coords, mm] = a;
+            if (mm && mm.length === 4) {
+                const pts = [[mm[0], mm[1]], [mm[2], mm[1]], [mm[0], mm[3]], [mm[2], mm[3]]].map(([x, y]) => tp(x, y));
+                const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+                paths.push({ x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) });
+            }
+            if (!Array.isArray(opList) || !coords) return;
+            let k = 0, cur = null, start = null;
+            for (const op of opList) {
+                if (op === O.moveTo) { cur = start = tp(coords[k], coords[k + 1]); k += 2; }
+                else if (op === O.lineTo) { const q = tp(coords[k], coords[k + 1]); k += 2; if (cur) addSeg(cur, q); cur = q; }
+                else if (op === O.curveTo) { cur = tp(coords[k + 4], coords[k + 5]); k += 6; }
+                else if (op === O.curveTo2 || op === O.curveTo3) { cur = tp(coords[k + 2], coords[k + 3]); k += 4; }
+                else if (op === O.closePath) { if (cur && start) addSeg(cur, start); cur = start; }
+                else if (op === O.rectangle) {
+                    const x = coords[k], y = coords[k + 1], w = coords[k + 2], h = coords[k + 3]; k += 4;
+                    const c = [tp(x, y), tp(x + w, y), tp(x + w, y + h), tp(x, y + h)];
+                    for (let j = 0; j < 4; j++) addSeg(c[j], c[(j + 1) % 4]);
+                    cur = start = c[0];
+                }
+            }
         }
     });
-    return boxes.map(b => ({ ...b, w: b.x1 - b.x0, h: b.y1 - b.y0 }));
+    return {
+        images: images.map(b => ({ ...b, w: b.x1 - b.x0, h: b.y1 - b.y0 })),
+        paths, segs
+    };
+}
+
+/**
+ * Cotas de una vista dibujada con líneas (chapa lisa, sin imagen).
+ * 1) Agrupa los trazos que se tocan → cada grupo es una vista con sus cotas.
+ * 2) En cada vista toma la cota horizontal MÁS ANCHA y la vertical MÁS LARGA (las parciales quedan afuera).
+ * 3) Verifica: tiene que existir en esa vista una línea de ese largo a la escala del rótulo
+ *    (el borde de la pieza o la propia línea de cota).
+ * overlapBox (opcional): solo vistas que tocan esa caja.
+ */
+function pdfVectorDims(gfx, dims, escala, pageArea, overlapBox) {
+    // T: huelgo máximo entre trazos de una misma vista (las líneas de extensión de cota suelen arrancar 1-2 mm separadas)
+    const PT_MM = 25.4 / 72, T = 6;
+    const bs = gfx.paths.filter(b => (b.x1 - b.x0) * (b.y1 - b.y0) < pageArea * 0.6);
+    const order = bs.map((_, i) => i).sort((i, j) => bs[i].x0 - bs[j].x0);
+    const par = bs.map((_, i) => i);
+    const find = i => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+    for (let a = 0; a < order.length; a++) {
+        const A = bs[order[a]];
+        for (let c = a + 1; c < order.length; c++) {
+            const B = bs[order[c]];
+            if (B.x0 > A.x1 + T) break;
+            if (B.y0 <= A.y1 + T && A.y0 <= B.y1 + T) par[find(order[a])] = find(order[c]);
+        }
+    }
+    const groups = new Map();
+    bs.forEach((b, i) => {
+        const r = find(i);
+        const g = groups.get(r) || { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+        g.x0 = Math.min(g.x0, b.x0); g.y0 = Math.min(g.y0, b.y0); g.x1 = Math.max(g.x1, b.x1); g.y1 = Math.max(g.y1, b.y1);
+        groups.set(r, g);
+    });
+    let best = null;
+    for (const g of groups.values()) {
+        const w = g.x1 - g.x0, h = g.y1 - g.y0;
+        if (w * h < pageArea * 0.004 || w < 15 || h < 15) continue;
+        if (overlapBox && (g.x1 < overlapBox.x0 || g.x0 > overlapBox.x1 || g.y1 < overlapBox.y0 || g.y0 > overlapBox.y1)) continue;
+        const inG = (x, y, m) => x >= g.x0 - m && x <= g.x1 + m && y >= g.y0 - m && y <= g.y1 + m;
+        const H = dims.filter(t => !t.rot && inG(t.cx, t.cy, 8));
+        const V = dims.filter(t => t.rot && inG(t.cx, t.cy, 8));
+        if (!H.length || !V.length) continue;
+        const hd = H.reduce((m, t) => t.v > m.v ? t : m), vd = V.reduce((m, t) => t.v > m.v ? t : m);
+        let okH = false, okV = false;
+        if (escala) {
+            const Lh = hd.v / escala / PT_MM, Lv = vd.v / escala / PT_MM;
+            const tol = L => Math.max(0.8, L * 0.015);
+            okH = gfx.segs.some(sg => sg.horiz && Math.abs(sg.len - Lh) <= tol(Lh) && inG(sg.cx, sg.cy, 2));
+            okV = gfx.segs.some(sg => !sg.horiz && Math.abs(sg.len - Lv) <= tol(Lv) && inG(sg.cx, sg.cy, 2));
+        }
+        const score = (okH && okV ? 0 : 10) - (w * h) / pageArea;
+        if (!best || score < best.score) best = { h: hd.v, v: vd.v, scaleOk: okH && okV, okH, okV, score, box: g };
+    }
+    return best;
 }
 
 /**
@@ -3944,7 +4050,8 @@ async function parsePdfPage(lib, page, fileName, pageNum, pageCount) {
     // --- Vista plana: imagen + cotas que la rodean
     const pageArea = vpage.width * vpage.height;
     const dims = items.filter(t => /^\d{2,5}(?:[.,]\d+)?$/.test(t.s)).map(t => ({ ...t, v: parseMm(t.s) }));
-    const boxes = (await pdfImageBoxes(page, lib, vpage.transform)).filter(b => b.w * b.h > pageArea * 0.02);
+    const gfx = await pdfGraphics(page, lib, vpage.transform);
+    const boxes = gfx.images.filter(b => b.w * b.h > pageArea * 0.02);
     let best = null;
     boxes.forEach(b => {
         // Cotas alrededor de la vista: horizontales arriba/abajo, verticales a izquierda/derecha
@@ -3995,6 +4102,11 @@ async function parsePdfPage(lib, page, fileName, pageNum, pageCount) {
     if (decisive) orientation = mesh.ratio > 0.5 ? 'vertical' : 'horizontal';
 
     let ancho = null, alto = null, verified = false;
+    const imgCotas = !!(best && best.ok && best.src === 'cotas');
+    if (tipo === 'metal' && !imgCotas && best) {
+        const vec = pdfVectorDims(gfx, dims, escala, pageArea, best.b);
+        if (vec && vec.scaleOk) { hDim = vec.h; vDim = vec.v; }
+    }
     if (tipo === 'metal') {
         if (hDim && vDim && orientation) {
             const along = orientation === 'vertical' ? vDim : hDim;
@@ -4035,11 +4147,36 @@ async function parsePdfPage(lib, page, fileName, pageNum, pageCount) {
             else notes.push({ lv: 'bad', t: 'NO SE ENCONTRARON LAS COTAS DEL DIBUJO: MEDIDAS DEL RÓTULO, REVISE' });
         }
     } else {
-        // Chapa: las piezas giran, alcanza con el desarrollo del rótulo
-        ancho = rotAncho ?? hDim; alto = rotLong ?? vDim;
-        if (rotAncho && rotLong) { verified = true; notes.push({ lv: 'ok', t: 'VERIFICADO · MEDIDAS DEL DESARROLLO (RÓTULO)' }); }
-        else if (hDim && vDim) notes.push({ lv: 'warn', t: 'MEDIDAS DE LAS COTAS DEL DIBUJO' });
-        else notes.push({ lv: 'bad', t: 'NO SE ENCONTRARON LAS MEDIDAS: COMPLÉTELAS' });
+        // CHAPA LISA: igual que metal desplegado (medidas de las cotas del dibujo, verificadas con la escala),
+        // pero sin rombo: en la optimización la pieza gira libremente para aprovechar mejor la chapa.
+        const PT_MM = 25.4 / 72;
+        let src = null;
+        if (imgCotas) {
+            const sH = hDim / (best.b.w * PT_MM), sV = vDim / (best.b.h * PT_MM);
+            src = { h: hDim, v: vDim, scaleOk: !!escala && Math.abs(sH / escala - 1) < 0.015 && Math.abs(sV / escala - 1) < 0.015 };
+        }
+        if (!src || !src.scaleOk) {
+            const vec = pdfVectorDims(gfx, dims, escala, pageArea, null);
+            if (vec && (!src || vec.scaleOk)) src = vec;
+        }
+        const scaleTxt = escala ? `ESCALA 1:${+escala.toFixed(2)}` : '';
+        if (src) {
+            ancho = src.h; alto = src.v;
+            const rotOk = !!(rotAncho && rotLong) && ((rotAncho === ancho && rotLong === alto) || (rotAncho === alto && rotLong === ancho));
+            const base = `COTAS DEL DIBUJO ${ancho} x ${alto} · SIN ROMBO, GIRA LIBREMENTE`;
+            if (src.scaleOk) {
+                verified = true;
+                notes.push({ lv: 'ok', t: `VERIFICADO · ${scaleTxt} · ${base}${rotOk ? ' · COINCIDE CON EL RÓTULO' : ''}` });
+            } else {
+                notes.push({ lv: 'ok', t: base });
+                notes.push({ lv: 'warn', t: escala ? `REVISAR: LAS COTAS ${ancho} x ${alto} NO SE COMPRUEBAN CON LA ESCALA 1:${+escala.toFixed(2)} DEL PLANO` : 'REVISAR: EL RÓTULO NO TIENE ESCALA PARA VERIFICAR LAS COTAS' });
+            }
+        } else if (rotAncho && rotLong) {
+            ancho = rotAncho; alto = rotLong;
+            notes.push({ lv: 'warn', t: 'REVISAR: NO SE ENCONTRARON LAS COTAS EN EL DIBUJO; SE USÓ EL DESARROLLO DEL RÓTULO' });
+        } else {
+            notes.push({ lv: 'bad', t: 'NO SE ENCONTRARON LAS MEDIDAS: COMPLÉTELAS' });
+        }
     }
 
     return {
@@ -4743,11 +4880,13 @@ function loadedDims(sheet, it) {
 }
 
 /**
- * Optimización con varias chapas: arma chapa por chapa eligiendo, para cada una, el tamaño
- * que mejor se aprovecha (o el que termina todas las piezas restantes con menos material).
- * queueU: [{ name, uw, uh, qty }] en medidas cargadas. Devuelve { sheets: [...], unplaced: [{name, uw, uh}] }.
+ * Una corrida de reparto: arma chapa por chapa eligiendo la medida según "policy":
+ *  util  → la que mejor se aprovecha     · big   → primero las más grandes
+ *  small → primero las más chicas        · area  → la que más superficie de piezas toma
+ * En todos los casos, si una medida termina TODAS las piezas restantes, se elige la que lo hace con menos material.
+ * Respeta la cantidad disponible de cada medida (limit).
  */
-function multiStockOptimize(stocks, queueU, allowRotation) {
+function multiStockRun(stocks, queueU, allowRotation, policy) {
     let remaining = [];
     let uid = 0;
     queueU.forEach(p => { for (let i = 0; i < p.qty; i++) remaining.push({ name: p.name, uw: p.uw, uh: p.uh, uid: uid++ }); });
@@ -4784,9 +4923,14 @@ function multiStockOptimize(stocks, queueU, allowRotation) {
                 st, W, H, swapped, placed: bestSheet.placed, area: bestSheet.area,
                 util: bestSheet.area / (W * H), completes: bestSheet.placed.length === remaining.length, stockArea: W * H
             };
-            const better = !best ||
-                (cand.completes !== best.completes ? cand.completes :
-                    (Math.abs(cand.util - best.util) > 1e-9 ? cand.util > best.util : cand.area > best.area));
+            let better;
+            if (!best) better = true;
+            else if (cand.completes !== best.completes) better = cand.completes;
+            else if (cand.completes) better = cand.stockArea < best.stockArea || (cand.stockArea === best.stockArea && cand.util > best.util);
+            else if (policy === 'big' && cand.stockArea !== best.stockArea) better = cand.stockArea > best.stockArea;
+            else if (policy === 'small' && cand.stockArea !== best.stockArea) better = cand.stockArea < best.stockArea;
+            else if (policy === 'area' && Math.abs(cand.area - best.area) > 1e-6) better = cand.area > best.area;
+            else better = Math.abs(cand.util - best.util) > 1e-9 ? cand.util > best.util : cand.area > best.area;
             if (better) best = cand;
         }
         if (!best) break;
@@ -4795,7 +4939,37 @@ function multiStockOptimize(stocks, queueU, allowRotation) {
         const placedIds = new Set(best.placed.map(p => p.uid));
         remaining = remaining.filter(p => !placedIds.has(p.uid));
     }
-    return { sheets, unplaced: remaining };
+    return { sheets, unplaced: remaining, usedArea: sheets.reduce((t, sh) => t + sh.stockArea, 0) };
+}
+
+/**
+ * Reparto con varias medidas y cantidades disponibles (ej.: 5 chapas de 1220 x 2440 y 3 de 1500 x 3000).
+ * Prueba varias formas de repartir y se queda con la que:
+ *   1) deja menos piezas sin ubicar (aprovecha mejor las chapas que hay),
+ *   2) usa menos superficie de chapa en total,
+ *   3) usa menos chapas.
+ */
+function multiStockOptimize(stocks, queueU, allowRotation) {
+    let best = null;
+    for (const policy of ['util', 'big', 'small', 'area']) {
+        const r = multiStockRun(stocks, queueU, allowRotation, policy);
+        let better;
+        if (!best) better = true;
+        else if (r.unplaced.length !== best.unplaced.length) better = r.unplaced.length < best.unplaced.length;
+        else if (Math.abs(r.usedArea - best.usedArea) > 1e-6) better = r.usedArea < best.usedArea;
+        else better = r.sheets.length < best.sheets.length;
+        if (better) best = { ...r, policy };
+    }
+    return best;
+}
+
+/** Chapas usadas de cada medida en el cálculo actual de un módulo. */
+function stockUsage(mod) {
+    const progs = programsOfModule(mod.id);
+    return moduleStocks(mod).map((st, i) => ({
+        n: i + 1, st,
+        used: progs.filter(p => (p.sheet.stockId || 'main') === st.id).reduce((a, p) => a + p.count, 0)
+    }));
 }
 
 // ---------------- INTERFAZ DE CHAPAS DEL MÓDULO ----------------
@@ -4837,9 +5011,9 @@ function renderStocksUI() {
                 <input type="number" class="form-control stock-input" data-sf="height" value="${s.height || ''}" min="1">
             </div>
             <div>
-                <label style="${lbl}">DISPONIBLES</label>
+                <label style="${lbl}">CANT. DE CHAPAS</label>
                 <div style="display: flex; gap: 6px;">
-                    <input type="number" class="form-control stock-input" data-sf="limit" value="${posInt(s.limit) || ''}" min="1" placeholder="SIN LÍMITE">
+                    <input type="number" class="form-control stock-input" data-sf="limit" value="${posInt(s.limit) || ''}" min="1" placeholder="∞ SIN LÍMITE">
                     <button type="button" class="icon-btn icon-btn-neutral stock-del edit-only" title="Quitar esta chapa del módulo" style="flex: 0 0 34px; height: 36px;">
                         <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </button>
